@@ -38,7 +38,7 @@ MAIL_FROM_NAME="${SITE_NAME}"
 - `bootstrap/app.php` は、管理画面のルートのファイルを `->prefix(config('neobit.route.admin_path'))` で読みます。ルートの名前（`admin.*`）は URL に関係なく同じなので、画面とコントローラーは直しません。
 - サイトのアクセス制限（[access-restriction.md](access-restriction.md)）は、`route.admin_path` の下をいつも制限の外にします。`bootstrap/app.php` に書く必要はありません。
 - **robots.txt には書きません**。robots.txt は誰でも読めるので、隠した URL を教えることになるためです。管理画面のルートのグループには `NoIndexHeader` を付け、全部の応答に `X-Robots-Tag: noindex, nofollow` を付けて、検索に出ないようにします。
-- **前の `/admin` は 404 にします**。新しい URL へ移すと、移した先を教えることになるためです。
+- **URL を変えたときは、前の URL から新しい URL へ転送しないでください**。転送すると、新しい URL を教えることになるためです。
 - **変えたら合わせて直すもの**：ベーシック認証の VirtualHost の決まり（[basic-auth.md](basic-auth.md)）の `m#^/app/admin#`。
 - Laravel を公開ディレクトリの外に置けないサーバー（[security.md](security.md)）では、`app/system/` に本体を置くので、`route.admin_path` の最初の区切りを `app` 以外にしても、本体の場所とは重なりません。
 
