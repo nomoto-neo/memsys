@@ -57,7 +57,6 @@
 - [環境設定](docs/settings.md)：設定の既定の値と案件での上書き、サイトの名前、管理画面の URL と見た目、プロキシ、セキュリティのヘッダー
 - [スケジューラー](docs/scheduler.md)：定期的な処理と cron の設定。cron の動かないサーバーでの動かし方
 - [エラーの通知](docs/error-notify.md)：ログに書いたエラーを、開発者へメールで知らせる（`ErrorNotifyHandler`）
-- [操作ログ](docs/operation-log.md)：誰が・いつ・どこから・何に・何をしたかの記録と、毎朝の報告（`OperationRecorder`）
 
 ## サイトの守り
 
@@ -65,6 +64,7 @@
 - [ベーシック認証](docs/basic-auth.md)：訪問者画面と管理画面のベーシック認証を、管理画面から切り替える
 - [IPブロック管理](docs/ip-block.md)：不正な URL を続けて叩く BOT を、IP アドレスで止める（`IpBlocker`）。Laravel を起動する前に判断する入口の見張り（`gatekeeper.php`）
 - [改ざん監視](docs/file-watch.md)：変わらないはずのファイルの変化と、許していないアップロードのファイルを知らせる（`FileWatcher`）
+- [操作ログ](docs/operation-log.md)：誰が・いつ・どこから・何に・何をしたかの記録と、毎朝の報告（`OperationRecorder`）
 - [公開ディレクトリの HTML と古い PHP](docs/public-files.md)：公開ディレクトリに置いた HTML と古い PHP を、Laravel を通して返す（`PublicFiles`）
 - [WordPress との共存](docs/wordpress.md)：Laravel を前に出し、WordPress には決まったコーナーだけを受け持たせる置き方と守り
 - [フレームワーク外で考慮すべきセキュリティ対策](docs/security.md)：サーバー・DNS・運用の側で、サイトごとに決めておくこと
