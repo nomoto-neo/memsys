@@ -57,9 +57,31 @@ MAIL_FROM_NAME="${SITE_NAME}"
 - **メニューのアイコン**：Bootstrap Icons（CDN）を使います。`admin/_menu.blade.php` のグループに、アイコンの名前（`bi-people` など）を書きます。名前は [Bootstrap Icons の一覧](https://icons.getbootstrap.com/) から選びます。
 - **狭い画面のメニュー**：☰ で左から引き出します（Bootstrap の `offcanvas-lg`）。
 
-## サーバーの前にプロキシを置くとき（TRUSTED_PROXIES）
+## サーバーの前にプロキシを置くとき
 
 ロードバランサーや CDN をサーバーの前に置くと、サーバーに直接つないでくるのはそのプロキシになります。訪問者の IP アドレスは、プロキシが付ける `X-Forwarded-For` というヘッダーで届きます。
+
+訪問者の IP アドレスを取り出すやり方は2つあります。Apache の設定を変えられるなら、mod_remoteip を使うほうが向いています。Laravel の外でも、訪問者の IP アドレスが分かるようになるためです。Apache のログ（ベーシック認証の総当たりを止める fail2ban が読むもの）と、WordPress（[wordpress.md](wordpress.md)）も、訪問者の IP アドレスを見るようになります。
+
+### Apache の mod_remoteip を使うとき
+
+```apache
+# 訪問者の IP アドレスを、プロキシが付けるヘッダーから取る。プロキシの IP アドレスは、同じネットワークの中なら RemoteIPInternalProxy、CDN のように外にあるなら RemoteIPTrustedProxy に書く
+RemoteIPHeader X-Forwarded-For
+RemoteIPInternalProxy 10.0.0.5 10.0.0.6
+
+# プロキシで HTTPS を終えるときに書く。プロキシから https で届いたと知らされたときだけ、HTTPS で届いたことにする
+SetEnvIfExpr "%{HTTP:X-Forwarded-Proto} == 'https' && (%{CONN_REMOTE_ADDR} -ipmatch '10.0.0.5/32' || %{CONN_REMOTE_ADDR} -ipmatch '10.0.0.6/32')" HTTPS=on
+```
+
+- Apache が `REMOTE_ADDR` を訪問者の IP アドレスに書き換えるので、`TRUSTED_PROXIES` は空のままにします。
+- mod_remoteip が書き換えるのは IP アドレスだけです。HTTPS で届いたかは、`SetEnvIfExpr` の行で知らせます。条件の `%{CONN_REMOTE_ADDR}` は、実際につないできたプロキシの IP アドレスです。これが無いと、誰でも `X-Forwarded-Proto: https` を送って HTTPS と偽れます。
+- プロキシの IP アドレスだけを、正確に書きます。理由は、下の `TRUSTED_PROXIES` と同じです。
+- 書いたら、応答に `Strict-Transport-Security` が付くことを確かめます。
+
+### Laravel で取り出すとき（TRUSTED_PROXIES）
+
+Apache の設定を変えられないときは、`.env` にプロキシの IP アドレスを書きます。
 
 ```
 # .env（プロキシの IP アドレス。カンマ区切り。範囲は 192.168.0.0/24 の形）
@@ -88,7 +110,7 @@ TRUSTED_PROXIES=10.0.0.5,10.0.0.6
 - **環境ごとの切り替えは要りません**。`Strict-Transport-Security` は、HTTPS で届いたリクエストにだけ返します。HTTP で動かす手元の開発環境では出ません。
 - **HTTPS をやめる予定のあるドメインでは、先に外します**。一度受け取ったブラウザは、1年の間そのドメインを HTTP で開けなくなります。外すときは、`max-age=0` を返す期間を置いてから HTTPS をやめます。
 - サブドメインは対象にしていません。同じドメインの下に HTTP で動かしているサイトがあっても、開けなくなることはありません。
-- プロキシを前に置くときは、`TRUSTED_PROXIES` を書きます。書かないと、HTTPS で届いたことが分からず、`Strict-Transport-Security` が付きません。
+- プロキシを前に置くときは、「サーバーの前にプロキシを置くとき」の設定をします。しないと、HTTPS で届いたことが分からず、`Strict-Transport-Security` が付きません。
 - **Apache が直接返すファイルには付きません**。`public/build/` の中と、公開のアップロードファイル（`public/storage/`）は、Laravel を通らないためです。そちらにも付けるときは、Apache の設定に書きます。
 - 読み込んでよい場所を決める `Content-Security-Policy` は、まだ付けていません。
 

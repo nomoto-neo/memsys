@@ -37,7 +37,7 @@ Seo::for($news);
     ```blade
     <meta name="description" content="{{ seo('description') }}">
     ```
-- **URL**：画像と `og:url` は、`https://` から始まる絶対の URL で出します（HTTPS で開いたとき。プロキシを前に置くサイトは `TRUSTED_PROXIES` が要ります。[settings.md](settings.md)）。`og:url` は `?` の後ろを除いた今の URL です。
+- **URL**：画像と `og:url` は、`https://` から始まる絶対の URL で出します（HTTPS で開いたとき。プロキシを前に置くサイトは、[settings.md](settings.md) の「サーバーの前にプロキシを置くとき」の設定が要ります）。`og:url` は `?` の後ろを除いた今の URL です。
 - **説明文の作り方**：本文の `<script>`・`<style>` は中身ごと除き、段落や改行のタグは空白にしてから、残りのタグを除きます。
 - 部品を置くのは、訪問者の側のレイアウトだけです。管理画面と企業会員の画面は、検索に出さない画面のためです。
 
