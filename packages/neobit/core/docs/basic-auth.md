@@ -12,7 +12,7 @@
     ```apache
     <Directory "/var/www/memsys/public">
         # 管理画面の「ベーシック認証」の訪問者画面。目印のファイルがあるときだけ掛ける。死活監視・配信停止・管理画面・/.well-known には掛けない。
-        # index.php に回し直した2回目の判断では掛けない（掛けるかは、届いた URL の1回目で決まっているため）
+        # index.php に内部リダイレクトした2回目の判断では掛けない（掛けるかは、届いた URL の1回目で決まっているため）
         <If "-f '/var/www/memsys/storage/app/basic_auth/site.on' && -z %{ENV:REDIRECT_STATUS} && \
             %{REQUEST_URI} !~ m#^/(up|mail/unsubscribe|app/admin|\.well-known)(/|$)#">
             AuthType Basic
@@ -29,7 +29,7 @@
         </If>
     </Directory>
     ```
-- **回し直した2回目の判断では掛けません**（`-z %{ENV:REDIRECT_STATUS}`）。`/up` など Laravel が返す URL は、`public/.htaccess` が `index.php` に回し直し、Apache はその要求でもう一度 `<If>` を判断します。そのときの `%{REQUEST_URI}` は `/index.php` なので、これが無いと除外に当たらず、`/up`・`/mail/unsubscribe` と管理画面にも、訪問者画面の認証が掛かります。`REDIRECT_STATUS` は Apache が回し直しのときにだけ付ける値で、外からは送り込めません。`/index.php` を直接開かれたときは1回目の判断なので、認証が掛かります。
+- **内部リダイレクトした2回目の判断では掛けません**（`-z %{ENV:REDIRECT_STATUS}`）。`/up` など Laravel が返す URL は、`public/.htaccess` が `index.php` に内部リダイレクトし（ブラウザの URL は変わりません）、Apache はその要求でもう一度 `<If>` を判断します。そのときの `%{REQUEST_URI}` は `/index.php` なので、これが無いと除外に当たらず、`/up`・`/mail/unsubscribe` と管理画面にも、訪問者画面の認証が掛かります。`REDIRECT_STATUS` は Apache が内部リダイレクトのときにだけ付ける値で、外からは送り込めません。`/index.php` を直接開かれたときは1回目の判断なので、認証が掛かります。
 - 除外は、`%{THE_REQUEST}`（届いた要求の行）や、`<Directory>` の外の `SetEnvIf` では判断しません。どちらも `..` や `%2e` を片付ける前の URL を見るので、`/up/../` のように書かれると、除外に当たったまま別のページを開けてしまうためです。`(/|$)` は、`/upload` のような、頭だけが同じ URL を除外しないための区切りです。
 - 書いたら、`curl -sI` で `/`（401）・`/up`（200）・`/.well-known/acme-challenge/test`（401 以外）を確かめます。
 - **AuthName は範囲ごとに分けます**（訪問者画面は `Restricted`、管理画面は `RestrictedAdmin`）。ブラウザは入れた ID とパスワードを、ホスト名と AuthName の組ごとに覚えます。同じ AuthName にすると、訪問者画面で入れたものを管理画面にも黙って送り、同じユーザーが両方にあれば、管理画面の窓が出ずに通ってしまいます。
