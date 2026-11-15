@@ -1,6 +1,6 @@
-# 公開ディレクトリの HTML と古い PHP（PublicFiles）
+[利用ガイド](../guide.md) ＞ 公開ディレクトリの HTML と古い PHP（PublicFiles）
 
-<p align="right"><a href="../guide.md">利用ガイドへ戻る</a></p>
+# 公開ディレクトリの HTML と古い PHP（PublicFiles）
 
 **ファイル**：`packages/neobit/core/src/Http/PublicFiles.php`（冒頭のコメント）・`src/Http/Controllers/PublicFileController.php`、入口の `public/index.php`・`public/.htaccess`
 
@@ -34,3 +34,7 @@ if ($script !== null) {
     require $script;
 }
 ```
+
+---
+
+[利用ガイドへ戻る](../guide.md)

@@ -1,6 +1,6 @@
-# 登録・更新（FormFlow）
+[利用ガイド](../guide.md) ＞ 登録・更新（FormFlow）
 
-<p align="right"><a href="../guide.md">利用ガイドへ戻る</a></p>
+# 登録・更新（FormFlow）
 
 **ファイル**：`packages/neobit/core/src/Crud/FormFlow.php`　**実例**：`Admin\NewsController`（確認画面あり）・`Admin\CategoryController`（確認画面なし）
 
@@ -248,3 +248,7 @@ private const UPLOAD_FILES = [
 - **画面**：「行を足す」・行の ×・行の数の上限・横並び（`'inline' => true`。行の幅は `global.css` の `.repeatable_inline`）は部品が持ちます。画面で `vendor/neobit/core/resources/js/repeatable_group.js` を読み込みます。
 - **CSV**：子テーブルの書き出しは [csv-download.md](csv-download.md)、取り込みは [csv-import.md](csv-import.md) の「子テーブル」にあります。
 - 組の子テーブルの変更は、操作ログの「変わった列」には入りません。
+
+---
+
+[利用ガイドへ戻る](../guide.md)

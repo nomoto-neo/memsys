@@ -1,6 +1,6 @@
-# アクセス制限（接続元の IP アドレスの制限）
+[利用ガイド](../guide.md) ＞ アクセス制限（接続元の IP アドレスの制限）
 
-<p align="right"><a href="../guide.md">利用ガイドへ戻る</a></p>
+# アクセス制限（接続元の IP アドレスの制限）
 
 **ファイル**：`packages/neobit/core/src/Security/AccessRestriction.php`（冒頭のコメント）・`src/Http/Middleware/RestrictSiteAccess.php`・`RestrictAdminAccess.php`・`src/Http/Controllers/AccessRestrictionController.php`、画面は `packages/neobit/core/resources/views/maintenance.blade.php`
 
@@ -40,3 +40,7 @@
 - **Apache が直接返すファイルは止まりません**。`public/build/` の中と、公開のアップロードファイル（`public/storage/`）は、Laravel を通らないためです。そこまで止めるときは、Apache の設定で絞ります。
 - **コマンドは止まりません**。スケジューラー（[scheduler.md](scheduler.md)）とキュー（[queue.md](queue.md)）は、制限の間も動きます。メンテナンスの間に一斉メールを送りたくないときは、送信が終わってから止めます。
 - Laravel の `php artisan down` は使いません。サーバーでコマンドを打つ必要があり、画面の設定とは別の仕組みになるためです。
+
+---
+
+[利用ガイドへ戻る](../guide.md)

@@ -1,6 +1,6 @@
-# PDF 出力（PdfDownload）
+[利用ガイド](../guide.md) ＞ PDF 出力（PdfDownload）
 
-<p align="right"><a href="../guide.md">利用ガイドへ戻る</a></p>
+# PDF 出力（PdfDownload）
 
 **ファイル**：`packages/neobit/core/src/Pdf/PdfDownload.php`・`PdfWriter.php`（冒頭のコメント）・`resources/fonts/ipaex/`（IPAex フォントとライセンス）・`resources/views/pdf/`　**実例**：履歴書（`Admin\MemberController::resume()`・`MypageController::resume()`・`resources/views/pdf/resume.blade.php`）
 
@@ -141,3 +141,7 @@ Mail::send(new TemplatedMail('resume_send', [
 
 - mPDF の作業用のディレクトリは `storage/framework/mpdf`（Git の対象外）です。最初の1回はフォントを解析するので、少し時間がかかります。
 - フォントを足すときは、`resources/fonts/` にファイルとライセンスを置き、`PdfWriter` の `FONTS` に足します。
+
+---
+
+[利用ガイドへ戻る](../guide.md)

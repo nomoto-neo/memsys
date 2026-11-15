@@ -1,6 +1,6 @@
-# ログイン認証
+[利用ガイド](../guide.md) ＞ ログイン認証
 
-<p align="right"><a href="../guide.md">利用ガイドへ戻る</a></p>
+# ログイン認証
 
 **実例**：個人会員の `AuthSessionController`（ログイン）・`PasswordResetController`（パスワードの再設定）・`MypageController`（本人の情報）。企業会員は `Company\`、管理画面は `Admin\` の下に、同じ形のコントローラーがあります。
 
@@ -144,3 +144,7 @@ public function update(Request $request): RedirectResponse
 - 確認コードを送れる回数は、1人につき1時間に5回までです（`EmailChange` の定数）。新しいアドレスは自由に入力できるので、他人のアドレスに大量に送りつけられるのを防ぎます。
 - 確認コードの入力画面の「入力内容を修正する」は、仮置きを消して、入力内容を持って入力画面へ戻します。
 - 対象は、本人が自分で変える画面だけです。管理画面からスタッフが変えるときと、企業会員でほかの担当者が変えるとき（`Company\UserController`）は、変える人が新しいアドレスのメールを受け取れないので、確認を挟みません。
+
+---
+
+[利用ガイドへ戻る](../guide.md)

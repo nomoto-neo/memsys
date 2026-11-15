@@ -1,6 +1,6 @@
-# フレームワークの名前の一覧
+[利用ガイド](../guide.md) ＞ フレームワークの名前の一覧
 
-<p align="right"><a href="../guide.md">利用ガイドへ戻る</a></p>
+# フレームワークの名前の一覧
 
 案件のコードが、名前で頼っているフレームワークの部品の一覧。ここにある名前を変えると、配った後は全案件のコードを直すことになる。名前を変えるときは、この一覧も直す。
 
@@ -320,3 +320,7 @@
 | Artisan のコマンド | `neobit:access-denied-off`・`neobit:cleanup-temporary-data`・`neobit:gatekeeper`・`neobit:report-operation-logs`・`neobit:reset-two-factor`・`neobit:set-next-id`・`neobit:file-watch`・`neobit:rebuild` |
 | テーブル | `code_tables`・`ip_blocks`・`settings`・`operation_logs`・`csv_download_logs`・`csv_import_logs`・`trusted_devices`・`two_factor_backup_codes`・`two_factor_secrets`・`passkeys`・`team_invitations`・`seo_metas`・`redirects`・`basic_auth_users` |
 | フレームワークが作るコード表 | `operation_log_action`・`operation_log_model`<br>設定の `operation_log.actions`・`operation_log.models` の列挙型から作る |
+
+---
+
+[利用ガイドへ戻る](../guide.md)

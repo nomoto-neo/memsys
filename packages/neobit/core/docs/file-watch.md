@@ -1,6 +1,6 @@
-# 改ざん監視（FileWatcher）
+[利用ガイド](../guide.md) ＞ 改ざん監視（FileWatcher）
 
-<p align="right"><a href="../guide.md">利用ガイドへ戻る</a></p>
+# 改ざん監視（FileWatcher）
 
 **ファイル**：`packages/neobit/core/src/Security/FileWatcher.php`（冒頭のコメント）・`src/Console/FileWatch.php`、メールは `packages/neobit/core/resources/mail-templates/file_watch_alert.blade.php`
 
@@ -111,3 +111,7 @@ sudo -u devapp /usr/bin/php artisan neobit:file-watch --accept
 - サーバーそのもの（root）を乗っ取られたら、同じサーバーの上の監視は信用できません。外から定期的にページを取得して比べる、外部の監視サービスと組み合わせます。
 - 共用のレンタルサーバーで、Web とファイルの更新が同じ利用者で動くときは、記録を Web の側から書き換えられない守りが効きません（[security.md](security.md)の「Laravel を公開ディレクトリの外に置けないサーバー」）。
 - DB の中身（記事の本文に仕込まれたスクリプトなど）は見ません。
+
+---
+
+[利用ガイドへ戻る](../guide.md)

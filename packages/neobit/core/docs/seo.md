@@ -1,6 +1,6 @@
-# SEO（ページのタイトル・説明文・OGP）
+[利用ガイド](../guide.md) ＞ SEO（ページのタイトル・説明文・OGP）
 
-<p align="right"><a href="../guide.md">利用ガイドへ戻る</a></p>
+# SEO（ページのタイトル・説明文・OGP）
 
 **ファイル**：`packages/neobit/core/src/Seo/Seo.php`（冒頭のコメント）・`SeoSubject.php`、画面は `packages/neobit/core/resources/views/_seo_head.blade.php`　**実例**：ニュースの詳細（`NewsController::show()`）・固定ページ（`PageController::show()`）
 
@@ -180,3 +180,7 @@ Route::get('/{slug}', ...)->where('slug', SlugRule::NESTED_PATTERN);
 
 - **形**：半角の英小文字・数字・ハイフン・アンダーバーで、先頭は英小文字か数字。`nested: true` なら「/」でつなげられ、先頭・末尾の「/」と「//」は通しません。エラーの文は、通常の `validation.regex` の文です。
 - **ほかの画面と重ならない**：名前の最初の区切りが、ほかのルートの URL の最初の区切りと同じなら断ります。`/news/{slug}` のように頭の付いた URL に置くコーナーでは要りません。
+
+---
+
+[利用ガイドへ戻る](../guide.md)

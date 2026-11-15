@@ -1,6 +1,6 @@
-# キュー（一斉メール）
+[利用ガイド](../guide.md) ＞ キュー（一斉メール）
 
-<p align="right"><a href="../guide.md">利用ガイドへ戻る</a></p>
+# キュー（一斉メール）
 
 **ファイル**：`app/Jobs/`（ジョブ）・`routes/console.php`（ワーカーのスケジュール）　**実例**：一斉メール（`Admin\BulkMailController`・`Admin\BulkMailTemplateController`・`app/Jobs/SendBulkMail.php`）
 
@@ -115,3 +115,7 @@ Mail::send(new TemplatedMail('bulk_mail', [
     'unsubscribe_url' => MailUnsubscribe::url($email),
 ], $attachments));
 ```
+
+---
+
+[利用ガイドへ戻る](../guide.md)

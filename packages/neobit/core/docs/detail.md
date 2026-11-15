@@ -1,6 +1,6 @@
-# 詳細表示
+[利用ガイド](../guide.md) ＞ 詳細表示
 
-<p align="right"><a href="../guide.md">利用ガイドへ戻る</a></p>
+# 詳細表示
 
 **ファイル**：`packages/neobit/core/src/Crud/FormFlow.php`（`inputPageValues()`）　**実例**：`Admin\MemberController::show()`・`Admin\NewsController::show()`
 
@@ -45,3 +45,7 @@ Route::get('/news/{news}', [AdminNewsController::class, 'show'])->name('news.sho
 ## 訪問者向けの詳細
 
 フォームの無い、モデルをそのまま見せる画面では、`$input` を作らず、モデルとアクセサ（`$news->list_image_url` など）で表示します。
+
+---
+
+[利用ガイドへ戻る](../guide.md)

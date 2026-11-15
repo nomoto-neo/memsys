@@ -1,6 +1,6 @@
-# ディレクトリとルート
+[利用ガイド](../guide.md) ＞ ディレクトリとルート
 
-<p align="right"><a href="../guide.md">利用ガイドへ戻る</a></p>
+# ディレクトリとルート
 
 案件を始めるときに知っておく、ファイルの置き場所と、ルートの書き方の全体です。
 
@@ -67,3 +67,7 @@ Route::middleware(['auth:admin', 'auth.session', 'throttle:admin-screen'])->grou
 
 - 新しいコーナーのルートは、ログイン中のスタッフのグループに足します。管理者だけに見せるなら `acl.manager` のグループに足します（[authorization.md](authorization.md)）。
 - `FrameworkRoutes` は、権限のミドルウェアを付けません。必ず `acl.manager` のグループの中で呼びます。渡す URL からルート名の頭が決まります（`/redirects` は `admin.redirects.`）。
+
+---
+
+[利用ガイドへ戻る](../guide.md)

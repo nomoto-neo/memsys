@@ -1,6 +1,6 @@
-# リダイレクト（301 リダイレクトの管理）
+[利用ガイド](../guide.md) ＞ リダイレクト（301 リダイレクトの管理）
 
-<p align="right"><a href="../guide.md">利用ガイドへ戻る</a></p>
+# リダイレクト（301 リダイレクトの管理）
 
 **ファイル**：`packages/neobit/core/src/Seo/RedirectResolver.php`（当て方）・`RedirectChecker.php`（登録のときの確かめ）・`src/Http/Middleware/ApplyRedirects.php`・`src/Http/Controllers/RedirectController.php`・`src/Models/Redirect.php`、画面は `packages/neobit/core/resources/views/admin/redirects/`　**実例**：管理画面の「運用」の「リダイレクト」
 
@@ -37,3 +37,7 @@ FrameworkRoutes::redirects('/redirects');
 | `RewriteRule ^old\.html$ /new [R=301,L]` | `/old.html` → `/new` |
 
 Apache の `Redirect` は、書かなくても前方一致で当たり、残りを後ろに付け、書いた順に最初に当たったものを使います。ここでは、前方一致は `*` を書いたときだけにし、順番にも頼りません。正規表現は使えないので、`(.*)` のような書き方は `*` に置き換えます。
+
+---
+
+[利用ガイドへ戻る](../guide.md)

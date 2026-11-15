@@ -1,6 +1,6 @@
-# 見本のサイト
+[利用ガイド](../guide.md) ＞ 見本のサイト
 
-<p align="right"><a href="../guide.md">利用ガイドへ戻る</a></p>
+# 見本のサイト
 
 見本のサイト（memsys）にある、実際に動くコーナーと、自動テストです。
 
@@ -35,3 +35,7 @@
 CREATE DATABASE memsys_testing CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 GRANT ALL PRIVILEGES ON memsys_testing.* TO 'memsys'@'localhost';
 ```
+
+---
+
+[利用ガイドへ戻る](../guide.md)

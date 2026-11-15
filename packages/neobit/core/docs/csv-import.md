@@ -1,6 +1,6 @@
-# CSV 取り込み（CsvImport）
+[利用ガイド](../guide.md) ＞ CSV 取り込み（CsvImport）
 
-<p align="right"><a href="../guide.md">利用ガイドへ戻る</a></p>
+# CSV 取り込み（CsvImport）
 
 **ファイル**：`packages/neobit/core/src/Csv/CsvImport.php` ほか（冒頭のコメント）、設計の詳細は「CSV取り込みの設計」（`docs/csv-import-spec.md`）　**実例**：`Admin\MemberController`（更新だけ）・`Admin\NewsController`（アップロード項目と子テーブル（添付ファイル）あり。一覧用画像が必須なので、追加はできない）
 
@@ -57,3 +57,7 @@ Route::post('/members/csv-import/execute', [AdminMemberController::class, 'csvIm
 - **処理を組み込む**：`validateCsvRows()`（行をまたいだチェック）・`afterCsvImportRow()`（1行保存するたび）・`afterCsvImport()`（確定後の通知など）・`processCsvRows()`（処理だけのモード）。
 - 取り込むたびに `csv_import_logs` に記録します。
 - 自分の画面を持つ機能が CSV の読み込みと検証だけを使うときは、`CsvRead` を `use` します。項目の定義と行の検証ルールを引数で渡し、画面と流れは自分で作ります（設計 15）。
+
+---
+
+[利用ガイドへ戻る](../guide.md)

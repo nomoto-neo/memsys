@@ -1,6 +1,6 @@
-# CSV ダウンロード（CsvDownload）
+[利用ガイド](../guide.md) ＞ CSV ダウンロード（CsvDownload）
 
-<p align="right"><a href="../guide.md">利用ガイドへ戻る</a></p>
+# CSV ダウンロード（CsvDownload）
 
 **ファイル**：`packages/neobit/core/src/Csv/CsvDownload.php`・`CsvColumnSet.php`（項目の定義の書き方）・`CsvWriter.php`（共通の書き出し方）　**実例**：`Admin\MemberController`・`Admin\NewsController`・`Admin\BulkMailController::failedCsv()`
 
@@ -75,3 +75,7 @@ Storage::disk('local')->put('exports/members.csv', $csv);
 
 - `fetch()` は全件をメモリに組み立てるので、大きな CSV には向きません。人がダウンロードしたことにはならないので、ダウンロードの記録は残しません。個人情報を書き出すときは、記録を残すかを呼んだ側で決めます。
 - 引数は、`downloadCsv()` と同じく既定の値を持たせず、名前付きで全部書きます。
+
+---
+
+[利用ガイドへ戻る](../guide.md)

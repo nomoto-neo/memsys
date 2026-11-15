@@ -1,6 +1,6 @@
-# エラーの通知（ErrorNotifyHandler）
+[利用ガイド](../guide.md) ＞ エラーの通知（ErrorNotifyHandler）
 
-<p align="right"><a href="../guide.md">利用ガイドへ戻る</a></p>
+# エラーの通知（ErrorNotifyHandler）
 
 **ファイル**：`packages/neobit/core/src/Operations/ErrorNotifyHandler.php`・`config/logging.php`（`error_notify` のチャンネル）・`packages/neobit/core/resources/mail-templates/error_notify.blade.php`
 
@@ -62,3 +62,7 @@ ERROR_NOTIFY_TO=dev1@example.com,dev2@example.com
 - `daily` のときに今日のログを見るには、`tail -n 80 storage/logs/laravel-$(date +%F).log` とします。
 - ログの中の `[previous exception]` は、その上に書かれた例外の、元になった例外です。起きたことは1件で、同じ1件を外側と内側の2段で書いています。SQL のエラーなら、上が Laravel の包み直した例外（実行した SQL が載っている）、下が DB の機能が最初に投げた例外です。`[stacktrace]` の中の、パス `app/` を含む行が自分たちの書いたコードです。
 - エラーの通知の間引きは、メールだけのものです。ログには、起きたエラーが1件ずつ全部残ります。
+
+---
+
+[利用ガイドへ戻る](../guide.md)

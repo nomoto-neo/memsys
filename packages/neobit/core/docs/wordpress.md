@@ -1,6 +1,6 @@
-# WordPress との共存
+[利用ガイド](../guide.md) ＞ WordPress との共存
 
-<p align="right"><a href="../guide.md">利用ガイドへ戻る</a></p>
+# WordPress との共存
 
 **ファイル**：`packages/neobit/core/src/Security/Gatekeeper.php`・`GatekeeperState.php`（冒頭のコメントの「WordPressの見張り」）・`src/Console/CheckGatekeeper.php`・`src/Security/FileWatcher.php`、設定は `config/neobit.php` の `wordpress`
 
@@ -213,3 +213,7 @@ sudo apachectl configtest && sudo systemctl reload httpd
 1. WordPress の管理画面で、投稿タイプかカテゴリーを作り、パーマリンクがその頭の名前の下に入るようにします。
 2. `public/.htaccess` の `RewriteRule ^(column|topics|wp-json)(/|$) wordpress.php [L]` に、頭の名前を足します。
 3. Laravel の側で、同じ頭の名前の URL（ルート・固定ページ・リダイレクト）を使っていないことを確かめます。
+
+---
+
+[利用ガイドへ戻る](../guide.md)

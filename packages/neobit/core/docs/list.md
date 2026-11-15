@@ -1,6 +1,6 @@
-# 一覧・検索（SearchableList）
+[利用ガイド](../guide.md) ＞ 一覧・検索（SearchableList）
 
-<p align="right"><a href="../guide.md">利用ガイドへ戻る</a></p>
+# 一覧・検索（SearchableList）
 
 **ファイル**：`packages/neobit/core/src/Crud/SearchableList.php`　**実例**：`Admin\StaffController`・`Admin\MemberController`・`Admin\NewsController`・`NewsController`（訪問者向け）
 
@@ -84,3 +84,7 @@ Route::post('/members', [AdminMemberController::class, 'storeSearchCondition'])-
 - 削除済み（論理削除）の行は `<tr @class(['row-deleted' => $row->trashed()])>` で赤字になります（CSS はフレームワークの `global.css` にあります）。
 
 ページ分けしない一覧（並び替えのためにすべて並べるカテゴリーなど）は、`SearchableList` を使わず `index()` で普通に取得します。
+
+---
+
+[利用ガイドへ戻る](../guide.md)

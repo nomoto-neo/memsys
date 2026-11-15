@@ -1,6 +1,6 @@
-# 権限
+[利用ガイド](../guide.md) ＞ 権限
 
-<p align="right"><a href="../guide.md">利用ガイドへ戻る</a></p>
+# 権限
 
 **ファイル**：`app/Policies/StaffPolicy.php`・`app/Http/Middleware/EnsureStaffIsManager.php`　**実例**：スタッフ
 
@@ -37,3 +37,7 @@
 5. **画面**：`isManager()` でボタンやリンクを出し分けているところのうち、部門長にも出すものは、新しい判定に替えます。
 
 - 権限を変えてよいか（`StaffPolicy::updateAcl()`）は、管理者だけのままにします。部門長が自分の権限を上げられないようにするためです。
+
+---
+
+[利用ガイドへ戻る](../guide.md)

@@ -1,6 +1,6 @@
-# IPブロック管理（IpBlocker）
+[利用ガイド](../guide.md) ＞ IPブロック管理（IpBlocker）
 
-<p align="right"><a href="../guide.md">利用ガイドへ戻る</a></p>
+# IPブロック管理（IpBlocker）
 
 **ファイル**：`packages/neobit/core/src/Security/IpBlocker.php`（冒頭のコメント）・`src/Http/Middleware/RejectBlockedIp.php`・`src/Http/Controllers/IpBlockController.php`・`bootstrap/app.php`・`routes/admin.php`
 
@@ -48,3 +48,7 @@ IP ブロックとアクセス制限（[access-restriction.md](access-restrictio
 - **書き出せないとき**：解除などで書き出しに失敗すると、エラーのログを書きます（エラーの通知のメールが届きます）。古い状態のままだと、見張りが解除した IP アドレスを止め続けるためです。`storage/app/gatekeeper/` に書けるかを確かめて、`php artisan neobit:gatekeeper --export` を実行します。状態のファイルを読めないときと、`gatekeeper.php` が無いとき（送り忘れなど）は、見張りは何もせずに通し、ミドルウェアが判断します。画面だけを作れないとき（案件が足したエラーの画面がコマンドから描けないなど）は、状態は書き出し、エラーのログを書きます。見張りは、画面の代わりに短い文を返します。
 - **プロキシの後ろ**：見張りも、`TRUSTED_PROXIES` に書いたプロキシから届いたときだけ `X-Forwarded-For` を読みます。求め方は Laravel と同じです。
 - **WordPress**：`index.php` を通らない WordPress には、PHP の `auto_prepend_file` か `wp-config.php` で見張りを掛けます（[wordpress.md](wordpress.md)）。
+
+---
+
+[利用ガイドへ戻る](../guide.md)

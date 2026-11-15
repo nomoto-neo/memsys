@@ -1,6 +1,6 @@
-# 環境設定
+[利用ガイド](../guide.md) ＞ 環境設定
 
-<p align="right"><a href="../guide.md">利用ガイドへ戻る</a></p>
+# 環境設定
 
 ## 設定の既定の値と、案件での上書き
 
@@ -91,3 +91,7 @@ TRUSTED_PROXIES=10.0.0.5,10.0.0.6
 - プロキシを前に置くときは、`TRUSTED_PROXIES` を書きます。書かないと、HTTPS で届いたことが分からず、`Strict-Transport-Security` が付きません。
 - **Apache が直接返すファイルには付きません**。`public/build/` の中と、公開のアップロードファイル（`public/storage/`）は、Laravel を通らないためです。そちらにも付けるときは、Apache の設定に書きます。
 - 読み込んでよい場所を決める `Content-Security-Policy` は、まだ付けていません。
+
+---
+
+[利用ガイドへ戻る](../guide.md)

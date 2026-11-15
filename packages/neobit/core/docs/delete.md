@@ -1,6 +1,6 @@
-# 削除
+[利用ガイド](../guide.md) ＞ 削除
 
-<p align="right"><a href="../guide.md">利用ガイドへ戻る</a></p>
+# 削除
 
 **ファイル**：`packages/neobit/core/src/Crud/FormFlow.php`（`deleteData()`）　**実例**：`Admin\NewsController::destroy()`（物理削除）・`Admin\StaffController`（論理削除と取り消し）
 
@@ -55,3 +55,7 @@ Route::patch('/staff/{staff}/restore', [AdminStaffController::class, 'restore'])
 - 削除済みを一覧に出すのは、`applyCustomSearch()` の `withTrashed()` です。
 - 削除済みを表示・取り消しするルートには、`->withTrashed()` を付けます。取り消しは `$record->restore()` です（実例：スタッフ）。
 - 削除済みのときにできない操作は、Policy で false を返します（[authorization.md](authorization.md)）。
+
+---
+
+[利用ガイドへ戻る](../guide.md)

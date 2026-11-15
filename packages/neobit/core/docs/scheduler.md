@@ -1,6 +1,6 @@
-# スケジューラー（定期的な処理）
+[利用ガイド](../guide.md) ＞ スケジューラー（定期的な処理）
 
-<p align="right"><a href="../guide.md">利用ガイドへ戻る</a></p>
+# スケジューラー（定期的な処理）
 
 **ファイル**：`routes/console.php`（スケジュールの一覧）・`packages/neobit/core/src/Console/`（コマンド）　**実例**：一時データの後片付け（`packages/neobit/core/src/Operations/TemporaryDataCleaner.php`・`packages/neobit/core/src/Console/CleanupTemporaryData.php`）
 
@@ -128,3 +128,7 @@ cron と違うところは、次のとおりです。
 | `neobit:rebuild` | 画面と JS・CSS の作り直し | [deploy.md](deploy.md) の「画面と JS・CSS の作り直し」 |
 
 - スケジューラーの予定ではないので、cron を動かせないサーバー（`CRON_ENABLED=false`）では、アクセスを契機にしても動きません。
+
+---
+
+[利用ガイドへ戻る](../guide.md)

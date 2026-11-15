@@ -1,6 +1,6 @@
-# ファイルアップロード・WYSIWYG（AjaxFileUpload）
+[利用ガイド](../guide.md) ＞ ファイルアップロード・WYSIWYG（AjaxFileUpload）
 
-<p align="right"><a href="../guide.md">利用ガイドへ戻る</a></p>
+# ファイルアップロード・WYSIWYG（AjaxFileUpload）
 
 **ファイル**：`packages/neobit/core/src/Upload/AjaxFileUpload.php`・`UploadFilePath.php`　**実例**：`Admin\NewsController`（一覧用画像・添付ファイル・本文）、`ContactController`（添付ファイル1つ）
 
@@ -254,3 +254,7 @@ final class AppUploadDirectory implements UploadDirectoryRule
 ## 消えるファイル
 
 古いファイルは、保存の前後で「そのレコードがどこからも参照しなくなったファイル」だけを、トランザクションの確定後に消します。WYSIWYG の本文から外した画像も同じです（[rules.md](rules.md)の「トランザクション」）。
+
+---
+
+[利用ガイドへ戻る](../guide.md)

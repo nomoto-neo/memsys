@@ -1,6 +1,6 @@
-# 全体像
+[利用ガイド](../guide.md) ＞ 全体像
 
-<p align="right"><a href="../guide.md">利用ガイドへ戻る</a></p>
+# 全体像
 
 ## 動作条件
 
@@ -67,3 +67,7 @@ class NewsController extends Controller
 ## 決まり
 
 コードを書くときの決まり（コントローラー・データ項目・設定・テーブル・トランザクション・画面・コメント）は、[rules.md](rules.md) にまとめてあります。
+
+---
+
+[利用ガイドへ戻る](../guide.md)

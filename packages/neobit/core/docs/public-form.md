@@ -1,6 +1,6 @@
-# 訪問者向けのフォーム（お問い合わせ）
+[利用ガイド](../guide.md) ＞ 訪問者向けのフォーム（お問い合わせ）
 
-<p align="right"><a href="../guide.md">利用ガイドへ戻る</a></p>
+# 訪問者向けのフォーム（お問い合わせ）
 
 **実例**：`ContactController`・`resources/views/contact/`
 
@@ -51,3 +51,7 @@ if ($spam === SpamCheckResult::Failed) {
 - **プライバシーポリシー**：Turnstile は、利用者のブラウザの情報を Cloudflare に送ります。外部送信規律（電気通信事業法）に合わせて、外部のサービスに情報を送っていることを、プライバシーポリシーなどで示しておきます。
 
 必須マークは `config/neobit.php` の `form` の節の `public` が使われます。
+
+---
+
+[利用ガイドへ戻る](../guide.md)

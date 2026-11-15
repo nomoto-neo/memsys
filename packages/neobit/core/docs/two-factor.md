@@ -1,6 +1,6 @@
-# 2段階認証とパスキー
+[利用ガイド](../guide.md) ＞ 2段階認証とパスキー
 
-<p align="right"><a href="../guide.md">利用ガイドへ戻る</a></p>
+# 2段階認証とパスキー
 
 **実例**：ログインは `AuthSessionController`、本人による管理は `MypageController`・`Admin\StaffController`、運営による解除は `Admin\MemberController`。企業会員と管理画面にも、同じ形のコントローラーがあります。設計の詳細は「2段階認証の設計」（`docs/two-factor-spec.md`）と「パスキーの設計」（`docs/passkeys-spec.md`）
 
@@ -156,3 +156,7 @@ use FakesTwoFactorMethod;
 $this->useTwoFactorMethod(Staff::class, TwoFactorMethod::Email);
 $this->useBackupCodes(Staff::class, false);    // バックアップコードを使うかも、同じように差し替える
 ```
+
+---
+
+[利用ガイドへ戻る](../guide.md)

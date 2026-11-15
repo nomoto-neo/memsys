@@ -1,6 +1,6 @@
-# メール送信（MailTemplate・TemplatedMail）
+[利用ガイド](../guide.md) ＞ メール送信（MailTemplate・TemplatedMail）
 
-<p align="right"><a href="../guide.md">利用ガイドへ戻る</a></p>
+# メール送信（MailTemplate・TemplatedMail）
 
 **ファイル**：`packages/neobit/core/src/Mail/MailTemplate.php`・`MailTemplateParser.php`・`packages/neobit/core/src/Mail/TemplatedMail.php`・`resources/mail-templates/`　**実例**：`ContactController::sendStaffNotification()`・`LoginVerificationCode`
 
@@ -80,3 +80,7 @@ MAIL_RETURN_PATH=bounce@サイトのドメイン
   2. アカウントが無いアドレス（ドメインは正しく、`nouser-test-0001@gmail.com` のように無さそうなもの）1件の CSV で、一斉メールを送ります。
   3. 数分のうちに、エラーのメールが戻り先のメールボックスに届くかを見ます。
   4. 届かずに送信元のメールボックスに戻ってきたときは、レンタルサーバーが封筒の送信元を書き換えています。その SMTP では、戻り先を変えられません。
+
+---
+
+[利用ガイドへ戻る](../guide.md)

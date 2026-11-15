@@ -1,6 +1,6 @@
-# 操作ログ（OperationRecorder）
+[利用ガイド](../guide.md) ＞ 操作ログ（OperationRecorder）
 
-<p align="right"><a href="../guide.md">利用ガイドへ戻る</a></p>
+# 操作ログ（OperationRecorder）
 
 **ファイル**：`packages/neobit/core/src/Operations/OperationRecorder.php`（冒頭のコメント）・`packages/neobit/core/src/Models/OperationLog.php`・`packages/neobit/core/src/Enums/OperationLogAction.php`・`packages/neobit/core/src/Http/Controllers/OperationLogController.php`（一覧）・`app/Enums/AppOperationLogModel.php`　**実例**：`Admin\MemberController::show()`（詳細の閲覧）
 
@@ -147,3 +147,7 @@ private function afterSave(Member $member, array $validated, array $changedField
 - **管理画面からスタッフが変えたときは送りません**。本人から頼まれて変えることがほとんどで、知らせる必要が無いためです。誰が変えたかは、操作ログに残ります。パスワードをスタッフが変えたときのお知らせ（`PasswordChange`）は、今までどおり送ります。
 - メールアドレスが変わったときは、変わる前と後の両方のアドレスに送ります。他人にアドレスを書き換えられたときに、本人が気付けるのは変わる前のアドレスだけだからです。変わる前のアドレスは、`$changedFields['email']` で受け取ります。
 - 本人がメールアドレスを変えるときは、保存の前に確認コードの入力を挟みます（`EmailChange`。[login.md](login.md)）。お知らせは、コードが入力できて保存された後に届きます。
+
+---
+
+[利用ガイドへ戻る](../guide.md)

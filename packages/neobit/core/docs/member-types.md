@@ -1,6 +1,6 @@
-# 個人会員と企業会員（LoginAccount）
+[利用ガイド](../guide.md) ＞ 個人会員と企業会員（LoginAccount）
 
-<p align="right"><a href="../guide.md">利用ガイドへ戻る</a></p>
+# 個人会員と企業会員（LoginAccount）
 
 **ファイル**：`packages/neobit/core/src/Auth/LoginAccount.php`・`IsLoginAccount.php`・`TwoFactorLogin.php`・`TeamInvitationManager.php`・`TeamInvitationOwner.php`・`HasTeamInvitations.php`・`LoginIdMemory.php`、`config/site_login.php`、設計の詳細は「個人会員と企業会員を共存させる設計」（`docs/member-types-spec.md`）　**実例**：個人会員は `AuthSessionController` ほか、企業会員は `app/Http/Controllers/Company/` の下と `Admin\CompanyController`・`Admin\CompanyUserController`
 
@@ -217,3 +217,7 @@ Route::prefix('company')->name('company.')->group(function () {
 4. `bootstrap/app.php` の、ログインしていないときの移動先に足す。
 5. その種類だけの文面にしたいメールは、テンプレートを、種類の名前を頭に付けて用意する（`種類の名前_verification_code`・`_password_changed`・`_profile_changed`・`_invitation`）。用意しなければ、頭を付けない名前のテンプレートか、フレームワークの既定が使われる（[mail.md](mail.md)）。
 6. 古い方式のパスワードを使うなら、`config/neobit.php` の `auth.legacy_passwords` に、種類の名前のキーを足す。種類ごとのサイトの設定が要るなら、`config/site_login.php` に種類の名前のキーを足す。
+
+---
+
+[利用ガイドへ戻る](../guide.md)

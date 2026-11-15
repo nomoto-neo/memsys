@@ -1,6 +1,6 @@
-# 区分表・選択肢
+[利用ガイド](../guide.md) ＞ 区分表・選択肢
 
-<p align="right"><a href="../guide.md">利用ガイドへ戻る</a></p>
+# 区分表・選択肢
 
 **ファイル**：`packages/neobit/core/src/Code/CodeTable.php`・`packages/neobit/core/src/helpers.php`・`app/Enums/`・`code/*.csv`・`config/neobit.php` の `code_table.db`・`code_table.method`・`packages/neobit/core/src/Http/Controllers/CodeTableController.php`（項目見出し一覧）
 
@@ -131,3 +131,7 @@ public function label(): string
 - 選択肢ごとに `data-` 属性を付けるなど、`<option>` に手を入れたいときは、`@foreach` と `@selected(is_match(...))` で書きます。
 
 Blade には `\App\Enums\...` を書かず、`code_table()` 系で書きます。画面の説明文のような文面は、列挙型に持たせず Blade に書きます。
+
+---
+
+[利用ガイドへ戻る](../guide.md)

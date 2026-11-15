@@ -1,6 +1,6 @@
-# 古い方式のパスワード（LegacyPasswordUserProvider）
+[利用ガイド](../guide.md) ＞ 古い方式のパスワード（LegacyPasswordUserProvider）
 
-<p align="right"><a href="../guide.md">利用ガイドへ戻る</a></p>
+# 古い方式のパスワード（LegacyPasswordUserProvider）
 
 **ファイル**：`packages/neobit/core/src/Auth/LegacyPasswordUserProvider.php`（冒頭のコメント）・`packages/neobit/core/src/Auth/LegacyPassword.php`・`packages/neobit/core/src/Auth/Legacy/`・`config/neobit.php` の `auth`
 
@@ -44,3 +44,7 @@ $member->forceFill([
 - `legacy_password` が残っている会員は、まだ一度もログインしていない会員です。件数は `Member::whereNotNull('legacy_password')->count()` で数えられます。
 - `LegacyPasswordUserProvider::wrap()` は、1件ごとに時間がかかります（今の方式が、わざと時間をかける作りのため）。件数が多いときは、データの取り込みとは別に進めます。
 - 包んでおくことは、既に漏れているパスワードには効きません。新しいシステムの DB が漏れたときに、古いハッシュ値から短い時間でパスワードを割り出されることを防ぐ、という備えです。
+
+---
+
+[利用ガイドへ戻る](../guide.md)

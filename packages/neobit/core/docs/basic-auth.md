@@ -1,6 +1,6 @@
-# ベーシック認証
+[利用ガイド](../guide.md) ＞ ベーシック認証
 
-<p align="right"><a href="../guide.md">利用ガイドへ戻る</a></p>
+# ベーシック認証
 
 **ファイル**：`packages/neobit/core/src/Security/BasicAuth.php`（冒頭のコメント）・`src/Http/Controllers/BasicAuthController.php`・`src/Models/BasicAuthUser.php`、画面は `packages/neobit/core/resources/views/admin/basic_auth/index.blade.php`　**実例**：管理画面の「セキュリティ」の「ベーシック認証」
 
@@ -45,3 +45,7 @@
 - **操作ログ**：「ベーシック認証の変更」「ベーシック認証のユーザーの追加」「ベーシック認証のユーザーの削除」で残します。補足には範囲とユーザー名だけを残し、パスワードは残しません。
 - **パスワードの総当たりは止めません**：認証するのは Laravel より手前の Apache なので、失敗の回数を数えられません。要るときは、サーバーの fail2ban などで止めます。
 - **アクセス制限との関係**：別の仕組みで、互いに影響しません。アクセス制限で通している IP アドレスにも、ベーシック認証は掛かります。
+
+---
+
+[利用ガイドへ戻る](../guide.md)
