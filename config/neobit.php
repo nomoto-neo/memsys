@@ -68,6 +68,14 @@ return [
         'redirects' => true,
     ],
 
+    'security' => [
+        // メンテナンス中も通すURL。死活監視と、お知らせメールの配信停止。止めている間に届いたメールからも、停止できるようにするため
+        'maintenance_open_paths' => [
+            'up',
+            'mail/unsubscribe',
+        ],
+    ],
+
     'cleanup' => [
         'tasks' => [
             '保存期間を過ぎたお問い合わせ' => [

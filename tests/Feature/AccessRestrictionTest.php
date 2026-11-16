@@ -15,7 +15,7 @@ use Neobit\Core\Models\Setting;
 
 /**
  * アクセス制限（Neobit\Core\Security\AccessRestriction）。サイト（訪問者画面）と管理画面のそれぞれに、
- * 管理画面の「アクセス制限」でチェックを入れたときだけ掛かる。管理画面のIPアドレスは、サイトの制限でも通す。
+ * 管理画面の「アクセス制限」でチェックを入れたときだけ掛かる。2つは独立していて、管理画面のIPアドレスはサイトの制限では通さない。
  * サイトの制限（RestrictSiteAccess）はメンテナンス中の画面を、管理画面の制限（RestrictAdminAccess）は404を返す。
  */
 class AccessRestrictionTest extends TestCase
@@ -89,15 +89,15 @@ class AccessRestrictionTest extends TestCase
         $this->fromIp(self::ADMIN_IP)->get('/app/admin/login')->assertOk();
     }
 
-    public function test_admin_addresses_also_open_the_restricted_site(): void
+    public function test_admin_addresses_do_not_open_the_restricted_site(): void
     {
-        // 管理画面に入れる人は、メンテナンス中のサイトも開ける。管理画面の制限をしていなくても、一覧に書いた人だけ
+        // サイトと管理画面は独立。管理画面の一覧（画面と.env）にあっても、サイトの一覧に無ければメンテナンス中の画面
         config(['neobit.security.admin_allowed_ips' => ['192.0.2.60']]);
-        AccessRestriction::save(true, self::OFFICE_IP, false, self::ADMIN_IP);
+        AccessRestriction::save(true, self::OFFICE_IP, true, self::ADMIN_IP);
 
-        $this->fromIp(self::ADMIN_IP)->get('/')->assertOk();
-        $this->fromIp('192.0.2.60')->get('/')->assertOk();
-        $this->fromIp(self::OTHER_IP)->get('/')->assertStatus(503);
+        $this->fromIp(self::ADMIN_IP)->get('/')->assertStatus(503);
+        $this->fromIp('192.0.2.60')->get('/')->assertStatus(503);
+        $this->fromIp(self::ADMIN_IP)->get('/app/admin/login')->assertOk();
     }
 
     public function test_health_check_and_unsubscribe_stay_open(): void
@@ -107,6 +107,19 @@ class AccessRestrictionTest extends TestCase
         $this->fromIp(self::OTHER_IP)->get('/up')->assertOk();
         $this->fromIp(self::OTHER_IP)->get(MailUnsubscribe::url('member@example.com'))->assertOk()->assertSee('配信を停止する');
         $this->fromIp(self::OTHER_IP)->post(MailUnsubscribe::url('member@example.com'))->assertOk();
+    }
+
+    public function test_uploaded_files_and_configured_paths_stay_open(): void
+    {
+        AccessRestriction::save(true, self::OFFICE_IP, false, '');
+
+        // アップロードしたファイルのルートまで届く。見せてよいかはルートが確かめるので、セッションに無い一時ファイルは404
+        $this->fromIp(self::OTHER_IP)->get('/uploads/tmp/abcdefghijkl.png')->assertNotFound();
+
+        // 設定のmaintenance_open_pathsに書いたURLは通す
+        $this->fromIp(self::OTHER_IP)->get('/news')->assertStatus(503);
+        config(['neobit.security.maintenance_open_paths' => ['up', 'news']]);
+        $this->fromIp(self::OTHER_IP)->get('/news')->assertOk();
     }
 
     // ---- 管理画面 ----
@@ -171,6 +184,7 @@ class AccessRestrictionTest extends TestCase
         // 操作ログには、使うIPアドレスとコメントを並べる
         $log = OperationLog::where('action', OperationLogAction::AccessRestrictionChange->value)->sole();
         $this->assertStringContainsString(self::OFFICE_IP.'（事務所） 198.51.100.0/24（支社, 本社）', json_encode($log->detail, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+        $this->assertStringContainsString('管理画面を開けるIPアドレス：'.self::ADMIN_IP, json_encode($log->detail, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
         $this->assertStringNotContainsString('203.0.113.11', json_encode($log->detail, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
     }
 
@@ -197,7 +211,7 @@ class AccessRestrictionTest extends TestCase
         // 管理画面の制限を掛けるのに、自分が管理画面のIPアドレスに無い
         $this->fromIp(self::OTHER_IP)->actingAs($manager, 'admin')
             ->patch(route('admin.access-restriction.update'), ['site_restricted' => '0', 'site_ips' => '', 'admin_restricted' => '1', 'admin_ips' => self::ADMIN_IP])
-            ->assertSessionHasErrors('admin_ips');
+            ->assertSessionHasErrors(['admin_ips' => 'あなたのIPアドレス（'.self::OTHER_IP.'）が「管理画面を開けるIPアドレス」に無いので、保存すると管理画面を開けなくなります。']);
 
         // IPアドレスの形になっていないもの
         $this->fromIp(self::OTHER_IP)->actingAs($manager, 'admin')

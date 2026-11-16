@@ -13,7 +13,8 @@ use Symfony\Component\HttpFoundation\Response;
  * メンテナンスの間に使う。制限を掛けるか・通すIPアドレスは、管理画面の「アクセス制限」で決める
  * （Neobit\Core\Security\AccessRestriction）。
  *
- * 管理画面の許すIPアドレスも、ここで許す。管理画面に入れる人が、メンテナンス中のサイトを確かめられるようにするため。
+ * 判断するのはサイトの一覧だけで、管理画面の一覧は見ない。管理画面を使う人も、メンテナンス中のサイトを開くには、
+ * サイトの一覧に書く。
  *
  * 入ってよいIPアドレスのほかから開かれたら、メンテナンス中の画面
  * （neobit::maintenance）を503で返す。503にするのは、一時的に止めていることを
@@ -21,8 +22,9 @@ use Symfony\Component\HttpFoundation\Response;
  * 画面はDBもセッションも使わない1枚のHTMLなので、DBを止めている間も出せる。
  * ルートが無いURLでも同じ画面を出すので、bootstrap/app.phpで、全体のミドルウェアに足している。
  *
- * 制限の間も通すパスは、bootstrap/app.phpがexcept()で渡す。管理画面（設定のneobit.route.admin_pathの下）は、
- * 管理画面の制限（RestrictAdminAccess）だけを掛けるので、渡さなくてもいつも通す。
+ * 制限の間も通すパスは、アプリが設定のneobit.security.maintenance_open_pathsに書く。管理画面（設定のneobit.route.admin_pathの下）と、
+ * アップロードしたファイル（uploads/*）は、書かなくてもいつも通す。管理画面には管理画面の制限（RestrictAdminAccess）だけを掛けるためと、
+ * 管理画面の入力や詳細でファイルを出すため。ファイルのルートは、見せてよい人かを自分で確かめるので、通しても見られる人は変わらない。
  * Apacheが直接返すファイル（public/build/・public/storage/）は、ここを通らないので止まらない。
  * コマンドも通らないので、スケジューラーとキューは、制限の間も動く。
  *
@@ -34,22 +36,12 @@ class RestrictSiteAccess
     /** メンテナンス中の画面のビュー。入口の見張りが返す画面も、このビューから作る（GatekeeperState） */
     public const VIEW = 'neobit::maintenance';
 
-    // 制限の間も、IPアドレスに関係なく通すパス。「mail/unsubscribe」「up」の形
-    /** @var string[] */
-    private static array $except = [];
+    /** 制限の間も、設定に関係なくいつも通すパス。アップロードしたファイル（UploadedFileController）のルート。管理画面の下は、exceptPaths()が足す */
+    private const ALWAYS_OPEN_PATHS = ['uploads/*'];
 
     /**
-     * 制限の間も通すパスを決める。bootstrap/app.phpから呼ぶ。
-     *
-     * @param  string[]  $paths
-     */
-    public static function except(array $paths): void
-    {
-        self::$except = $paths;
-    }
-
-    /**
-     * 制限の間も通すパスの全部。except()で渡したものに、管理画面の下を足す。入口の見張りにも書き出す（GatekeeperState）。
+     * 制限の間も通すパスの全部。設定のmaintenance_open_pathsに、管理画面の下とアップロードしたファイルを足す。
+     * 入口の見張りにも書き出す（GatekeeperState）。
      *
      * @return string[]
      */
@@ -57,7 +49,7 @@ class RestrictSiteAccess
     {
         $admin = GatekeeperState::adminPath();
 
-        return [...self::$except, $admin, $admin.'/*'];
+        return [...(array) config('neobit.security.maintenance_open_paths', []), ...self::ALWAYS_OPEN_PATHS, $admin, $admin.'/*'];
     }
 
     public function handle(Request $request, Closure $next): Response

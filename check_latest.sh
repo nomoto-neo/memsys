@@ -374,7 +374,7 @@ has   public/.htaccess                                                  'Rewrite
 has   set_permissions.sh                                                'set_permissions.writable'
 has   set_permissions.writable                                          '# public/wp-content/uploads'
 has   packages/neobit/core/gatekeeper.php                               "is_file(__DIR__.'/src/Security/Gatekeeper.php')"
-has   packages/neobit/core/src/Security/Gatekeeper.php                  "state['admin']['ips']"
+lacks packages/neobit/core/src/Security/Gatekeeper.php                  "state['admin']['ips']"
 has   packages/neobit/core/src/Security/GatekeeperState.php             'function watchWordPress'
 has   packages/neobit/core/src/Console/CheckGatekeeper.php              'function checkWordPress'
 has   packages/neobit/core/src/Security/IpBlocker.php                   'GatekeeperState::exportOrReport'
@@ -423,6 +423,10 @@ has   packages/neobit/core/config/neobit/auth.php                       "'legacy
 has   packages/neobit/core/src/Auth/LegacyPasswordUserProvider.php      "'neobit.auth.legacy_passwords.'"
 lacks config/app.php                                                    "'site_name'"
 lacks config/mail.php                                                   'bulk_per_minute'
+has   packages/neobit/core/config/neobit/security.php                   "'maintenance_open_paths'"
+has   config/neobit.php                                                 "'maintenance_open_paths'"
+lacks bootstrap/app.php                                                 'RestrictSiteAccess::except('
+has   packages/neobit/core/resources/views/admin/access_restriction/index.blade.php '管理画面を開けるIPアドレス'
 
 echo
 if [ $ng -eq 0 ]; then

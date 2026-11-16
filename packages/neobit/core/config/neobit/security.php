@@ -51,4 +51,9 @@ return [
         array_map('trim', explode(',', (string) env('ADMIN_ALLOWED_IPS', '')))
     )),
 
+    // メンテナンス画面を表示している間も、IPアドレスに関係なく通すURL。先頭の/を付けずに書き、* で下を全部にする。
+    // 管理画面の下と、アップロードしたファイル（uploads/*）は、ここに書かなくてもフレームワークがいつも通す
+    // （Neobit\Core\Http\Middleware\RestrictSiteAccess）
+    'maintenance_open_paths' => ['up'],
+
 ];

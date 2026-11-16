@@ -68,8 +68,9 @@ class GatekeeperStateTest extends TestCase
         $this->assertSame(['192.0.2.50'], $state['admin']['ips']);
         $this->assertSame(['10.0.0.5'], $state['trusted_proxies']);
 
-        // 制限を掛けないURLには、bootstrap/app.phpで渡したものと管理画面の下が入る
-        $this->assertContains('up', $state['site_except']);
+        // 制限を掛けないURLには、設定のmaintenance_open_pathsと、アップロードしたファイルと、管理画面の下が入る
+        $this->assertContains('mail/unsubscribe', $state['site_except']);
+        $this->assertContains('uploads/*', $state['site_except']);
         $this->assertContains(GatekeeperState::adminPath().'/*', $state['site_except']);
     }
 
@@ -200,7 +201,7 @@ class GatekeeperStateTest extends TestCase
         // 段が書かれていれば、WordPressのURLの決まりを書き出す
         $this->useWordPress('prepend');
         $missing = $this->withServerVariables(['REMOTE_ADDR' => self::VISITOR])->get('/no-such-page')->assertNotFound()->getContent();
-        AccessRestriction::save(true, '', true, '192.0.2.50');
+        AccessRestriction::save(true, '203.0.113.10', true, '192.0.2.50');
         $this->assertSame(['wp-admin', 'wp-admin/*', 'wp-login.php'], GatekeeperState::read()['wordpress']['admin']);
 
         $this->assertSame($missing, $this->runGatekeeper(self::VISITOR, '/xmlrpc.php'));
@@ -208,8 +209,9 @@ class GatekeeperStateTest extends TestCase
         $this->assertSame('PASSED', $this->runGatekeeper(self::VISITOR, '/wp-cron.php?doing_wp_cron=1'));
         $this->assertSame('PASSED', $this->runGatekeeper('192.0.2.50', '/wp-admin/'));
 
-        // 管理画面に入れる人は、メンテナンス中のサイトも開ける
-        $this->assertSame('PASSED', $this->runGatekeeper('192.0.2.50', '/wp-json/wp/v2/posts/1'));
+        // REST APIはサイトの制限。メンテナンス中に記事を保存するには、管理画面の一覧ではなくサイトの一覧に書く
+        $this->assertNotSame('PASSED', $this->runGatekeeper('192.0.2.50', '/wp-json/wp/v2/posts/1'));
+        $this->assertSame('PASSED', $this->runGatekeeper('203.0.113.10', '/wp-json/wp/v2/posts/1'));
 
         // 段が書かれていなければ、WordPressの決まりは書き出さない
         $this->useWordPress('');

@@ -16,10 +16,10 @@ use Neobit\Core\Operations\OperationRecorder;
  * 管理画面の制限（RestrictAdminAccess）。
  *
  * ■ 決まり
- * - サイトと管理画面は、それぞれ画面でチェックを入れたときだけ制限する。管理画面の制限はサイトに掛からず、
- *   サイトの制限は管理画面に掛からない。ただし、管理画面のIPアドレスは、サイトの制限でも通す（Gatekeeper::opensSite()）
- * - サイトは、サイトのIPアドレスのほかに、メンテナンス中の画面を出す。管理画面の下のURLには掛けない
- *   （外すパスは、アプリがRestrictSiteAccess::except()で渡す）
+ * - サイトと管理画面は、それぞれ画面でチェックを入れたときだけ制限する。2つは独立していて、管理画面の制限はサイトに掛からず、
+ *   サイトの制限は管理画面に掛からない。管理画面のIPアドレスも、サイトの制限では通さない
+ * - サイトは、サイトのIPアドレスのほかに、メンテナンス中の画面を出す。管理画面の下と、アップロードしたファイルの
+ *   URLには掛けない。ほかに外すURLは、アプリが設定のneobit.security.maintenance_open_pathsに書く（RestrictSiteAccess::exceptPaths()）
  * - 管理画面は、管理画面のIPアドレスのほかに、404を返す
  * - どちらの一覧も、画面で入れたものと、設定ファイル（.envのSITE_ALLOWED_IPS・ADMIN_ALLOWED_IPS）の
  *   ものを足し合わせる。設定ファイルの分は画面から外せないので、サーバーを管理する人の非常口になる。
@@ -176,8 +176,8 @@ final class AccessRestriction
         OperationRecorder::record(OperationLogAction::AccessRestrictionChange, detail: [
             'site' => 'メンテナンス画面：'.($siteRestricted ? '表示する' : '表示しない'),
             'site_ips' => 'メンテナンス中も訪問者画面を閲覧できるIPアドレス：'.self::listForLog($siteIps, $siteComments),
-            'admin_ips' => '常にサイト全体を閲覧できるIPアドレス：'.self::listForLog($adminIps, $adminComments),
             'admin' => '管理画面の存在：'.($adminRestricted ? '隠す' : '隠さない'),
+            'admin_ips' => '管理画面を開けるIPアドレス：'.self::listForLog($adminIps, $adminComments),
         ]);
     }
 
@@ -254,7 +254,7 @@ final class AccessRestriction
     public static function lockoutMessage(bool $adminRestricted, array $adminIps, string $currentIp): ?string
     {
         if ($adminRestricted && ! self::matches($currentIp, [...$adminIps, ...self::envAdminIps()])) {
-            return "あなたのIPアドレス（{$currentIp}）が「常にサイト全体を閲覧できるIPアドレス」に無いので、保存すると管理画面を開けなくなります。";
+            return "あなたのIPアドレス（{$currentIp}）が「管理画面を開けるIPアドレス」に無いので、保存すると管理画面を開けなくなります。";
         }
 
         return null;

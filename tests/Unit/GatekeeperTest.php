@@ -21,7 +21,7 @@ class GatekeeperTest extends TestCase
             'site' => ['restricted' => false, 'ips' => []],
             'admin' => ['restricted' => false, 'ips' => []],
             'admin_path' => 'app/admin',
-            'site_except' => ['up', 'mail/unsubscribe', 'app/admin', 'app/admin/*'],
+            'site_except' => ['up', 'mail/unsubscribe', 'uploads/*', 'app/admin', 'app/admin/*'],
             'trusted_proxies' => [],
         ];
     }
@@ -87,16 +87,19 @@ class GatekeeperTest extends TestCase
         $this->assertSame(Gatekeeper::PASS, Gatekeeper::decide($state, '198.51.100.7', '/', self::NOW));
     }
 
-    public function test_admin_addresses_also_open_the_restricted_site(): void
+    public function test_admin_addresses_do_not_open_the_restricted_site(): void
     {
-        // 管理画面に入れる人は、メンテナンス中のサイトも開ける。管理画面の制限をしていなくても、一覧に書いた人だけ
+        // サイトと管理画面は独立。管理画面の一覧にあっても、サイトの一覧に無ければメンテナンス中の画面
         $state = $this->state([
-            'site' => ['restricted' => true, 'ips' => []],
-            'admin' => ['restricted' => false, 'ips' => ['192.0.2.50']],
+            'site' => ['restricted' => true, 'ips' => ['203.0.113.10']],
+            'admin' => ['restricted' => true, 'ips' => ['192.0.2.50']],
         ]);
 
-        $this->assertSame(Gatekeeper::PASS, Gatekeeper::decide($state, '192.0.2.50', '/', self::NOW));
-        $this->assertSame(Gatekeeper::MAINTENANCE, Gatekeeper::decide($state, '198.51.100.7', '/', self::NOW));
+        $this->assertSame(Gatekeeper::MAINTENANCE, Gatekeeper::decide($state, '192.0.2.50', '/', self::NOW));
+        $this->assertSame(Gatekeeper::PASS, Gatekeeper::decide($state, '192.0.2.50', 'app/admin/login', self::NOW));
+
+        // 管理画面が使うアップロードしたファイルは、メンテナンス中も通す
+        $this->assertSame(Gatekeeper::PASS, Gatekeeper::decide($state, '192.0.2.50', 'uploads/tmp/abcdefghijkl.png', self::NOW));
     }
 
     public function test_wordpress_paths_follow_their_own_rules(): void
@@ -126,10 +129,11 @@ class GatekeeperTest extends TestCase
         $this->assertSame(Gatekeeper::NOT_FOUND, Gatekeeper::decide($state, '203.0.113.10', 'wp-admin', self::NOW));
         $this->assertSame(Gatekeeper::PASS, Gatekeeper::decide($state, '192.0.2.50', 'wp-admin/post.php', self::NOW));
 
-        // 記事とREST APIは、表のURLと同じくサイトの制限。管理画面に入れる人は、メンテナンス中も保存できる
+        // 記事とREST APIは、表のURLと同じくサイトの制限。メンテナンス中に記事を保存するには、サイトの一覧に書く
         $this->assertSame(Gatekeeper::MAINTENANCE, Gatekeeper::decide($state, $visitor, 'column/1', self::NOW));
         $this->assertSame(Gatekeeper::MAINTENANCE, Gatekeeper::decide($state, $visitor, 'wp-json/wp/v2/posts/1', self::NOW));
-        $this->assertSame(Gatekeeper::PASS, Gatekeeper::decide($state, '192.0.2.50', 'wp-json/wp/v2/posts/1', self::NOW));
+        $this->assertSame(Gatekeeper::MAINTENANCE, Gatekeeper::decide($state, '192.0.2.50', 'wp-json/wp/v2/posts/1', self::NOW));
+        $this->assertSame(Gatekeeper::PASS, Gatekeeper::decide($state, '203.0.113.10', 'wp-json/wp/v2/posts/1', self::NOW));
 
         // WordPressを置かなければ、WordPressのURLもふつうのURL
         $plain = ['wordpress' => null] + $state;

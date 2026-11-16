@@ -1,5 +1,7 @@
 # 仕様メモ：WordPress との共存（wordpress-coexist）
 
+> 管理画面の許す IP アドレスをサイトの制限でも通す決まりは、2026-11-16 にサイトと管理画面を独立させたときにやめた（`docs/access-restriction-split-spec.md`）。
+
 - 実装プロンプト：`docs/prompt/wordpress-coexist.md`
 - 実装完了日：2026-10-29
 - 計画書の段階4-13 の B。A（入口の見張り）は `docs/gatekeeper-spec.md`

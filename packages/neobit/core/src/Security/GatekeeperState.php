@@ -3,7 +3,6 @@
 namespace Neobit\Core\Security;
 
 use Illuminate\Contracts\Debug\ExceptionHandler;
-use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
@@ -19,7 +18,7 @@ use Throwable;
  * 状態はbuild()の1か所で作る。Laravelのミドルウェアはbuild()の結果をそのまま使い、見張りはそれを書き出した
  * ファイルを読む。ミドルウェアがファイルを読まないのは、ファイルが古いときの保険にするため。
  * DBの分（止めているIPアドレスと、画面で入れたアクセス制限）は、IpBlocker・AccessRestrictionのキャッシュを使い、
- * .envの分（許すIPアドレスと、信頼するプロキシ）は、毎回設定から読む。
+ * 設定の分（.envの許すIPアドレス・信頼するプロキシと、制限の間も通すURL）は、毎回設定から読む。
  *
  * ■ 書き出し
  * storage/app/gatekeeper/の下に、state.jsonと、見張りが返す画面（404.html・maintenance.html）を置く。
@@ -93,7 +92,7 @@ class GatekeeperState
                 'ips' => AccessRestriction::adminIps(),
             ],
             'admin_path' => self::adminPath(),
-            'site_except' => self::siteExcept(),
+            'site_except' => RestrictSiteAccess::exceptPaths(),
             'trusted_proxies' => array_values((array) config('neobit.security.trusted_proxies', [])),
             'wordpress' => self::wordpressPaths(),
         ];
@@ -344,20 +343,5 @@ class GatekeeperState
             Gatekeeper::NOT_FOUND => (string) $notFound->getContent(),
             Gatekeeper::MAINTENANCE => view(RestrictSiteAccess::VIEW)->render(),
         ];
-    }
-
-    /**
-     * サイトの制限を掛けないURL。アプリがbootstrap/app.phpで渡すものは、Laravelのミドルウェアの組み立てのときに
-     * 決まるので、コマンドから書き出すときは、先に組み立てさせる。
-     *
-     * @return string[]
-     */
-    private static function siteExcept(): array
-    {
-        if (! app()->resolved(HttpKernel::class)) {
-            app(HttpKernel::class);
-        }
-
-        return RestrictSiteAccess::exceptPaths();
     }
 }

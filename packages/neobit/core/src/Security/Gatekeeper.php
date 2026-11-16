@@ -16,15 +16,15 @@ namespace Neobit\Core\Security;
  * - blocks：止めているIPアドレスかまとまりと、期限のUNIX時刻（期限なしはnull）の並び
  * - site・admin：['restricted' => 制限するか, 'ips' => 許すIPアドレスの一覧]
  * - admin_path：管理画面のURLの頭（app/admin の形）
- * - site_except：サイトの制限を掛けないURL（up・mail/unsubscribe・管理画面の下など。* で続きを表す）
+ * - site_except：サイトの制限を掛けないURL（設定のmaintenance_open_paths・管理画面の下・uploads/*。* で続きを表す）
  * - trusted_proxies：信頼するプロキシ（.envのTRUSTED_PROXIES）
  * - wordpress：WordPressを置くときだけ。['admin' => 管理画面とログインのURL, 'open' => いつも通すURL,
  *   'hidden' => いつも404にするURL]。置かないときはnull
  *
- * ■ 管理画面に入れる人
- * 管理画面の許すIPアドレスは、サイトの制限でも許す。管理画面に入れる人が、メンテナンス中のサイトを確かめたり、
- * WordPressのブロックエディタで記事を保存したり（wp-json）できるようにするため。足すのは一覧だけなので、
- * 管理画面の制限をしていなくても、サイトの制限が全員に開くことはない。
+ * ■ サイトと管理画面は独立
+ * サイトの制限はサイトの一覧だけ、管理画面の制限は管理画面の一覧だけで判断する。管理画面を使う人も、
+ * メンテナンス中のサイトを開くには、サイトの一覧に書く。管理画面が使うサイトの側のURL（アップロードしたファイル）は、
+ * サイトの制限を掛けないURLに入っている。
  */
 final class Gatekeeper
 {
@@ -165,15 +165,11 @@ final class Gatekeeper
         return false;
     }
 
-    /**
-     * サイト（訪問者画面）を開いてよいか。制限を掛けないURLか、サイトの制限で許しているIPアドレスなら開ける。
-     * 管理画面の許すIPアドレスも許す（クラスの説明の「管理画面に入れる人」）。
-     */
+    /** サイト（訪問者画面）を開いてよいか。制限を掛けないURLか、サイトの制限で許しているIPアドレスなら開ける */
     public static function opensSite(array $state, string $path, string $ip): bool
     {
         return self::matchesPath((array) ($state['site_except'] ?? []), $path)
-            || self::allows((array) ($state['site'] ?? []), $ip)
-            || self::inRange($ip, (array) ($state['admin']['ips'] ?? []));
+            || self::allows((array) ($state['site'] ?? []), $ip);
     }
 
     /** 制限の範囲（site・admin）を、そのIPアドレスで開いてよいか。制限していなければ誰でもよい */

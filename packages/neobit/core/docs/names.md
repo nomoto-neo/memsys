@@ -230,6 +230,7 @@
 | `neobit` | `operation_log.actions`・`operation_log.models`・`operation_log.route` |
 | `neobit` | `security.admin_requests_per_minute`・`security.admin_requests_exceeded_message` |
 | `neobit` | `security.ip_block_auto`・`security.ip_block_watch_minutes`・`security.ip_block_watch_count`・`security.ip_block_hours` |
+| `neobit` | `security.maintenance_open_paths` |
 | `neobit` | `operation_log.report_to`・`operation_log.report_thresholds` |
 | `neobit` | `schedule.cron_enabled`<br>`.env` は `CRON_ENABLED` |
 | `neobit` | `rebuild.npm`<br>`.env` は `REBUILD_NPM` |

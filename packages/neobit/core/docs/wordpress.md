@@ -131,7 +131,7 @@ WordPress を置く案件だけが、アプリの `config/neobit.php` に `wordp
 
 - URL は、先頭の `/` を付けずに書き、`*` で下を全部にします（サイトの制限を掛けない URL と同じ書き方です）。
 - `admin-post.php` は、表のフォームの送り先にするプラグインがあるときだけ `open_paths` に足します。足さずに管理画面の制限を掛けると、訪問者のフォームが 404 になります。
-- `wp-json`（REST API）は、どこにも書きません。表の URL と同じくサイトの制限が掛かります。ブロックエディタの保存も `wp-json` を通りますが、管理画面の許す IP はサイトの制限でも許す（[access-restriction.md](access-restriction.md)）ので、メンテナンス中も記事を保存できます。表のフォーム（Contact Form 7 など）が `wp-json` を使っていても、管理画面の制限には掛かりません。
+- `wp-json`（REST API）は、どこにも書きません。表の URL と同じくサイトの制限が掛かります。ブロックエディタの保存も `wp-json` を通るので、メンテナンス中に記事を書く人は、「メンテナンス中も訪問者画面を閲覧できるIPアドレス」にも書きます（[access-restriction.md](access-restriction.md)）。表のフォーム（Contact Form 7 など）が `wp-json` を使っていても、管理画面の制限には掛かりません。
 - 設定を変えたら、`php artisan config:cache` と `php artisan neobit:gatekeeper --export` を実行します。
 
 ## 見張りの掛け方

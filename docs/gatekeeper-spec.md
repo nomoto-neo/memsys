@@ -37,10 +37,10 @@ IP ブロックとアクセス制限は、Laravel の全体のミドルウェア
 | 2 | WordPress のいつも隠す URL（`wordpress.hidden`。WordPress を置くときだけ） | 404 |
 | 3 | WordPress のいつも通す URL（`wordpress.open`） | 通す |
 | 4 | 管理画面の URL（`route.admin_path` か、その下）と、WordPress の管理画面とログイン（`wordpress.admin`） | 管理画面の制限の外なら 404。中なら通す |
-| 5 | サイトの制限を掛けない URL（`site_except`）か、サイトの制限の中か、管理画面の許す IP アドレス | 通す |
+| 5 | サイトの制限を掛けない URL（`site_except`）か、サイトの制限の中 | 通す |
 | 6 | それ以外 | 503（メンテナンス中の画面） |
 
-WordPress の分と、5 の管理画面の許す IP アドレスは、2026-10-29 に WordPress との共存（`docs/wordpress-coexist-spec.md`）で足した。
+WordPress の分は、2026-10-29 に WordPress との共存（`docs/wordpress-coexist-spec.md`）で足した。そのとき 5 に足した「管理画面の許す IP アドレス」は、2026-11-16 にサイトと管理画面を独立させたとき（`docs/access-restriction-split-spec.md`）に外した。
 
 **状態**（`GatekeeperState::build()`。見張りは、これに `exported_at` を足した JSON を読む）
 
@@ -49,7 +49,7 @@ WordPress の分と、5 の管理画面の許す IP アドレスは、2026-10-29
 | `blocks` | `[IP アドレスかまとまり, 期限の UNIX 時刻か null]` の並び | `IpBlocker::blockedList()`（DB。キャッシュ） |
 | `site`・`admin` | `restricted` と `ips`（画面と `.env` を足したもの） | `AccessRestriction`（画面の分はキャッシュ、`.env` の分は毎回設定から） |
 | `route.admin_path` | 管理画面の URL の頭 | 設定の `neobit.route.admin_path` |
-| `site_except` | サイトの制限を掛けない URL | `RestrictSiteAccess::exceptPaths()`（`bootstrap/app.php` の `except()` と管理画面の下） |
+| `site_except` | サイトの制限を掛けない URL | `RestrictSiteAccess::exceptPaths()`（設定の `neobit.security.maintenance_open_paths` と、`uploads/*` と管理画面の下） |
 | `trusted_proxies` | 信頼するプロキシ | 設定の `neobit.security.trusted_proxies`（`.env` の `TRUSTED_PROXIES`） |
 
 **書き出し**（`GatekeeperState::export()`）

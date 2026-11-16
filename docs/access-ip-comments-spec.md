@@ -1,5 +1,7 @@
 # 仕様メモ：アクセス制限の IP アドレスのコメント（access-ip-comments）
 
+> 管理画面の許す IP アドレスをサイトの制限でも通す決まりは、2026-11-16 にサイトと管理画面を独立させたときにやめた（`docs/access-restriction-split-spec.md`）。
+
 - 実装プロンプト：`docs/prompt/access-ip-comments.md`
 - 実装完了日：2026-10-30
 
