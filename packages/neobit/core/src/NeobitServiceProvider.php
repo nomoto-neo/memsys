@@ -41,7 +41,7 @@ class NeobitServiceProvider extends ServiceProvider
      * 設定の既定値を、節ごとに登録する。アプリの config/neobit.php の節に書いたキーが、これに優先する。
      * アプリは変える値だけを書くので、パッケージの更新で足した既定の値が、アプリのファイルを直さずに効く。
      * 混ぜるのは節の中の1段目のキーだけで、その中の配列は、アプリが書くと丸ごと置き換わる。
-     * wordpressは既定値を持たない。アプリに節があることが、WordPressを置く印になるため。
+     * wordpressは既定値を持たない。アプリの節に項目が1つでもあることが、WordPressを置く印になるため。
      */
     public function register(): void
     {

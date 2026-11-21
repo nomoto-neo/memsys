@@ -1,6 +1,6 @@
 {
     "_": "php artisan neobit:publish が、写したときのパッケージのファイルのハッシュを記録する。手で書き換えない",
-    "config/neobit.php": "sha256:0f799ae20daacb97106288e8a73a5dd27bc23af55a02a368c7f15cd05ae7116d",
+    "config/neobit.php": "sha256:d609e698ea63fe12319fa7fd8cfd98c7ba9681da77f5aa3fffe64b2a0dd55261",
     "resources/mail-templates/error_notify.blade.php": "sha256:0a09bcc7b6eb4182b8e191688bdde60839a71c6f45c96433d1d57b6244a07248",
     "resources/mail-templates/file_watch_alert.blade.php": "sha256:0c4de534a3021dbe8f32f6181bc6ddda40399dc2e795f22f33a6791a7221945b",
     "resources/mail-templates/file_watch_approved.blade.php": "sha256:00712093739845d5ea85c3b1518cb3c1916fdeb1c9ad1c3f3b2028a2f3850ac7",

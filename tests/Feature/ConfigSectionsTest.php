@@ -31,10 +31,11 @@ class ConfigSectionsTest extends TestCase
         $this->assertStringContainsString('required-mark', config('neobit.form.required_mark.admin'));
     }
 
-    public function test_wordpress_is_null_unless_the_app_writes_the_section(): void
+    public function test_wordpress_is_empty_unless_the_app_writes_items(): void
     {
-        // 節があることが「WordPressを置く」の印なので、既定の値を持たない
-        $this->assertNull(config('neobit.wordpress'));
+        // 節に項目が1つでもあることが「WordPressを置く」の印なので、既定の値を持たない。
+        // 見本のサイトは、節を生かして項目を全部コメントにしている
+        $this->assertSame([], config('neobit.wordpress'));
     }
 
     public function test_old_top_level_keys_are_gone(): void

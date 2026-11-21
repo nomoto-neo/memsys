@@ -92,7 +92,7 @@ RewriteRule ^$ wordpress.php [L]
 
 ## 設定
 
-WordPress を置く案件だけが、アプリの `config/neobit.php` に `wordpress` の節を書きます。この節は既定の値を持たないので、全部のキーを書きます。
+WordPress を置く案件だけが、アプリの `config/neobit.php` の `wordpress` の節に項目を書きます。項目が1つでもあれば、WordPress を置くとみなします。この節は既定の値を持たないので、全部のキーを書きます。
 
 ```php
     'wordpress' => [
@@ -176,7 +176,7 @@ require __DIR__.'/vendor/neobit/core/gatekeeper.php';
     - `wp-config` は、`wp-config.php` に `gatekeeper.php` の `require` があるかを見ます。
     - 掛かっていないときは、`neobit:gatekeeper` は失敗で終わります。
     - `wp-config` の確かめでは、コメントにした行（`//`・`#`・`*` で始まる行）は数えません。
-- **書き忘れたとき**：`wordpress` の節があるのに `.env` の `WORDPRESS_GATEKEEPER` が空なら、WordPress が守られていないので、critical のログを書きます（エラーの通知のメールが届きます。1時間に1回まで）。`prepend` なのに `auto_prepend_file` が見張りを指していないと分かったときも、critical のログを書きます。
+- **書き忘れたとき**：`wordpress` の節に項目があるのに `.env` の `WORDPRESS_GATEKEEPER` が空なら、WordPress が守られていないので、critical のログを書きます（エラーの通知のメールが届きます。1時間に1回まで）。`prepend` なのに `auto_prepend_file` が見張りを指していないと分かったときも、critical のログを書きます。
 
 ## アップロードの置き場所の `.htaccess`
 

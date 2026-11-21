@@ -238,6 +238,26 @@ class GatekeeperStateTest extends TestCase
         $this->artisan('neobit:gatekeeper')->doesntExpectOutputToContain('WordPress')->assertSuccessful();
     }
 
+    public function test_section_without_items_means_no_wordpress(): void
+    {
+        // 節をコメントにしたとき（null）も、節を生かして項目を全部コメントにしたとき（空の配列）も、WordPressを置かない
+        foreach ([null, []] as $config) {
+            config(['neobit.wordpress' => $config]);
+            GatekeeperState::export();
+            Log::spy();
+
+            GatekeeperState::watchWordPress();
+            Log::shouldNotHaveReceived('critical');
+            $this->assertNull(GatekeeperState::read()['wordpress']);
+            $this->artisan('neobit:gatekeeper')->doesntExpectOutputToContain('WordPress')->assertSuccessful();
+        }
+
+        // 項目が1つでもあれば置くとみなすので、段の書き忘れを知らせる
+        config(['neobit.wordpress' => ['gatekeeper' => null]]);
+        GatekeeperState::watchWordPress();
+        Log::shouldHaveReceived('critical')->withArgs(fn (string $message) => str_contains($message, 'WORDPRESS_GATEKEEPER'))->once();
+    }
+
     public function test_prepend_is_checked_on_web_requests(): void
     {
         $this->useWordPress('prepend');

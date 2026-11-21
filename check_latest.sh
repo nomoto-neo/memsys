@@ -222,8 +222,8 @@ has   app/Http/Controllers/Admin/NewsController.php                     "'attach
 has   packages/neobit/core/database/migrations/2026_10_13_000000_create_neobit_core_tables.php "Schema::create('settings'"
 has   packages/neobit/core/database/migrations/2026_10_13_000000_create_neobit_core_tables.php "Schema::create('ip_blocks'"
 has   packages/neobit/core/config/neobit/code_table.php                 "'enum_namespaces'"
-has   packages/neobit/core/stubs/config/neobit.php                      "// 'code_table' => "
-has   packages/neobit/core/stubs/config/neobit.php                      "//     'ip_block_watch_count' => 30,"
+has   packages/neobit/core/stubs/config/neobit.php                      "'code_table' => ["
+has   packages/neobit/core/stubs/config/neobit.php                      "// 'ip_block_watch_count' => 30,"
 has   packages/neobit/core/resources/mail-templates/verification_code.blade.php '【{!! $site_name !!}】'
 has   packages/neobit/core/resources/js/global.js                       'ajax_submit'
 has   packages/neobit/core/resources/css/global.css                     '.invalid-feedback:not(:empty)'
@@ -390,7 +390,7 @@ has   packages/neobit/core/src/Http/Middleware/RejectBlockedIp.php      'Gatekee
 has   packages/neobit/core/src/Http/Middleware/RestrictSiteAccess.php   'Gatekeeper::opensSite'
 has   public/index.php                                                  'is_file($gatekeeper'
 has   packages/neobit/core/src/NeobitServiceProvider.php                'config/neobit/{$section}.php'
-has   packages/neobit/core/stubs/config/neobit.php                      "// 'wordpress' => ["
+has   packages/neobit/core/stubs/config/neobit.php                      "'wordpress' => ["
 has   packages/neobit/core/src/Models/Setting.php                       "'value' => 'json:unicode'"
 has   packages/neobit/core/src/Models/Code.php                          "'label'"
 has   packages/neobit/core/src/Security/IpBlocker.php                   'function changeExpiry'

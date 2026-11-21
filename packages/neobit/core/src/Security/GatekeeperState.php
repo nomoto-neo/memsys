@@ -29,7 +29,7 @@ use Throwable;
  * 手で作り直すのは php artisan neobit:gatekeeper --export。
  *
  * ■ WordPressの見張り
- * WordPressを置く案件（設定のneobit.wordpressがある）では、WordPressの入口にも見張りを掛ける。掛ける段は
+ * WordPressを置く案件（設定のneobit.wordpressに項目がある）では、WordPressの入口にも見張りを掛ける。掛ける段は
  * サーバーで決まるので.envのWORDPRESS_GATEKEEPERに書く（prependかwp-config）。書き忘れていたり、prependなのに
  * PHPのauto_prepend_fileがgatekeeper.phpを指していなかったりすると、WordPressが守られないので、critical のログで
  * 知らせる（watchWordPress()。RejectBlockedIpが毎回のアクセスで呼ぶ）。auto_prepend_fileはWebとコマンドで
@@ -106,7 +106,7 @@ class GatekeeperState
     private static function wordpressPaths(): ?array
     {
         $config = config('neobit.wordpress');
-        if (! is_array($config) || (string) ($config['gatekeeper'] ?? '') === '') {
+        if (empty($config) || (string) ($config['gatekeeper'] ?? '') === '') {
             return null;
         }
 
@@ -219,7 +219,7 @@ class GatekeeperState
     public static function watchWordPress(?string $prependFile = null): void
     {
         $config = config('neobit.wordpress');
-        if (! is_array($config)) {
+        if (empty($config)) {
             return;
         }
 

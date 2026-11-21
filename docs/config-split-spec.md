@@ -52,7 +52,7 @@
 | `upload.php` | `neobit.upload.*` |
 | `cleanup.php` | `neobit.cleanup.*` |
 
-**WordPress**：既定の値を持たない。案件の `config/neobit.php` に `wordpress` の節があることが「WordPress を置く」の印で、無ければ `config('neobit.wordpress')` は null になる。
+**WordPress**：既定の値を持たない。案件の `config/neobit.php` の `wordpress` の節に項目が1つでもあることが「WordPress を置く」の印。節をコメントにすると `config('neobit.wordpress')` は null、節を生かして項目を全部コメントにすると空の配列で、どちらも置かないとみなす。
 
 ## C. 前提・依存
 
@@ -84,7 +84,7 @@
 
 ## G. テスト状況
 
-- `ConfigSectionsTest`：節に書いたキーが勝ち、書いていないキーと書いていない節は既定の値になること。`wordpress` は節が無ければ null。古いキーが無いこと
+- `ConfigSectionsTest`：節に書いたキーが勝ち、書いていないキーと書いていない節は既定の値になること。`wordpress` は項目が無ければ空。古いキーが無いこと
 - `ConfigStubTest`：写したままの見本は値を持たず、全部の節を見せていること
 - 手元で `config:cache` を流し、節に書いたキーと既定の値がキャッシュに入ること、`wordpress` のキーが無いことを確かめた
 - 開発サーバーで、管理画面が今までの URL で開くこと、`neobit:gatekeeper` の許す IP の件数が変わらないこと、必須マーク、アップロード、改ざん監視の画面を確かめた

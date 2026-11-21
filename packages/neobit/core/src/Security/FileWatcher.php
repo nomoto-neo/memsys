@@ -61,7 +61,7 @@ use RuntimeException;
  * .htaccess・.user.ini（置かれるとPHPを動かす設定にされるもの）だけは、ほかのコードと同じく基準と比べる。
  * プラグインなどが置く正しいものもあるので、増えた・変わった・消えたときに、通常の更新か改ざんかを見分けて知らせる。
  * 前の版の基準には入っていないので、最初の回だけは知らせずに基準に取り込む。
- * WordPressを置く案件（設定のneobit.wordpressがある）では、WordPressのアップロードの置き場所（upload_path）も
+ * WordPressを置く案件（設定のneobit.wordpressに項目がある）では、WordPressのアップロードの置き場所（upload_path）も
  * 同じに扱い、基準と比べる走査から外す。外さないと、画像を上げるたびに追加として知らせるため。
  * 設定のwatch_excludeの場所（キャッシュのプラグインが書く場所など）は、何も見ない。前の基準に入っていた
  * ファイルは、消えたものとしては知らせず、黙って基準から外す。
@@ -964,7 +964,7 @@ final class FileWatcher
     {
         $path = trim((string) config('neobit.wordpress.upload_path'), '/');
 
-        return is_array(config('neobit.wordpress')) && $path !== '' ? $path : null;
+        return ! empty(config('neobit.wordpress')) && $path !== '' ? $path : null;
     }
 
     /**
@@ -985,7 +985,7 @@ final class FileWatcher
      */
     private function wordpressExcluded(): array
     {
-        if (! is_array(config('neobit.wordpress'))) {
+        if (empty(config('neobit.wordpress'))) {
             return [];
         }
 

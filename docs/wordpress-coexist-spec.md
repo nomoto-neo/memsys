@@ -30,21 +30,21 @@
 | `.env` の `WORDPRESS_GATEKEEPER` | `prepend`（`auto_prepend_file`）か `wp-config`（`wp-config.php` の頭の `require`） | サーバー |
 | `config/neobit.php` の `wordpress` | `gatekeeper`（`env('WORDPRESS_GATEKEEPER')`）・`admin_paths`・`open_paths`・`hidden_paths`・`wp_config`・`upload_path`・`watch_exclude` | 案件 |
 
-- パッケージの既定は `'wordpress' => null`。WordPress を置く案件だけが節を書き、それが「WordPress を置く」の印になる。
+- パッケージの既定は `'wordpress' => null`。WordPress を置く案件だけが節に項目を書き、項目が1つでもあることが「WordPress を置く」の印になる。節が無い（null）のと、項目の無い空の節は、どちらも置かないとみなす。
 - 見本の値：`admin_paths` は `wp-admin`・`wp-admin/*`・`wp-login.php`、`open_paths` は `wp-admin/admin-ajax.php`・`wp-cron.php`（`wp-admin/admin-post.php` はコメント）、`hidden_paths` は `xmlrpc.php`、`upload_path` は `public/wp-content/uploads`、`watch_exclude` は `public/wp-content/cache`。
 
 **状態と判断**
 
-- `GatekeeperState::build()` に `wordpress`：`['admin' => admin_paths, 'open' => open_paths, 'hidden' => hidden_paths]`。節が無いか `gatekeeper` が空なら null。
+- `GatekeeperState::build()` に `wordpress`：`['admin' => admin_paths, 'open' => open_paths, 'hidden' => hidden_paths]`。節に項目が無いか `gatekeeper` が空なら null。
 - `Gatekeeper::decide()` の順：止めている IP → 404、`hidden` → 404、`open` → 通す、Laravel の管理画面か `admin` → 管理画面の制限、サイトの制限を掛けない URL かサイトの許す IP か管理画面の許す IP → 通す、それ以外 → 503。
 - 管理画面の許す IP（画面と `.env` の `ADMIN_ALLOWED_IPS`）は、管理画面の制限を掛けていなくても、サイトの制限で通す（`Gatekeeper::opensSite()`）。Laravel のミドルウェア（`RestrictSiteAccess`）も同じ判断を使うので、Laravel の画面にも効く。
 - WordPress の URL は `.htaccess` が Laravel より先に回すので、Laravel のミドルウェアには届かない。判断は見張りだけが行う。
 
 **見張りが掛かっているかの確かめ**（`GatekeeperState::watchWordPress()`。`RejectBlockedIp` が毎回のアクセスで呼ぶ）
 
-- 節があって `gatekeeper` が空：critical のログ「.env の WORDPRESS_GATEKEEPER がありません」。キャッシュの `Cache::add` で1時間に1回まで。
+- 節に項目があって `gatekeeper` が空：critical のログ「.env の WORDPRESS_GATEKEEPER がありません」。キャッシュの `Cache::add` で1時間に1回まで。
 - `gatekeeper` が `prepend`：`ini_get('auto_prepend_file')` と `gatekeeper.php` を `realpath()` で比べる。結果と時刻をキャッシュ（`neobit-gatekeeper-prepend`）に控える。書くのは結果が変わったときと1時間ごとだけ。掛かっていない状態に変わったときに、critical のログを1回。
-- `neobit:gatekeeper`：WordPress の行を出す。`prepend` は控えを出し、掛かっていなければ失敗。控えが無いとき（送った直後でまだ Web の要求が無い）は警告だけにする（利用ガイドの deploy.md の手順の `neobit:gatekeeper --export` を失敗に見せないため）。`wp-config` は `wp-config.php` に `gatekeeper.php` を読む `require` があるかを見て、無ければ失敗。コメントにした行は数えない。節があって `gatekeeper` が空なら失敗。値が正しくなければ失敗。
+- `neobit:gatekeeper`：WordPress の行を出す。`prepend` は控えを出し、掛かっていなければ失敗。控えが無いとき（送った直後でまだ Web の要求が無い）は警告だけにする（利用ガイドの deploy.md の手順の `neobit:gatekeeper --export` を失敗に見せないため）。`wp-config` は `wp-config.php` に `gatekeeper.php` を読む `require` があるかを見て、無ければ失敗。コメントにした行は数えない。節に項目があって `gatekeeper` が空なら失敗。値が正しくなければ失敗。
 
 **改ざん監視**
 
@@ -69,7 +69,7 @@
 | 判断 | 採用 | 不採用とその理由 |
 |---|---|---|
 | 見張りを掛ける段の置き場所 | `.env`（サーバーで決まる） | `config/neobit.php`：同じ案件でも開発サーバーと本番で段が変わり得る |
-| WordPress を置くかの印 | `config/neobit.php` に `wordpress` の節があるか | `WORDPRESS_GATEKEEPER` が空かどうか：書き忘れと「置かない」の見分けが付かず、守られないまま気付けない |
+| WordPress を置くかの印 | `config/neobit.php` の `wordpress` の節に項目が1つでもあるか。節があるかで決めると、見本のように節を生かして項目をコメントにした形が書けない | `WORDPRESS_GATEKEEPER` が空かどうか：書き忘れと「置かない」の見分けが付かず、守られないまま気付けない |
 | 書き忘れの知らせ | critical のログ（1時間に1回）と `neobit:gatekeeper` の失敗 | 何もしない：WordPress が守られないまま気付けない |
 | WordPress の URL の決まり | 設定の `admin_paths`・`open_paths`・`hidden_paths` | 決め打ち：ログインの URL を変えるプラグインや、`admin-post.php` を表で使う案件に合わせられない |
 | 使わない入口の名前 | `hidden_paths`（404 で無いことにする） | `closed_paths`：意味が通じにくい。`blocked`・`deny`：IP ブロックや 403 と紛れる |
@@ -114,7 +114,7 @@
 
 **開発サーバーで確かめたこと**（2026-10-29〜30。dev.neobit.jp。仮の WordPress に `/column/`・`/topics/`・`/info/`。止める IP には、サーバーの中から `curl --resolve dev.neobit.jp:443:127.0.0.1` で開いた 127.0.0.1 を使った）
 
-- 段の書き忘れ：`wordpress` の節を書いて `WORDPRESS_GATEKEEPER` が空のとき、`neobit:gatekeeper` が知らせて失敗で終わる
+- 段の書き忘れ：`wordpress` の節に項目を書いて `WORDPRESS_GATEKEEPER` が空のとき、`neobit:gatekeeper` が知らせて失敗で終わる
 - `prepend`：PHP-FPM のプールの設定に `php_admin_value[auto_prepend_file]` を書き、`.env` に `WORDPRESS_GATEKEEPER=prepend`。管理画面を1回開いた後の `neobit:gatekeeper` で、掛かっていることを確かめた。開く前は警告だけ
 - IP ブロック：127.0.0.1 を止めると、`/column/1/`・`/wp-login.php`・`/xmlrpc.php` が全部 404。WordPress のヘッダー（`Expires: 1984` など）が無く、WordPress を動かす前に見張りが返している
 - 解除した後：`/column/1/` はサイトの制限で 503、`/wp-login.php` は管理画面の扱いで 200、`/xmlrpc.php` はいつも隠す URL で 404

@@ -14,7 +14,7 @@ use Neobit\Core\Security\GatekeeperState;
  * オプションが無ければ、書き出した状態（storage/app/gatekeeper/state.json）を出す。写しが無いときと、今の状態と
  * 食い違っているときは、知らせて失敗で終わる。--export は、状態と見張りが返す画面を書き出し直してから、状態を出す。
  * サーバーで.envを変えてconfig:cacheをやり直した後に流す。
- * WordPressを置く案件（設定のneobit.wordpressがある）では、WordPressの見張りが掛かっているかも出し、
+ * WordPressを置く案件（設定のneobit.wordpressに項目がある）では、WordPressの見張りが掛かっているかも出し、
  * 掛かっていなければ失敗で終わる。
  */
 #[Signature('neobit:gatekeeper {--export : 状態のファイルを書き出し直す}')]
@@ -78,7 +78,7 @@ class CheckGatekeeper extends Command
     private function checkWordPress(): ?string
     {
         $config = config('neobit.wordpress');
-        if (! is_array($config)) {
+        if (empty($config)) {
             return null;
         }
 
@@ -118,7 +118,7 @@ class CheckGatekeeper extends Command
         }
 
         if ($gatekeeper === '') {
-            return 'config/neobit.php に wordpress の節があるのに、.env の WORDPRESS_GATEKEEPER がありません。';
+            return 'config/neobit.php の wordpress の節に項目があるのに、.env の WORDPRESS_GATEKEEPER がありません。';
         }
 
         return "WORDPRESS_GATEKEEPER の値（{$gatekeeper}）が正しくありません。prepend か wp-config を書いてください。";
