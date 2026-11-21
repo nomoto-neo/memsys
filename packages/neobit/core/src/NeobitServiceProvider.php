@@ -6,6 +6,7 @@ use Illuminate\Support\ServiceProvider;
 use Neobit\Core\Console\AccessDeniedOff;
 use Neobit\Core\Console\CheckGatekeeper;
 use Neobit\Core\Console\CleanupTemporaryData;
+use Neobit\Core\Console\Publish;
 use Neobit\Core\Console\ReportOperationLogs;
 use Neobit\Core\Console\ResetTwoFactor;
 use Neobit\Core\Console\SetNextId;
@@ -63,20 +64,10 @@ class NeobitServiceProvider extends ServiceProvider
         $this->loadRoutesFrom(__DIR__.'/../routes/web.php');
 
         if ($this->app->runningInConsole()) {
-            // 設定の見本を、アプリの config/ へ写す（php artisan vendor:publish --tag=neobit-config）
-            $this->publishes(
-                [__DIR__.'/../stubs/config/neobit.php' => config_path('neobit.php')],
-                'neobit-config',
-            );
-
-            // 既定のメールのテンプレートを、アプリの resources/mail-templates/ へ写す
-            // （php artisan vendor:publish --tag=neobit-mail-templates）
-            $this->publishes(
-                [__DIR__.'/../resources/mail-templates' => resource_path('mail-templates')],
-                'neobit-mail-templates',
-            );
-
+            // 設定の見本とメールのテンプレートは、vendor:publishではなくneobit:publish（Neobit\Core\Console\Publish）で写す。
+            // 更新のときに、手を入れたファイルを残して新しいものを.pkgnewに置くため
             $this->commands([
+                Publish::class,
                 AccessDeniedOff::class,
                 CheckGatekeeper::class,
                 CleanupTemporaryData::class,

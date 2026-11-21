@@ -93,8 +93,6 @@ for f in \
     resources/js/upload_request.js \
     resources/js/wysiwyg_summernote.js \
     resources/js/wysiwyg_suneditor.js \
-    resources/mail-templates/error_notify.blade.php \
-    resources/mail-templates/operation_log_report.blade.php \
     resources/views/_ajax_upload_block.blade.php \
     resources/views/_ajax_upload_group.blade.php \
     resources/views/_confirm_hidden.blade.php \
@@ -201,7 +199,10 @@ echo "--  消したファイルの確認を終えました（NG が無ければ�
 # フレームワーク。composer install が済み、vendor/ の下にリンクができていること
 has   vendor/neobit/core/composer.json                                  '"name": "neobit/core"'
 has   packages/neobit/core/src/Mail/MailTemplate.php                    'private static function locate('
-has   packages/neobit/core/src/NeobitServiceProvider.php                'neobit-mail-templates'
+lacks packages/neobit/core/src/NeobitServiceProvider.php                'neobit-mail-templates'
+has   packages/neobit/core/src/NeobitServiceProvider.php                'Publish::class'
+has   packages/neobit/core/src/Console/Publish.php                      'neobit:publish'
+has   packages/neobit/core/src/Operations/PackagePublisher.php          'final class PackagePublisher'
 has   packages/neobit/core/src/Code/CodeTable.php                       "'operation_log_action' => [OperationLog::class, 'actionOptions']"
 has   packages/neobit/core/src/Models/OperationLog.php                  'public static function actionOptions('
 has   packages/neobit/core/src/Http/Controllers/CodeTableController.php "config('neobit.code_table.db'"
@@ -222,6 +223,7 @@ has   packages/neobit/core/database/migrations/2026_10_13_000000_create_neobit_c
 has   packages/neobit/core/database/migrations/2026_10_13_000000_create_neobit_core_tables.php "Schema::create('ip_blocks'"
 has   packages/neobit/core/config/neobit/code_table.php                 "'enum_namespaces'"
 has   packages/neobit/core/stubs/config/neobit.php                      "// 'code_table' => "
+has   packages/neobit/core/stubs/config/neobit.php                      "//     'ip_block_watch_count' => 30,"
 has   packages/neobit/core/resources/mail-templates/verification_code.blade.php '【{!! $site_name !!}】'
 has   packages/neobit/core/resources/js/global.js                       'ajax_submit'
 has   packages/neobit/core/resources/css/global.css                     '.invalid-feedback:not(:empty)'
@@ -246,6 +248,9 @@ has   app/Models/Staff.php                                              'public 
 lacks config/app.php                                                    'admin_requests_per_minute'
 lacks config/logging.php                                                'operation_report_thresholds'
 has   resources/mail-templates/member_verification_code.blade.php       '【{!! $site_name !!}】'
+has   resources/mail-templates/error_notify.blade.php                   '【要確認：{!! $site_name !!}】'
+has   neobit-publish.json                                               '"config/neobit.php"'
+has   config/neobit.php                                                 "// 'ip_block_watch_count' => 30,"
 has   routes/admin.php                                                  'FrameworkRoutes::codes'
 has   app/Http/Controllers/ContactController.php                        'catch (MailTemplateException'
 has   config/neobit.php                                                 'BulkMailCleanup::class'

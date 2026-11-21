@@ -32,7 +32,8 @@
 | `config/site_login.php` | 企業会員のあるサイトでは、申請の通知の宛先（中身は `.env`）。既存のシステムから企業を移すサイトでは、初回のログインで照合する列（`identity_check_column`） |
 | `config/site_contact.php`・`config/services.php` | お問い合わせの宛先、Turnstile の鍵（中身は `.env`） |
 | `bootstrap/app.php` | ログインしていないときの移動先のルート名、ミドルウェアの短い名前 |
-| `composer.json`・`package.json` | プロジェクトの名前 |
+| `composer.json`・`package.json` | プロジェクトの名前。`composer.json` の `post-update-cmd` の `neobit:publish` は残す（フレームワークを更新したときに、設定の見本とメールのテンプレートの変更を取り込むため。利用ガイドの settings.md） |
+| `neobit-publish.json` | 書き換えない。見本のサイトから写したまま使う。`neobit:publish` が、写したファイルに手を入れたかどうかを判断する記録 |
 | `config/neobit.php` の `seo` | サイトマップに載せるページとモデル、検索に出さないルート、robots.txt で巡回させない場所、管理画面の「SEO設定」に出すページ（`page_routes`）、リダイレクトを使うか（`redirects`）、既定の説明文と画像、構造化データの運営者の名前とロゴ |
 | `docs/project-overview.md` | そのプロジェクトの概要（何のプロジェクトで、どんな構成か）。`CLAUDE.md` は、どのプロジェクトでも共通の決まりなので書き換えない |
 | `docs/` のそのほかの文書 | そのプロジェクトの設計や記録。`docs/laravel-rules.md` は、Laravel の決まりなのでそのまま使う。ネオビットフレームワークの決まり・利用ガイド・名前の一覧は、パッケージ（`vendor/neobit/core/docs/`）にあるので写さない |
@@ -97,5 +98,6 @@ WordPress を置く案件では、`config/neobit.php` に `wordpress` の節を�
 - `public/build`（サーバーで `npm run build` して作る）
 - `bootstrap/cache/*.php` と `bootstrap/cache/views/`（サーバーで作る。`bootstrap/app.php` などは送ってよい）
 - `.env`（サーバーごとに別）
+- `〜.pkgnew`（`neobit:publish` が置く見比べ用のファイル。見比べたら消す）
 
 サーバーへ送った後に実行するコマンドは、利用ガイドの deploy.md にあります。

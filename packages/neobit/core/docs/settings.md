@@ -6,8 +6,44 @@
 
 - **設定の既定の値は、フレームワークが持ちます**。`vendor/neobit/core/config/neobit/` に、機能ごとのファイルで持ちます（`auth`・`cleanup`・`code_table`・`file_watch`・`form`・`layouts`・`operation_log`・`rebuild`・`route`・`schedule`・`security`・`seo`・`site`・`upload`）。
 - **案件は `config/neobit.php` の1ファイルに、変える値だけを書きます**。機能ごとの節で書きます（例：`'seo' => ['redirects' => true]`）。書いたキーが既定に優先し、書いていないキーは既定の値になります。こうしておくと、案件が何を変えたかが1つのファイルで分かり、パッケージの更新で足した既定の値が、案件のファイルを直さずに効きます。
+- **`config/neobit.php` には、変えられる項目が全部、既定の値のままコメントで並んでいます**。変えるときは、節の行と閉じの行（`// 'security' => [`・`// ],`）と、変える項目の行のコメントを外します。コメントのままの項目は、既定の値で動きます。
 - 節の中の配列（`neobit.upload.image_types`・`neobit.operation_log.report_thresholds` など）は丸ごと置き換わるので、変えない要素も一緒に書きます。その部分は、パッケージの更新が効かなくなるので、更新のときに見比べます。
-- `php artisan vendor:publish --tag=neobit-config` で、見本（`packages/neobit/core/stubs/config/neobit.php`）を `config/` へ写せます。
+- 今効いている値は、`php artisan config:show neobit.security` のように、節の名前を付けて確かめられます。既定の値と案件で変えた値を混ぜた結果が出ます。
+
+## 見本を写す・更新を取り込む（neobit:publish）
+
+`config/neobit.php` は、フレームワークの見本（`vendor/neobit/core/stubs/config/neobit.php`）を `php artisan neobit:publish` で写して作ります。フレームワークのメールのテンプレートも、同じコマンドで `resources/mail-templates/` へ写します（[mail.md](mail.md)）。
+
+```sh
+php artisan neobit:publish            # 写す・更新を取り込む
+php artisan neobit:publish --status   # 見比べ待ちの .pkgnew の一覧
+php artisan neobit:publish --diff     # 案件のファイルと .pkgnew の違い
+```
+
+フレームワークを更新したときの動きは、Linux の `dnf update` の設定ファイル（`.rpmnew`）と同じ考え方です。
+
+| パッケージのファイル | 案件のファイル | 動き |
+|---|---|---|
+| 前に写したときから変わっていない | どれでも | 何もしない |
+| 変わった | 写したときのまま（手を入れていない） | 新しいものに置き換える |
+| 変わった | 手を入れてある | 案件のファイルは残し、新しいものを `〜.pkgnew` に置く |
+| 変わった | 無い | 写す |
+| パッケージから無くなった | ある | 消さずに知らせる |
+
+- `.pkgnew` が置かれたら、`--diff` で見比べて要るところを案件のファイルへ写し、`.pkgnew` を消します。案件のファイルを新しいものと同じにしたときは、次の `neobit:publish` が `.pkgnew` を消します。
+- 写したときのパッケージのファイルのハッシュを、プロジェクトの直下の `neobit-publish.json` に記録します。手を入れたかどうかは、これと比べて判断します。git で管理し、作業する人の間で共有します。手で書き換えません。
+- `.pkgnew` は `.gitignore` に入れます（`*.pkgnew`）。見比べたら消す、一時のファイルです。Laravel は `.php` で終わるファイルだけを設定として読むので、`config/` に置かれていても動きに影響しません。
+- 改行の違い（Windows の git が CRLF で取り出したもの）は、手を入れたとはみなしません。
+- 案件の `composer.json` の `post-update-cmd` に入れておくと、`composer update` のたびに自動で動きます。`composer install` では動かないので、サーバーのデプロイでは何も書き換えません。
+
+```json
+"post-update-cmd": [
+    "@php artisan vendor:publish --tag=laravel-assets --ansi --force",
+    "@php artisan neobit:publish --ansi"
+],
+```
+
+- フレームワークの更新は、手元か開発サーバーで行い、見比べて直したものを本番へ送ります。手順は [deploy.md](deploy.md) の「フレームワークを更新するとき」にあります。
 - 案件の機能の設定は、名前の頭に `site_` を付けたファイル（`site_contact.php`・`site_login.php`・`site_bulk_mail.php`）に置きます。決まりは [rules.md](rules.md) の「設定ファイル」にあります。
 
 ## サイトの名前（APP_NAME・SITE_NAME）

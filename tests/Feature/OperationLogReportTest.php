@@ -89,9 +89,10 @@ class OperationLogReportTest extends TestCase
 
     public function test_broken_template_stops_the_command_instead_of_being_logged(): void
     {
-        // 報告のテンプレートを、見出しの書き方を誤った形でアプリに置く
+        // 報告のテンプレートを、見出しの書き方を誤った形でアプリに置く。
+        // 見本のサイトはneobit:publishで既定を写しているので、終わったら元に戻す
         $path = resource_path('mail-templates/operation_log_report.blade.php');
-        $this->assertFileDoesNotExist($path);
+        $original = is_file($path) ? file_get_contents($path) : null;
 
         config(['neobit.operation_log.report_to' => 'admin@example.com']);
 
@@ -103,7 +104,12 @@ class OperationLogReportTest extends TestCase
 
             $this->artisan('neobit:report-operation-logs', ['--always' => true])->run();
         } finally {
-            @unlink($path);
+            // 元に戻す。元が無ければ消す
+            if ($original === null) {
+                @unlink($path);
+            } else {
+                file_put_contents($path, $original);
+            }
         }
     }
 }

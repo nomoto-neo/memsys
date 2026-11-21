@@ -18,7 +18,8 @@ use Throwable;
  * ログインする人へのメールは、「種類の名前を付けた名前」「付けない名前」の順の配列で渡される。
  * アプリは、その種類だけの文面をmember_verification_codeに、全部の種類に共通の文面を
  * verification_codeに置ける。
- * 既定のテンプレートは、php artisan vendor:publish --tag=neobit-mail-templates でアプリへ写せる。
+ * 既定のテンプレートは、php artisan neobit:publish でアプリへ写す（Neobit\Core\Operations\PackagePublisher）。
+ * 写したまま手を入れていなければ、フレームワークの更新で新しいものに置き換わる。
  *
  * ■ 展開
  * テンプレートはBladeで展開するので、@ifや@foreachで、条件や繰り返しを書ける。

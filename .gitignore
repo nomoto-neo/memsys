@@ -1,4 +1,5 @@
 *.log
+*.pkgnew
 .DS_Store
 .env
 .env.backup

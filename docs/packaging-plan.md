@@ -82,7 +82,7 @@
 - 管理画面の回数の制限と、操作ログの報告の設定は、`config/app.php`・`config/logging.php` から `neobit.*` へ移した。フレームワークだけが読む値で、Laravel 自身の設定ファイルに間借りしたままだと、パッケージが既定の値を持てないため
 - `app.site_name`・`services.turnstile.*`・`login.*` は動かしていない。`site_name` はプロジェクトの画面も読み、`turnstile` は Laravel の習わしどおりの場所にあり、`login` は種類の名前がプロジェクトごとに違う。どれも、無ければ空として動く
 - 期限の切れた招待の片付けは、`TemporaryDataCleaner` が自分で呼ぶ。プロジェクトの `neobit.cleanup.tasks` には、業務のデータの片付けだけを書く
-- `php artisan vendor:publish --tag=neobit-config` で、設定の見本をプロジェクトの `config/` へ写せる。写す元は段階1-2
+- `php artisan neobit:publish` で、設定の見本をプロジェクトの `config/` へ写す。写す元は段階1-2。更新のときは、手を入れていない写しを置き換え、手を入れた写しには新しいものを `.pkgnew` で置く（`docs/package-publish-spec.md`）
 
 後の段階でも気を付けること。
 
@@ -95,7 +95,7 @@
 | 役割 | 置き場所 | 中身 | 使われ方 |
 |---|---|---|---|
 | 既定の値 | パッケージの `config/neobit.php` の `upload` の節など | 値が生きている | `mergeConfigFrom()` が読む |
-| 写す元 | パッケージの `stubs/config/neobit.phpのuploadの節` など | 値に `//` を付けた見本 | `vendor:publish --tag=neobit-config` がプロジェクトの `config/` へ写す |
+| 写す元 | パッケージの `stubs/config/neobit.phpのuploadの節` など | 値に `//` を付けた見本 | `neobit:publish` がプロジェクトの `config/` へ写す |
 
 - 見本のサイトの `config/neobit.php` の `upload` の節・`config/neobit.php` の `cleanup` の節・`config/neobit.php` も、既定と同じ値をコメントにしてある
 - 既定の値と写す元は別のファイルなので、ずれる。写す元の `//` を外した結果が既定の値と一致することを、テスト（`ConfigStubTest`）で確かめている
@@ -118,7 +118,7 @@
 - `MailTemplate` は、プロジェクトの `resources/mail-templates/` を先に探し、無ければパッケージのものを使う
 - 種類ごとのテンプレートは、3段で探す。プロジェクトの `member_verification_code`、プロジェクトの `verification_code`、パッケージの `verification_code` の順。プロジェクトに種類の名前を付けない名前で置くと、全部の種類に共通の文面になる
 - 探す名前は、`TemplatedMail` の名前に配列で渡す。部品が `[種類の名前を付けた名前, 付けない名前]` を書く。`LoginAccount` にメソッドは足していない
-- `php artisan vendor:publish --tag=neobit-mail-templates` で、既定のテンプレートをプロジェクトへ写せる
+- `php artisan neobit:publish` で、既定のテンプレートをプロジェクトへ写す。設定の見本と同じく、更新のときは `.pkgnew` で見比べる
 - 既定のテンプレートは、部品が渡す値だけで展開できる。プロジェクトのルート（お問い合わせの画面など）には頼らない。本人以外がパスワードを変えたときの文面には、変えた人の氏名を出さない。会員宛てのメールにスタッフの氏名が出るため
 - 件名の頭は `【サイトの名前】` にそろえた。確認コード・パスワードの変更・登録情報の変更の部品が、`site_name` を渡す。`SITE_NAME` が空のサイトでは `【】` になるので、プロジェクトの側でテンプレートを置いて書き換えてもらう
 - 見本のサイトは、種類ごとのテンプレート（`member_…`・`company_user_…`・`staff_…`）を残し、件名だけ同じ形にそろえた。`error_notify` と `operation_log_report` は消して、パッケージの既定を使う
@@ -571,7 +571,7 @@ WordPress のプラグインなどを、お客さんが今までどおり画面�
 ### 段階6　文書
 
 - `docs/new-project-files.md` は 2026-10-05 時点の調査。書き換えるファイルの一覧を、切り離した後の形で調べ直す
-- 利用ガイドに、設定・画面・メールのテンプレートを上書きする方法と、`vendor:publish` のタグをまとめる
+- 利用ガイドに、設定・画面・メールのテンプレートを上書きする方法をまとめる。設定とメールのテンプレートは `neobit:publish`（settings.md の「見本を写す・更新を取り込む」）にまとめた
 - `docs/project-overview.md` のディレクトリの表を合わせる。2026-11-07 に、案件向けの説明とルートの全体を利用ガイドの `structure.md` に書いた
 - 利用ガイドを、入口と機能ごとのファイルに分ける。2026-11-07 に済み（`docs/guide-split-spec.md`）
   - 利用ガイドは、パッケージと一緒に配る。入口は `packages/neobit/core/guide.md` で、機能ごとの概要とリンクだけを書く。中身は `packages/neobit/core/docs/` の下の機能ごとのファイル（`seo.md`・`file-watch.md` など。番号は付けない）

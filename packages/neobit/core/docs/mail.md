@@ -8,7 +8,9 @@
 
 ## テンプレートの置き場所
 
-テンプレートは、アプリの `resources/mail-templates/` に置きます。フレームワークが送るメール（確認コード・パスワードの変更・登録情報の変更・招待・エラーの通知・操作ログの報告）は、既定のテンプレートが `packages/neobit/core/resources/mail-templates/` にあるので、置かなくても送れます。文面を変えたいときは、アプリの `resources/mail-templates/` に同じ名前のファイルを置くと、そちらが使われます。`php artisan vendor:publish --tag=neobit-mail-templates` で、既定のテンプレートをアプリへ写せます。
+テンプレートは、アプリの `resources/mail-templates/` に置きます。フレームワークが送るメール（確認コード・パスワードの変更・登録情報の変更・招待・エラーの通知・操作ログの報告）は、既定のテンプレートが `packages/neobit/core/resources/mail-templates/` にあるので、置かなくても送れます。文面を変えたいときは、アプリの `resources/mail-templates/` に同じ名前のファイルを置くと、そちらが使われます。
+
+`php artisan neobit:publish` で、既定のテンプレートをアプリの `resources/mail-templates/` へ写します（[settings.md](settings.md) の「見本を写す・更新を取り込む」）。写したまま手を入れていないテンプレートは、フレームワークを更新したときに新しいものへ置き換わります。手を入れたテンプレートは残り、新しいものが `〜.blade.php.pkgnew` に置かれるので、`php artisan neobit:publish --diff` でフレームワークの側で変わったところを見比べて写します。
 
 ログインする人へのメールは、種類の名前（`member`・`staff` など）を頭に付けた名前で探し、無ければ付けない名前で探します。探す順は次のとおりです。
 

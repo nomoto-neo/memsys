@@ -33,6 +33,25 @@
 - WordPress を置くサイトは、`php artisan neobit:gatekeeper` で `WordPress の保護機能：` の行も確かめます（[wordpress.md](wordpress.md)）。`prepend` の段は、Laravel のページ（管理画面など）を1回開いてから確かめます。WordPress のページは Laravel を通らないので、確かめになりません。
 - **改ざん監視を使っているサイトは、ファイルを送るときに鍵のファイル（既定は `.version`）も、中身を変えて送ります**（[file-watch.md](file-watch.md)）。送り忘れると、更新したファイルが改ざんとして知らされます。
 
+## フレームワークを更新するとき
+
+フレームワークの更新（`composer update`）は、手元か開発サーバーで行います。`composer.json` の `post-update-cmd` から `php artisan neobit:publish` が動き、設定の見本とメールのテンプレートの変更を取り込みます。手を入れたファイルには、新しいものが `〜.pkgnew` で置かれます（[settings.md](settings.md) の「見本を写す・更新を取り込む」）。見比べて直したものを、本番へ送ります。
+
+| | 更新する場所（手元か開発サーバー） | 本番サーバー |
+|---|---|---|
+| `composer update` | 実行する | しない |
+| `neobit:publish` | `composer update` から自動で動く | しない（`composer install` では動かない） |
+| `.pkgnew` の見比べと直し | する | しない。直したものを送る |
+| 上の「サーバーへ送った後に実行するコマンド」 | 開発サーバーなら、表のとおり | 表のとおり。`composer install` と `config:cache` も |
+| `.version` の更新 | 開発サーバーなら、最後に1回 | 最後に1回 |
+
+開発サーバーの上で更新するときは、次のことに気を付けます。
+
+- **apache ではなく、`dev` グループの自分の利用者で実行します**。コードを書けるのはこの利用者だけです。
+- **`.pkgnew` を見比べて直し終えてから、最後に `touch .version` を1回実行します**。`composer update` と `neobit:publish` は、`vendor/`・`config/`・`resources/mail-templates/`・`neobit-publish.json` を書き換えます。途中で `.version` を更新すると、その15分後より後に直したファイルが改ざんとして知らされます（[file-watch.md](file-watch.md)）。
+- **直したファイルは git に入れ、手元にも戻します**。戻さないと、次に手元から送ったときに、手元の古いファイルでサーバーの直しを上書きします。サーバーが git の作業コピーなら、そこでコミットするのがいちばん確かです。
+- 上の表の `config:cache` は、composer の後なので必ずやり直します。メールのテンプレートは `view:cache` の対象ではないので、テンプレートが変わっても作り直しは要りません。
+
 ## 画面のコンパイルと、apache が書けるか
 
 コンパイル済みの画面の置き場所（`bootstrap/cache/views`）に、画面を出す PHP（apache）が書けるかで、設定が変わります。Laravel は、画面を出すたびに元の Blade がコンパイル済みのファイルより新しいかを確かめ、新しければその場でコンパイルし直すためです。

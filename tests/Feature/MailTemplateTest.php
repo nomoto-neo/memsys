@@ -160,31 +160,27 @@ class MailTemplateTest extends TestCase
 
     public function test_default_of_the_framework_is_used_when_the_app_has_none(): void
     {
-        // partnerという種類のテンプレートも、種類の名前を除いたテンプレートも、アプリには無い
-        $parsed = MailTemplate::render(['partner_verification_code', 'verification_code'], self::CODE_VARS);
+        // partnerという種類のテンプレートも、種類の名前を除いたテンプレートも、アプリには無い。
+        // 見本のサイトはneobit:publishで既定を写しているので、試す間だけ外す
+        $this->withAppTemplate('verification_code', null, function () {
+            $parsed = MailTemplate::render(['partner_verification_code', 'verification_code'], self::CODE_VARS);
 
-        $this->assertSame('【テストサイト】ログインのお手続き', $parsed['subject']);
-        $this->assertSame(['to@example.com'], $parsed['to']);
-        $this->assertStringContainsString('123456', $parsed['body']);
-        $this->assertStringNotContainsString('お客様の情報', $parsed['body']);
+            $this->assertSame('【テストサイト】ログインのお手続き', $parsed['subject']);
+            $this->assertSame(['to@example.com'], $parsed['to']);
+            $this->assertStringContainsString('123456', $parsed['body']);
+            $this->assertStringNotContainsString('お客様の情報', $parsed['body']);
+        });
     }
 
     public function test_template_without_the_type_in_the_app_comes_before_the_default(): void
     {
         // アプリに、種類の名前を除いた名前で置くと、全部の種類に共通の文面になる
-        $path = resource_path('mail-templates/verification_code.blade.php');
-        $this->assertFileDoesNotExist($path);
-
-        try {
-            file_put_contents($path, "TO: {!! \$to_mail !!}\nSUBJECT: 共通の件名\n\n共通の文面\n");
-
+        $this->withAppTemplate('verification_code', "TO: {!! \$to_mail !!}\nSUBJECT: 共通の件名\n\n共通の文面\n", function () {
             $this->assertSame('共通の件名', MailTemplate::render(['partner_verification_code', 'verification_code'], self::CODE_VARS)['subject']);
 
             // その種類のテンプレートがあれば、そちらが先
             $this->assertNotSame('共通の件名', MailTemplate::render(['member_verification_code', 'verification_code'], self::CODE_VARS)['subject']);
-        } finally {
-            @unlink($path);
-        }
+        });
     }
 
     public function test_template_found_nowhere_stops_the_mail(): void
@@ -269,6 +265,32 @@ class MailTemplateTest extends TestCase
     }
 
     /** 見出しの行から読んだ、[送信元のアドレス, 送信元の名前] */
+    /**
+     * アプリのテンプレートを、試す間だけ差し替える（nullなら外す）。終わったら元に戻す。
+     * 見本のサイトのresources/mail-templates/には、neobit:publishで写したものがあるため。
+     */
+    private function withAppTemplate(string $name, ?string $content, callable $test): void
+    {
+        $path = resource_path("mail-templates/{$name}.blade.php");
+        $original = is_file($path) ? file_get_contents($path) : null;
+
+        try {
+            if ($content === null) {
+                @unlink($path);
+            } else {
+                file_put_contents($path, $content);
+            }
+            $test();
+        } finally {
+            // 元に戻す。元が無ければ消す
+            if ($original === null) {
+                @unlink($path);
+            } else {
+                file_put_contents($path, $original);
+            }
+        }
+    }
+
     private function fromOf(string $headerLine): array
     {
         $parsed = MailTemplateParser::parse($headerLine."\n\n本文");
