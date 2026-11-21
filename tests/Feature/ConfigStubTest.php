@@ -6,7 +6,7 @@ use Tests\TestCase;
 
 /**
  * フレームワークの設定の見本（packages/neobit/core/stubs/config/neobit.php）。
- * php artisan vendor:publish --tag=neobit-config で、アプリの config/ へ写すもの。
+ * php artisan neobit:publish で、アプリの config/ へ写すもの。全部の項目を、既定の値のままコメントにして並べる。
  */
 class ConfigStubTest extends TestCase
 {
@@ -23,6 +23,22 @@ class ConfigStubTest extends TestCase
 
         foreach ([...$sections, 'wordpress'] as $section) {
             $this->assertStringContainsString("// '{$section}' => ", $this->stub(), "{$section}の節が見本にありません");
+        }
+    }
+
+    public function test_stub_comments_match_the_package_defaults(): void
+    {
+        // 節ごとに、見本のコメントを外した値が、パッケージの既定の値と同じこと。項目の漏れ・余り・順番の違いも見る。
+        // 既定の値を変えたのに見本を直し忘れると、ここで落ちる
+        foreach (glob(base_path('packages/neobit/core/config/neobit/*.php')) as $path) {
+            $section = basename($path, '.php');
+            $matched = preg_match("/^    \\/\\/ '{$section}' => \\[\\n.*?^    \\/\\/ \\],\\n/ms", $this->stub(), $match);
+            $this->assertSame(1, $matched, "{$section}の節が見本にありません");
+
+            // 各行の頭の「// 」を1つ外すと、そのまま動く節になる
+            $uncommented = preg_replace('/^    \/\/ ?/m', '    ', $match[0]);
+            $evaluated = eval("return [\n{$uncommented}];");
+            $this->assertSame(require $path, $evaluated[$section], "{$section}の節の見本が、既定の値と違います");
         }
     }
 

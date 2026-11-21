@@ -1,5 +1,7 @@
 # 仕様メモ：フレームワークの設定を機能ごとに分け、案件を1ファイルにする（config-split）
 
+> D の「既定の見本」は、2026-11-21 に改めた。`stubs` には全部の項目を既定の値のままコメントで書き、テストで既定の値と一致することを確かめる。写すのは `vendor:publish` ではなく `neobit:publish` にした（`docs/package-publish-spec.md`）。
+
 - 実装プロンプト：`docs/prompt/config-split.md`
 - 実装完了日：2026-11-02
 - 計画書の段階4-7
