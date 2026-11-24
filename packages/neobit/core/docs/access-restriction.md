@@ -2,7 +2,7 @@
 
 # アクセス制限（接続元の IP アドレスの制限）
 
-**ファイル**：`packages/neobit/core/src/Security/AccessRestriction.php`（冒頭のコメント）・`src/Http/Middleware/RestrictSiteAccess.php`・`RestrictAdminAccess.php`・`src/Http/Controllers/AccessRestrictionController.php`、画面は `packages/neobit/core/resources/views/maintenance.blade.php`
+**ファイル**：`packages/neobit/core/src/Security/AccessRestriction.php`（冒頭のコメント）・`src/Http/Middleware/RestrictSiteAccess.php`・`RestrictAdminAccess.php`・`src/Http/Controllers/AccessRestrictionController.php`、画面は `packages/neobit/core/resources/views/maintenance.blade.php`（共通の形は `layouts/error.blade.php`）
 
 サイト（訪問者画面）と管理画面を開ける IP アドレスを、管理画面の「アクセス制限」で絞れます。運用する人が、サーバーに入らずに変えられます。
 
@@ -32,7 +32,7 @@
 - **IPブロック管理との関係**：2つの一覧にある IP アドレスは、IPブロック管理で止めません（[ip-block.md](ip-block.md)）。
 - **入口の見張り**：アクセス制限も、IPブロック管理と同じく、Laravel を起動する前の見張りが先に判断します（[ip-block.md](ip-block.md)の「入口の見張り」）。メンテナンス中の画面を変えたとき（`resources/views/vendor/neobit/maintenance.blade.php`）は、`php artisan neobit:gatekeeper --export` で見張りの画面も作り直します。
 - **プロキシを前に置くときは、訪問者の IP アドレスを取り出す設定（[settings.md](settings.md)）を先にします**。しないと、全員がプロキシの IP アドレスに見えるので、全員が通るか、全員が止まります。
-- **メンテナンス中の画面**は、レイアウトを継承しない1枚の HTML です。DB もセッションも使わないので、DB を止めている間も出せます。文言は、アプリの `resources/views/vendor/neobit/maintenance.blade.php` に同じ名前で置いて上書きします。デモの運用のときも、この画面が出ます。
+- **メンテナンス中の画面**は、サイトのレイアウトを継承せず、エラーの画面と同じ1枚の形（`neobit::layouts.error`。[blade.md](blade.md)の「エラーの画面」）で出します。DB もセッションも使わないので、DB を止めている間も出せます。文言は、アプリの `resources/views/vendor/neobit/maintenance.blade.php` に同じ名前で置いて上書きします。デモの運用のときも、`php artisan down` の 503 のときも、この画面が出ます。
 - **503 で返す**のは、一時的に止めていることを検索エンジンに伝えて、登録を消されないようにするためです。
 - **メンテナンス中も通すパス**は、`config/neobit.php` の `security.maintenance_open_paths` に書きます。先頭の `/` を付けずに書き、`*` で下を全部にします。既定は死活監視（`up`）だけです。memsys では、お知らせメールの配信停止（`mail/unsubscribe`）も書いています。止めている間に届いたメールからも、停止できるようにするためです。変えたら、`php artisan config:cache` と `php artisan neobit:gatekeeper --export` を実行します。
 

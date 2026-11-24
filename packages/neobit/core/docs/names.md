@@ -261,6 +261,9 @@
 | `_two_factor_reset` | `$twoFactorAccount`・`$twoFactorResetUrl` |
 | `admin.code_tables.index`・`admin.ip_blocks.index`・`admin.access_restriction.index`・`admin.basic_auth.index`・`admin.seo_settings.index`・`admin.redirects.index`・`admin.operation_logs.index`・`admin.operation_logs._table`・`admin.csv_import.form`・`admin.csv_import.confirm`・`admin.too_many_requests` | フレームワークのコントローラーが渡す |
 | `layouts.plain`・`maintenance`・`mail._raw_html`・`mail._raw_text` | |
+| `layouts.error` | なし<br>セクション `code`・`heading`・`message` を受け取る。エラーの画面とメンテナンス中の画面が継承する |
+
+エラーの画面は、案件の `resources/views/errors/` に番号の名前（`401`・`403`・`404`・`419`・`429`・`500`・`503`・`4xx`・`5xx`）で置くと、フレームワークの画面より先に使われる（Laravel の決まり）。
 
 案件の画面がそろえる変数の名前（フレームワークの決まり）。
 

@@ -27,6 +27,13 @@
 - **戻り先**：一覧へ戻るリンクは `route('admin.xxx.index', ['back'])`。
 - **共通の部分ビュー**（`_confirm_hidden`・`_ajax_upload_block` など）は、フレームワークの `packages/neobit/core/resources/views/` に置き、モデル名やコントローラー名を書きません。コーナー専用のテンプレート（`admin/news/_fields` など）は、アプリの `resources/views/` に置き、そのコーナーのモデルの定数を参照してかまいません。フレームワークの画面は、`neobit::` を付けた名前で `@include` します（例：`@include('neobit::_confirm_hidden')`）。見た目や文言を変えたいときは、アプリの `resources/views/vendor/neobit/` に同じ名前（例：`_confirm_hidden.blade.php`）で置くと、そちらが使われます。
 - **フレームワークの画面が継承するレイアウト**は、`config/neobit.php` の `layouts`（`admin`・`app`）で、アプリのレイアウトに差し替えます。既定は、Bootstrap だけの `neobit::layouts.plain` です。レイアウトには、セクション `title`・`content`（必須）・`content-width` と、スタック `head-extra`・`scripts` を用意します。
+- **エラーの画面**：404・419 などのエラーは、フレームワークの日本語の画面を出します（`packages/neobit/core/resources/error_views/errors/`）。Laravel の英語の画面（「404 | Not Found」など）は出しません。
+    - 白い背景の真ん中に、番号と見出しの1行を出します。419（フォームの有効期限切れ）だけは、「前の画面に戻り、再読み込みしてから再度お試しください。」を小さく添えます。一番下に「© サイト名」（`SITE_NAME`）を出します。
+    - 画面のある番号は、401・403・404・419・429・500・503 です。ほかの番号（405・413 など）は、`4xx`・`5xx` の画面が、起きたエラーの番号を出します。503 は、メンテナンス中の画面（`neobit::maintenance`）と同じです。
+    - DB が落ちたときにも出せるよう、サイトのレイアウトは継承しません。DB・セッションを使わず、CSS も画面の中に書き、外の CDN は読みません。
+    - 番号ごとに変えるときは、アプリの `resources/views/errors/404.blade.php` のように、番号の名前で置きます（Laravel の決まり）。アプリの画面が先に使われます。
+    - 全部の見た目をまとめて変えるときは、共通の形を `resources/views/vendor/neobit/layouts/error.blade.php` に置いて上書きします。セクション `code`（番号）・`heading`（見出し）・`message`（小さい文。無くてよい）を受け取ります。メンテナンス中の画面も、この形を使います。
+    - IP ブロックで止めている IP アドレスに返す 404 は、入口の見張りが前もって作った画面です。404 の画面を変えたら、`php artisan neobit:gatekeeper --export` で作り直します（[ip-block.md](ip-block.md)）。
 - **旧フレームワークのテンプレート**：Smarty のテンプレート（`.tpl`）は、`tpl2blade.php` で Blade に書き換えられます（[tools.md](tools.md)）。
 
 ## 画面で使えるヘルパー

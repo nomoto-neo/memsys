@@ -432,6 +432,14 @@ has   packages/neobit/core/config/neobit/security.php                   "'mainte
 has   config/neobit.php                                                 "'maintenance_open_paths'"
 lacks bootstrap/app.php                                                 'RestrictSiteAccess::except('
 has   packages/neobit/core/resources/views/admin/access_restriction/index.blade.php '管理画面を開けるIPアドレス'
+has   packages/neobit/core/resources/views/layouts/error.blade.php      "@yield('heading')"
+has   packages/neobit/core/resources/views/maintenance.blade.php        "@extends('neobit::layouts.error')"
+has   packages/neobit/core/resources/error_views/errors/404.blade.php   'ページが見つかりません'
+has   packages/neobit/core/resources/error_views/errors/419.blade.php   '有効期限が切れました'
+has   packages/neobit/core/resources/error_views/errors/4xx.blade.php   'getStatusCode()'
+has   packages/neobit/core/resources/error_views/errors/5xx.blade.php   'getStatusCode()'
+has   packages/neobit/core/src/NeobitServiceProvider.php                "'/resources/error_views'"
+has   public/.htaccess                                                  'RewriteRule ^build/manifest\.json$ index.php [L]'
 
 echo
 if [ $ng -eq 0 ]; then

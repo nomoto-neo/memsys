@@ -13,6 +13,7 @@
 - ディレクトリの URL（`/about/`）は、`index.html`・`index.htm`・`index.php` の順に探します。末尾の `/` が無ければ（`/about`）、`/about/` へ 301 で移します。ページの中の相対のリンクを正しく解くためです。リダイレクトのミドルウェアも、実在するディレクトリの URL では末尾の `/` を外しません。
 - `.php` は、Laravel の全体のミドルウェアを通った後、入口の `index.php` が、Laravel の付けたヘッダーを送ってから、**グローバルの場所で** `require` します。`global $db;` などのグローバル変数を当てにした書き方も、そのまま動きます。作業のディレクトリと `$_SERVER['PHP_SELF']`・`SCRIPT_NAME`・`SCRIPT_FILENAME` は、Apache が直接動かしたときと同じく、そのファイルになります。
 - 返さないもの：公開ディレクトリの外、`.` で始まる名前、入口の `index.php`、`storage/`（公開のアップロードの置き場所）と `build/` の下、管理画面の URL の下、Laravel の本体を公開ディレクトリの中に置くサーバーでは本体の中。どれも 404 です。
+- Vite のまとめの一覧（`/build/manifest.json`）も、`public/.htaccess` が入口の `index.php` に回し、ほかの無い URL と同じ 404 にします。Laravel がサーバーの中で読むだけのファイルで、外から読めると、`resources/js/app.js`・`vendor/neobit/core/…` のパスから、Laravel とこのフレームワークを使っていることが分かるためです。
 
 ## 古い `.php` を置くときの決まり
 

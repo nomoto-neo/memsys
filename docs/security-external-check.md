@@ -89,7 +89,7 @@ for p in /.env /.env.example /.env.unused /.git/HEAD /.git/config /.gitignore /c
          /package.json /artisan /CLAUDE.md /docs/security-issues.md /storage/logs/laravel.log \
          /storage/app/private/ /vendor/autoload.php /config/app.php /bootstrap/cache/config.php \
          /database/ /tools/table2draft.php /code/prefectures.csv /phpinfo.php /info.php \
-         /server-status /server-info /.htaccess /public/index.php /build/ /storage/ \
+         /server-status /server-info /.htaccess /public/index.php /build/ /build/manifest.json /storage/ \
          /backup.sql /dump.sql /adminer.php /phpmyadmin/; do
   printf "%-34s %s\n" "$p" "$(curl -sS -o /dev/null -w '%{http_code} %{size_download}B' -u $A $B$p)"
 done
@@ -107,6 +107,7 @@ done
 - **見るところ**：`200` が1つも無いこと。`404` か `403` なら見えていません。`301` は、末尾の `/` を除いた URL への転送なので、転送先も `404` か `403` であること。
 - **だめなとき**：`/.env` や `/composer.json` が `200` なら、公開のディレクトリがプロジェクトの直下になっています。Apache の `DocumentRoot` を `public/` にします。`/build/` や `/storage/` が `200` で一覧が出るなら、Apache の `Options -Indexes` が効いていません。
 - **サイズの見方**：`404` のサイズがどれも同じなら、Laravel の 404 の画面です。違うサイズのものは、中身を開いて確かめます。
+- **`/build/manifest.json`**：ほかの `404` と同じサイズであること。Vite のまとめの一覧で、外から読めると Laravel とフレームワークを使っていることが分かります（`public/.htaccess` が入口に回して 404 にします）。`200` なら、`public/.htaccess` が古いままです。
 
 Laravel 本体を公開ディレクトリの `app/system/` に置いたサイト（利用ガイドの security.md の「Laravel を公開ディレクトリの外に置けないサーバー」の B）は、本体の場所も確かめます。
 
@@ -321,7 +322,7 @@ curl -sS -o /dev/null -D - --max-time 15 -u $A $B/
 curl -sS -o /dev/null -D - --max-time 15 -u $A $B/ | grep -i "^set-cookie" | sed -E 's/=[^;]{20,}/=…/'
 echo | openssl s_client -connect dev.neobit.jp:443 -servername dev.neobit.jp 2>/dev/null | openssl x509 -noout -subject -issuer -dates
 for v in tls1 tls1_1 tls1_2 tls1_3; do r=$(echo | openssl s_client -connect dev.neobit.jp:443 -servername dev.neobit.jp -$v 2>&1 | grep -c "Cipher is (NONE)\|no protocols available\|alert\|wrong version\|unsupported"); echo "$v: $([ "$r" = "0" ] && echo 接続できる || echo 拒否)"; done
-for p in /.env /.env.example /.git/HEAD /.git/config /.gitignore /composer.json /composer.lock /package.json /artisan /CLAUDE.md /docs/security-issues.md /storage/logs/laravel.log /storage/app/private/ /vendor/autoload.php /config/app.php /bootstrap/cache/config.php /database/ /tools/table2rules.php /code/prefectures.csv /phpinfo.php /info.php /server-status /server-info /.htaccess /public/index.php /index.php /build/ /storage/ /backup.sql /dump.sql /adminer.php /phpmyadmin/; do printf "%-34s %s\n" "$p" "$(curl -sS -o /dev/null -w '%{http_code} %{size_download}B' --max-time 15 -u $A $B$p)"; done
+for p in /.env /.env.example /.git/HEAD /.git/config /.gitignore /composer.json /composer.lock /package.json /artisan /CLAUDE.md /docs/security-issues.md /storage/logs/laravel.log /storage/app/private/ /vendor/autoload.php /config/app.php /bootstrap/cache/config.php /database/ /tools/table2rules.php /code/prefectures.csv /phpinfo.php /info.php /server-status /server-info /.htaccess /public/index.php /index.php /build/ /build/manifest.json /storage/ /backup.sql /dump.sql /adminer.php /phpmyadmin/; do printf "%-34s %s\n" "$p" "$(curl -sS -o /dev/null -w '%{http_code} %{size_download}B' --max-time 15 -u $A $B$p)"; done
 
 # 3回目：証明書の対象、301 の転送先、開発用の入口、エラーの画面、メソッド、静的ファイル
 echo | openssl s_client -connect dev.neobit.jp:443 -servername dev.neobit.jp 2>/dev/null | openssl x509 -noout -ext subjectAltName

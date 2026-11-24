@@ -42,11 +42,22 @@ class NeobitServiceProvider extends ServiceProvider
      * アプリは変える値だけを書くので、パッケージの更新で足した既定の値が、アプリのファイルを直さずに効く。
      * 混ぜるのは節の中の1段目のキーだけで、その中の配列は、アプリが書くと丸ごと置き換わる。
      * wordpressは既定値を持たない。アプリの節に項目が1つでもあることが、WordPressを置く印になるため。
+     * あわせて、フレームワークのエラーの画面を、Laravelの英語の画面より先に探す場所に足す。
      */
     public function register(): void
     {
         foreach (self::CONFIG_SECTIONS as $section) {
             $this->mergeConfigFrom(__DIR__."/../config/neobit/{$section}.php", "neobit.{$section}");
+        }
+
+        // エラーの画面（errors::404など）は、view.pathsの各場所のerrors/を順に探し、最後にLaravelの画面を探す。
+        // 最後に足すと、アプリのresources/views/errors/が先、フレームワークが次、Laravelが最後になる。
+        // 中がerrors/だけの場所にするのは、名前空間なしで探す画面の名前とぶつからないため。
+        // 設定をキャッシュしていると、もう入っているので足さない。パスに..を入れない（boot()の画面と同じ理由）
+        $errorViews = dirname(__DIR__).'/resources/error_views';
+        $viewPaths = (array) config('view.paths', []);
+        if (! in_array($errorViews, $viewPaths, true)) {
+            config(['view.paths' => [...$viewPaths, $errorViews]]);
         }
     }
 
