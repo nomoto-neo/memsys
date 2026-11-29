@@ -3,11 +3,13 @@
 namespace Neobit\Core\Routing;
 
 use Closure;
+use Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance;
 use Illuminate\Support\Facades\Route;
 use Neobit\Core\Http\Controllers\AccessRestrictionController;
 use Neobit\Core\Http\Controllers\BasicAuthController;
 use Neobit\Core\Http\Controllers\CodeTableController;
 use Neobit\Core\Http\Controllers\FileWatchController;
+use Neobit\Core\Http\Controllers\HealthCheckController;
 use Neobit\Core\Http\Controllers\IpBlockController;
 use Neobit\Core\Http\Controllers\OperationLogController;
 use Neobit\Core\Http\Controllers\RedirectController;
@@ -19,9 +21,20 @@ use Neobit\Core\Http\Controllers\SeoSettingsController;
  * 機能を使うかどうかは案件ごとに決めるので、パッケージの側では読み込まない。案件が、管理者だけが入れるグループの中で、
  * 使う画面のメソッドをURLを渡して呼ぶ。名前の頭は渡したURLから作る（/redirectsならredirects.）。
  * コントローラーは、呼ばれたルートの名前から、組になるほかの名前を作る。
+ * 死活監視のhealth()だけは、管理画面ではないので、bootstrap/app.phpでどのグループにも入れずに呼ぶ。
  */
 class FrameworkRoutes
 {
+    /**
+     * 死活監視（Laravelのhealth: '/up'の代わり）。セッションもCookieも使わないよう、webのミドルウェアの外に置く。
+     * Laravelの/upと同じく、php artisan downの間も通す。
+     */
+    public static function health(string $url): void
+    {
+        Route::get($url, HealthCheckController::class);
+        PreventRequestsDuringMaintenance::except($url);
+    }
+
     /** 項目見出し一覧（DBで管理するコード表 code_tables の編集） */
     public static function codes(string $url): void
     {

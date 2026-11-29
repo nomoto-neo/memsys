@@ -440,6 +440,10 @@ has   packages/neobit/core/resources/error_views/errors/4xx.blade.php   'getStat
 has   packages/neobit/core/resources/error_views/errors/5xx.blade.php   'getStatusCode()'
 has   packages/neobit/core/src/NeobitServiceProvider.php                "'/resources/error_views'"
 has   public/.htaccess                                                  'RewriteRule ^build/manifest\.json$ index.php [L]'
+has   packages/neobit/core/src/Http/Controllers/HealthCheckController.php 'class HealthCheckController'
+has   packages/neobit/core/src/Routing/FrameworkRoutes.php              'public static function health('
+has   bootstrap/app.php                                                 "FrameworkRoutes::health('/up')"
+lacks bootstrap/app.php                                                 "health: '/up',"
 
 echo
 if [ $ng -eq 0 ]; then

@@ -18,14 +18,17 @@ use Neobit\Core\Http\Middleware\RestrictAdminAccess;
 use Neobit\Core\Http\Middleware\RestrictSiteAccess;
 use Neobit\Core\Http\Middleware\RunScheduleOnRequest;
 use Neobit\Core\Http\Middleware\SecurityHeaders;
+use Neobit\Core\Routing\FrameworkRoutes;
 use Psr\Log\LogLevel;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',
         commands: __DIR__.'/../routes/console.php',
-        health: '/up',
         then: function () {
+            // 死活監視。Laravelのhealth: '/up'と同じ働きで、Bladeの画面を使わない（Neobit\Core\Routing\FrameworkRoutes）
+            FrameworkRoutes::health('/up');
+
             // 企業会員の画面。共通部品が、company.の名前の決まりからルートを作る
             Route::middleware('web')
                 ->prefix('company')
