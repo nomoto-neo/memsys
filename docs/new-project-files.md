@@ -69,7 +69,7 @@
 
 `public/.htaccess` は、Laravel の決まりの「末尾の / を外す」決まり（Redirect Trailing Slashes）を消してあります。その働きはリダイレクトのミドルウェア（`ApplyRedirects`）が受け持つので、Laravel の新しい版の `.htaccess` に差し替えるときも、この決まりは戻しません。
 
-`public/.htaccess` と `public/index.php` は、公開ディレクトリの HTML と古い PHP も Laravel を通して返す形にしてあります（利用ガイドの public-files.md）。`.htaccess` は `.html`・`.htm`・`.php` とディレクトリの URL も `index.php` に回し、`index.php` の最後は `PublicFiles::handle()` です。`index.php` の頭では、入口の見張りの `gatekeeper.php` を読みます（利用ガイドの ip-block.md）。Laravel の新しい版のものに差し替えるときも、この2つは戻しません。
+`public/.htaccess` と `public/index.php` は、公開ディレクトリの HTML と古い PHP も入口の見張りを通して返す形にしてあります（利用ガイドの public-files.md）。`.htaccess` は `.html`・`.htm`・`.php` とディレクトリの URL も `index.php` に回します。`index.php` は、頭で入口の見張りの `gatekeeper.php` を読み（利用ガイドの ip-block.md）、Composer を読む前に `PublicFiles::serve()` を呼びます。Laravel の新しい版のものに差し替えるときも、この2つは戻しません。
 
 ### ルートやビューの名前を直接書いているもの
 

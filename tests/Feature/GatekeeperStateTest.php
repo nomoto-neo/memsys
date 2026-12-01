@@ -126,6 +126,32 @@ class GatekeeperStateTest extends TestCase
         TrustProxies::flushState();
     }
 
+    public function test_https_is_the_same_as_laravel(): void
+    {
+        $cases = [
+            [[], ['REMOTE_ADDR' => '203.0.113.5', 'HTTPS' => 'on']],
+            [[], ['REMOTE_ADDR' => '203.0.113.5', 'HTTPS' => 'off']],
+            [[], ['REMOTE_ADDR' => '203.0.113.5', 'HTTP_X_FORWARDED_PROTO' => 'https']],
+            [['10.0.0.5'], ['REMOTE_ADDR' => '10.0.0.5', 'HTTP_X_FORWARDED_PROTO' => 'https']],
+            [['10.0.0.5'], ['REMOTE_ADDR' => '10.0.0.5', 'HTTP_X_FORWARDED_PROTO' => 'http', 'HTTPS' => 'on']],
+            [['10.0.0.5'], ['REMOTE_ADDR' => '10.0.0.5', 'HTTPS' => 'on']],
+            [['10.0.0.0/8'], ['REMOTE_ADDR' => '10.0.0.5', 'HTTP_X_FORWARDED_PROTO' => 'HTTPS, http']],
+            [['10.0.0.5'], ['REMOTE_ADDR' => '192.0.2.1', 'HTTP_X_FORWARDED_PROTO' => 'https']],
+            [['REMOTE_ADDR'], ['REMOTE_ADDR' => '10.0.0.5', 'HTTP_X_FORWARDED_PROTO' => 'https']],
+            [['PRIVATE_SUBNETS'], ['REMOTE_ADDR' => '192.168.1.1', 'HTTP_X_FORWARDED_PROTO' => 'on']],
+        ];
+
+        foreach ($cases as [$proxies, $server]) {
+            // LaravelのTrustProxiesを通した後の$request->isSecure()と比べる
+            $request = Request::create('/', server: $server);
+            TrustProxies::at($proxies);
+            $laravel = (new TrustProxies())->handle($request, fn (Request $request) => response($request->isSecure() ? 'yes' : 'no'))->getContent();
+
+            $this->assertSame($laravel === 'yes', Gatekeeper::isSecure($proxies, $server), json_encode([$proxies, $server]));
+        }
+        TrustProxies::flushState();
+    }
+
     public function test_state_is_written_again_when_missing_or_older_than_the_config_cache(): void
     {
         // 無ければ、最初のアクセスで書き出す。見張りが返す画面も作る

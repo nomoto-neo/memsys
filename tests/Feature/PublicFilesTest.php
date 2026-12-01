@@ -2,151 +2,234 @@
 
 namespace Tests\Feature;
 
-use Illuminate\Contracts\Http\Kernel;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\File;
-use Illuminate\Testing\TestResponse;
-use Neobit\Core\Http\PublicFiles;
-use Neobit\Core\Http\PublicScriptResponse;
-use Tests\TestCase;
+use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 /**
- * 公開ディレクトリのHTMLと古いPHPを、Laravelを通して返す（Neobit\Core\Http\PublicFiles・PublicFileController）。
- * 一時のディレクトリを公開ディレクトリにして試す。
+ * 公開ディレクトリに実在するHTMLと古いPHPを、Laravelを起動せずに返す（Neobit\Core\Http\PublicFiles::serve()）。
+ * 送るヘッダーとexitは、テストの中では確かめられないので、PHPの組み込みのサーバーを起こして、実際の応答を見る。
+ * 入口は、public/index.phpと同じ順（見張り → serve() → Laravel）で動く小さなものを置く。Laravelに渡るときは「LARAVEL」と返す。
  */
 class PublicFilesTest extends TestCase
 {
-    /** 一時の公開ディレクトリ */
-    private string $public;
+    /** 一時のプロジェクトのディレクトリ。中のpublicを公開ディレクトリにする */
+    private string $base;
+
+    /** 組み込みのサーバーのプロセスと、待ち受けの場所 */
+    private $server = null;
+
+    private string $origin;
 
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->public = str_replace('\\', '/', sys_get_temp_dir()).'/public-files-test-'.uniqid().'/public';
-        $this->putFile('index.php', '<?php // 入口');
-        $this->putFile('page.html', '<p>ページ</p>');
-        $this->putFile('about/index.html', '<p>会社案内</p>');
-        $this->putFile('inquiry/index.php', '<?php echo "お問い合わせ";');
-        $this->putFile('news/index.html', '<p>古いお知らせ</p>');
-        $this->putFile('storage/shell.php', '<?php');
-        $this->putFile('build/page.html', '<p>build</p>');
-        $this->putFile('.hidden/page.html', '<p>hidden</p>');
-        $this->putFile('app/admin/page.html', '<p>管理画面の下</p>');
-        $this->putFile('style.txt', 'text');
-        file_put_contents(dirname($this->public).'/outside.html', '<p>外</p>');
+        $this->base = str_replace('\\', '/', sys_get_temp_dir()).'/public-files-feature-'.uniqid();
+        $core = str_replace('\\', '/', dirname(__DIR__, 2)).'/packages/neobit/core';
 
-        $this->app->usePublicPath($this->public);
+        // public/index.phpと同じ順の入口。古い.phpは、入口と同じグローバルの場所で動く
+        $entry = <<<PHP
+            <?php
+            define('NEOBIT_GATEKEEPER_STATE', __DIR__.'/../storage/app/gatekeeper/state.json');
+            require '{$core}/gatekeeper.php';
+            require '{$core}/src/Http/PublicFiles.php';
+            \$neobitPublicScript = Neobit\\Core\\Http\\PublicFiles::serve(__DIR__, dirname(__DIR__));
+            if (\$neobitPublicScript !== null) {
+                require \$neobitPublicScript;
+
+                return;
+            }
+            echo 'LARAVEL';
+            PHP;
+
+        foreach ([
+            'public/index.php' => $entry,
+            'public/page.html' => '<p>ページ</p>',
+            'public/about/index.html' => '<p>会社案内</p>',
+            'public/inquiry/index.php' => '<?php $greeting = "グローバル"; function greeting() { global $greeting; return $greeting; } '
+                .'echo $_SERVER["PHP_SELF"], "|", $_SERVER["SCRIPT_NAME"], "|", basename(getcwd()), "|", greeting(), "|", $_POST["name"] ?? "";',
+            'public/empty/note.txt' => 'text',
+            'public/build/page.html' => '<p>build</p>',
+            'public/app/admin/page.html' => '<p>管理画面の下</p>',
+        ] as $path => $content) {
+            @mkdir(dirname($this->base.'/'.$path), 0777, true);
+            file_put_contents($this->base.'/'.$path, $content);
+        }
+        $this->writeState();
     }
 
     protected function tearDown(): void
     {
-        File::deleteDirectory(dirname($this->public));
+        if ($this->server !== null) {
+            proc_terminate($this->server);
+            proc_close($this->server);
+        }
+        $this->deleteDirectory($this->base);
 
         parent::tearDown();
     }
 
-    private function putFile(string $path, string $content): void
+    private function deleteDirectory(string $directory): void
     {
-        File::ensureDirectoryExists(dirname($this->public.'/'.$path));
-        file_put_contents($this->public.'/'.$path, $content);
+        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($directory, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST) as $item) {
+            $item->isDir() ? rmdir($item->getPathname()) : unlink($item->getPathname());
+        }
+        rmdir($directory);
     }
 
-    /** 末尾の/を残したまま送る。テストのクライアントは、URLの末尾の/を外して送るため */
-    private function getRaw(string $uri): TestResponse
+    /** 見張りの状態を書く。何も止めず、どちらも制限しない形に、$overridesを重ねる。nullなら消す */
+    private function writeState(?array $overrides = []): void
     {
-        return TestResponse::fromBaseResponse($this->app->make(Kernel::class)->handle(Request::create('https://example.com'.$uri, 'GET')));
+        $file = $this->base.'/storage/app/gatekeeper/state.json';
+        if ($overrides === null) {
+            @unlink($file);
+
+            return;
+        }
+
+        @mkdir(dirname($file), 0777, true);
+        file_put_contents($file, json_encode($overrides + [
+            'blocks' => [],
+            'site' => ['restricted' => false, 'ips' => []],
+            'admin' => ['restricted' => false, 'ips' => []],
+            'admin_path' => 'app/admin',
+            'site_except' => ['up', 'app/admin', 'app/admin/*'],
+            'trusted_proxies' => [],
+        ]));
     }
 
-    public function test_html_is_returned_through_the_middleware(): void
+    /** 組み込みのサーバーを、空いている場所で起こす。入口を、どのURLでも動く道案内のスクリプトにする */
+    private function startServer(): void
     {
-        $response = $this->get('/page.html')->assertOk();
+        $probe = stream_socket_server('tcp://127.0.0.1:0');
+        $address = stream_socket_get_name($probe, false);
+        fclose($probe);
+        $this->origin = 'http://'.$address;
 
-        // 中身はそのまま。charsetは付けず、ページのmetaに任せる。全体のミドルウェアのヘッダーが付く
-        $this->assertSame('<p>ページ</p>', $response->getContent());
-        $this->assertSame('text/html', $response->headers->get('Content-Type'));
-        $response->assertHeader('X-Content-Type-Options', 'nosniff');
+        $null = PHP_OS_FAMILY === 'Windows' ? 'NUL' : '/dev/null';
+        $this->server = proc_open(
+            [PHP_BINARY, '-S', $address, '-t', $this->base.'/public', $this->base.'/public/index.php'],
+            [1 => ['file', $null, 'w'], 2 => ['file', $null, 'w']],
+            $pipes,
+            $this->base.'/public',
+        );
+
+        // 待ち受けを始めるまで待つ
+        for ($i = 0; $i < 50; $i++) {
+            $socket = @fsockopen('127.0.0.1', (int) substr($address, strrpos($address, ':') + 1), $errno, $error, 0.1);
+            if ($socket !== false) {
+                fclose($socket);
+
+                return;
+            }
+            usleep(100_000);
+        }
+        throw new RuntimeException('組み込みのサーバーが起きませんでした。');
+    }
+
+    /**
+     * 要求を送り、[ステータス, 名前を小文字にしたヘッダー, 本文]を返す。移す応答は追わない
+     *
+     * @return array{0: int, 1: array<string, string>, 2: string}
+     */
+    private function request(string $uri, string $method = 'GET', array $headers = [], string $body = ''): array
+    {
+        if ($this->server === null) {
+            $this->startServer();
+        }
+
+        $context = stream_context_create(['http' => [
+            'method' => $method,
+            'header' => $headers,
+            'content' => $body,
+            'follow_location' => 0,
+            'ignore_errors' => true,
+        ]]);
+        $content = (string) file_get_contents($this->origin.$uri, false, $context);
+
+        $status = 0;
+        $parsed = [];
+        foreach ($http_response_header as $line) {
+            if (preg_match('#^HTTP/\S+ (\d{3})#', $line, $matches)) {
+                $status = (int) $matches[1];
+            } elseif (str_contains($line, ':')) {
+                [$name, $value] = explode(':', $line, 2);
+                $parsed[strtolower(trim($name))] = trim($value);
+            }
+        }
+
+        return [$status, $parsed, $content];
+    }
+
+    public function test_html_is_returned_without_laravel(): void
+    {
+        [$status, $headers, $body] = $this->request('/page.html');
+
+        // 中身はそのまま。charsetは付けず、ページのmetaに任せる。守りのヘッダーが付く
+        $this->assertSame([200, '<p>ページ</p>'], [$status, $body]);
+        $this->assertSame('text/html', $headers['content-type']);
+        $this->assertSame('SAMEORIGIN', $headers['x-frame-options']);
+        $this->assertSame('nosniff', $headers['x-content-type-options']);
+        $this->assertSame('strict-origin-when-cross-origin', $headers['referrer-policy']);
+        $this->assertArrayNotHasKey('strict-transport-security', $headers);
 
         // 変わっていなければ304
-        $this->get('/page.html', ['If-Modified-Since' => $response->headers->get('Last-Modified')])->assertStatus(304);
+        [$status] = $this->request('/page.html', headers: ['If-Modified-Since: '.$headers['last-modified']]);
+        $this->assertSame(304, $status);
     }
 
-    public function test_directory_urls_keep_the_trailing_slash(): void
+    public function test_directory_urls_get_a_trailing_slash_and_the_index(): void
     {
-        // 末尾の/が無ければ付けたURLへ移し、/のあるURLでは外さずにindexを返す
-        $this->getRaw('/about?x=1')->assertRedirect('https://example.com/about/?x=1')->assertStatus(301);
-        $this->assertSame('<p>会社案内</p>', $this->getRaw('/about/')->assertOk()->getContent());
+        // 末尾の/が無ければ、クエリを引き継いで付けたURLへ移す
+        [$status, $headers] = $this->request('/about?x=1');
+        $this->assertSame([301, '/about/?x=1'], [$status, $headers['location']]);
 
-        // ディレクトリでなければ、今までどおり末尾の/を外す
-        $this->getRaw('/page.html/')->assertRedirect('https://example.com/page.html');
+        [$status, , $body] = $this->request('/about/');
+        $this->assertSame([200, '<p>会社案内</p>'], [$status, $body]);
     }
 
-    public function test_laravel_routes_come_first(): void
+    public function test_php_runs_where_apache_would(): void
     {
-        // 公開ディレクトリにnews/があっても、/newsはLaravelのルート
-        $this->withoutVite();
-        $this->get('/news')->assertOk()->assertDontSee('古いお知らせ');
+        // 作業のディレクトリと名前はそのファイル。グローバル変数も使え、POSTも受ける
+        [$status, $headers, $body] = $this->request('/inquiry/', 'POST', ['Content-Type: application/x-www-form-urlencoded'], 'name=taro');
+
+        $this->assertSame(200, $status);
+        $this->assertSame('/inquiry/index.php|/inquiry/index.php|inquiry|グローバル|taro', $body);
+        $this->assertSame('SAMEORIGIN', $headers['x-frame-options']);
     }
 
-    public function test_php_is_handed_to_the_entry_without_csrf(): void
+    public function test_other_urls_are_left_to_laravel(): void
     {
-        // 入口が動かす目印の応答になる。POSTもCSRFの確かめで断らない
-        foreach (['get', 'post'] as $method) {
-            $response = $this->{$method}('/inquiry/index.php');
-            $response->assertOk();
-            $this->assertInstanceOf(PublicScriptResponse::class, $response->baseResponse);
-            $this->assertSame(realpath($this->public.'/inquiry/index.php'), $response->baseResponse->script);
+        foreach (['/', '/index.php', '/missing.html', '/empty/', '/page.html/', '/build/page.html', '/app/admin/page.html', '/news'] as $uri) {
+            [$status, , $body] = $this->request($uri);
+            $this->assertSame([200, 'LARAVEL'], [$status, $body], $uri);
         }
-
-        // ディレクトリのURLでも、index.phpを動かす
-        $this->assertInstanceOf(PublicScriptResponse::class, $this->getRaw('/inquiry/')->baseResponse);
     }
 
-    public function test_files_outside_the_allowed_places_are_not_returned(): void
+    public function test_gatekeeper_stops_files_before_they_are_returned(): void
     {
-        foreach ([
-            '/index.php',
-            '/build/page.html',
-            '/.hidden/page.html',
-            '/app/admin/page.html',
-            '/style.txt',
-            '/missing.html',
-            '/about/../../outside.html',
-        ] as $uri) {
-            $this->get($uri)->assertNotFound();
-        }
+        // メンテナンス中は、実在するファイルも止める。止めた応答にも守りのヘッダーが付く
+        $this->writeState(['site' => ['restricted' => true, 'ips' => []]]);
+        [$status, $headers, $body] = $this->request('/page.html');
+        $this->assertSame([503, 'Service Unavailable'], [$status, $body]);
+        $this->assertSame('SAMEORIGIN', $headers['x-frame-options']);
 
-        // /storage/の下は、Laravelのファイルを渡すルートが先に受ける。公開ディレクトリのファイルとしても返さない
-        $this->assertNull(PublicFiles::file('/storage/shell.php'));
+        // 止めているIPアドレスには404
+        $this->writeState(['blocks' => [['127.0.0.1', null]]]);
+        [$status] = $this->request('/page.html');
+        $this->assertSame(404, $status);
     }
 
-    public function test_entry_runs_php_where_apache_would(): void
+    public function test_files_are_not_returned_without_the_state(): void
     {
-        $cwd = getcwd();
-        $errorHandler = set_error_handler(fn () => false);
-        restore_error_handler();
-        $exceptionHandler = set_exception_handler(null);
-        restore_exception_handler();
-        $errorReporting = error_reporting();
+        $this->writeState(null);
 
-        try {
-            // 古い.phpは、動かすファイルのパスを返し、作業のディレクトリと$_SERVERをそのファイルにする
-            $script = PublicFiles::handle($this->app, Request::create('https://example.com/inquiry/index.php', 'POST'));
+        // 止めるべき人か分からないので、ファイルは返さない。中のことは書かない
+        [$status, , $body] = $this->request('/page.html');
+        $this->assertSame([503, 'Service Unavailable'], [$status, $body]);
 
-            $this->assertSame(realpath($this->public.'/inquiry/index.php'), $script);
-            $this->assertSame(realpath($this->public.'/inquiry'), getcwd());
-            $this->assertSame('/inquiry/index.php', $_SERVER['PHP_SELF']);
-            $this->assertSame($script, $_SERVER['SCRIPT_FILENAME']);
-        } finally {
-            chdir($cwd);
-            set_error_handler($errorHandler);
-            set_exception_handler($exceptionHandler);
-            error_reporting($errorReporting);
-        }
-
-        // HTMLは、送って後片付けまで済ませ、nullを返す
-        ob_start();
-        $this->assertNull(PublicFiles::handle($this->app, Request::create('https://example.com/page.html')));
-        $this->assertSame('<p>ページ</p>', ob_get_clean());
+        // ファイルの無いURLは、Laravelに渡す。Laravelが状態を書き出し直す
+        [$status, , $body] = $this->request('/missing.html');
+        $this->assertSame([200, 'LARAVEL'], [$status, $body]);
     }
 }

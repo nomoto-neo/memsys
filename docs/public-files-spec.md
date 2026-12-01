@@ -3,6 +3,7 @@
 - 実装プロンプト：`docs/prompt/public-files.md`
 - 実装完了日：2026-10-29
 - 計画書の段階4-12
+- この後、実在するファイルを Laravel を起動せずに返す形に変えた：`docs/public-files-direct-spec.md`
 
 ## A. 概要
 

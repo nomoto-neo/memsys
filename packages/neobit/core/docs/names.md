@@ -186,17 +186,16 @@
 | `SpamGuard` | `startedToken()`・`check()`、定数 `HONEYPOT_FIELD`・`STARTED_FIELD`・`TURNSTILE_FIELD` |
 | `AdminRequestLimit` | `limit()` |
 | `FileWatcher` | `init()`・`check()`・`inspect()`・`acceptAlerts()`・`requestApproval()`・`pendingApproval()`・`applyApproval()`・`recentlyAccepted()`・`acceptedOn()`、定数 `DEFAULT_PATHS`<br>改ざん監視 |
-| `PublicFiles` | `handle()`・`file()`・`isDirectory()`<br>入口の `public/index.php` が `handle()` を呼ぶ |
+| `PublicFiles` | `serve()`<br>入口の `public/index.php` が、見張りの後、Composer を読む前に `src/Http/PublicFiles.php` を読んで呼ぶ。パスも頼っている |
 | `gatekeeper.php`（パッケージの直下） | 定数 `NEOBIT_GATEKEEPER_STATE`<br>入口の `public/index.php` の頭で読む。状態のファイルの場所を定数で渡す。WordPress には、`auto_prepend_file` か `wp-config.php` の `require` でこのパスを書く |
 | 設定 `neobit.wordpress` | キー `gatekeeper`・`admin_paths`・`open_paths`・`hidden_paths`・`wp_config`・`upload_path`・`watch_exclude`、`.env` の `WORDPRESS_GATEKEEPER`（`prepend`・`wp-config`）<br>WordPress を置く案件の `config/neobit.php` が書く |
-| `PublicScriptResponse` | 古い `.php` を動かす目印の応答。`script` |
 | `BasicAuth` | `isOn()`・`save()`・`addUser()`・`deleteUser()`、定数 `AREAS`（`site`・`admin`）・`USERNAME_PATTERN`<br>範囲ごとの目印のファイルと `.htpasswd` を作る |
 | `AccessRestriction` | `allowsSite()`・`allowsAdmin()`・`allowedIps()`・`siteIps()`・`adminIps()`・`envSiteIps()`・`envAdminIps()`・`settings()`・`save()`・`turnOff()`・`parseList()`・`lockoutMessage()` |
 | `IpBlocker` | `isBlocked()`・`countMiss()`・`block()`・`changeExpiry()`・`release()`・`deleteExpired()`・`normalizeRange()`・`rangeBounds()`・`coversProtected()` |
 | `CsvImportSettings`・`CsvImportResult`・`CsvImportRow`・`CsvColumnSet` | 取り込みの設定と結果 |
 | 検証のルール | `KatakanaRule`・`HiraganaRule`・`PhoneNumberRule`・`SameCountAsRule`・`UploadRequiredRule`・`SlugRule`・`NotReservedPathRule` |
 | ミドルウェア | `AjaxFormResponse`・`ApplyRedirects`・`NoIndexHeader`・`NormalizeInput`・`RejectBlockedIp`・`RestrictAdminAccess`・`RestrictSiteAccess`・`RunScheduleOnRequest`・`SecurityHeaders` |
-| コントローラー | `CodeTableController`・`IpBlockController`・`AccessRestrictionController`・`BasicAuthController`・`FileWatchController`・`SeoSettingsController`・`RedirectController`・`OperationLogController`・`HealthCheckController`（どれもルートは案件が `FrameworkRoutes` で書く）・`UploadedFileController`・`SitemapController`・`RobotsController`・`PublicFileController`（どの URL も受けるルートを案件が書くときは、自分のページが無ければこれに渡す） |
+| コントローラー | `CodeTableController`・`IpBlockController`・`AccessRestrictionController`・`BasicAuthController`・`FileWatchController`・`SeoSettingsController`・`RedirectController`・`OperationLogController`・`HealthCheckController`（どれもルートは案件が `FrameworkRoutes` で書く）・`UploadedFileController`・`SitemapController`・`RobotsController` |
 
 ## 7. ヘルパー
 
@@ -278,7 +277,6 @@
 |---|---|
 | `uploads.tmp`・`uploads.show` | フレームワークが登録する。一時ファイルと非公開のファイル |
 | `seo.sitemap`・`seo.robots` | フレームワークが登録する。`/sitemap.xml` と `/robots.txt` |
-| `public-files` | フレームワークが登録するフォールバックのルート。公開ディレクトリの HTML と古い PHP |
 | `{ログインの頭}.login`・`.login.verify`・`.login.verify.confirm`・`.login.verify.resend`・`.password.forgot` | 案件が書く。ログインの部品が、この名前で探す |
 | 項目見出し一覧の「頭.index」「頭.update」 | 案件が書く |
 | IPブロック管理の「頭.index」「頭.store」「頭.update」「頭.destroy」 | 案件が書く。update・destroy の URL に `{ipBlock}` |

@@ -231,15 +231,12 @@ class RedirectController
             ];
         }
 
-        // 当たらないとき。末尾の/を外すか、画面が開くか、開ける画面が無いか
+        // 当たらないとき。末尾の/を外すか、何もしないか
         if ($path !== '/' && str_ends_with($path, '/')) {
             return ['redirect' => null, 'message' => '末尾の / を外して '.rtrim($path, '/').' へ移ります。'];
         }
-        if (RedirectChecker::opensPage($path)) {
-            return ['redirect' => null, 'message' => 'リダイレクトしません。サイトの画面が開きます。'];
-        }
 
-        return ['redirect' => null, 'message' => 'リダイレクトしません。開ける画面がありません（404）。'];
+        return ['redirect' => null, 'message' => 'リダイレクトしません。'];
     }
 
     // ---- CSV ----

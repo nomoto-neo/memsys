@@ -3,7 +3,7 @@
 namespace Neobit\Core\Security;
 
 /**
- * 入口の見張りの判断。IPブロックとアクセス制限で、止めるか・通すかを決める。
+ * 入口の見張りの判断。IPブロックとアクセス制限で、止めるか・通すかを決める。守りのヘッダーもここで持つ。
  * Laravelを起動する前に動く見張り（packages/neobit/core/gatekeeper.php）と、Laravelのミドルウェア
  * （RejectBlockedIp・RestrictSiteAccess・RestrictAdminAccess）の両方が、同じ判断をここで行う。
  *
@@ -47,6 +47,27 @@ final class Gatekeeper
         self::MAINTENANCE => 'maintenance.html',
     ];
 
+    // ---- 守りのヘッダー ----
+
+    /**
+     * どの応答にも付ける、ブラウザに守り方を伝えるヘッダー。Laravelの応答にはSecurityHeadersのミドルウェアが付け、
+     * 見張りが止めた応答と、公開ディレクトリのファイル（Neobit\Core\Http\PublicFiles）にはsendSecurityHeaders()が付ける
+     */
+    public const SECURITY_HEADERS = [
+        // ほかのサイトの<iframe>の中に、このサイトの画面を出させない
+        'X-Frame-Options' => 'SAMEORIGIN',
+        // ファイルの種類を、ブラウザに中身から決めつけさせない
+        'X-Content-Type-Options' => 'nosniff',
+        // ほかのサイトへ移るときは、開いていたURLのうちドメインまでしか渡さない
+        'Referrer-Policy' => 'strict-origin-when-cross-origin',
+    ];
+
+    /**
+     * HTTPSで届いたときだけ付けるStrict-Transport-Securityの値。ブラウザはこの秒数（1年）の間、このドメインを
+     * HTTPSだけで開く。サブドメインは、HTTPで動かしているものがあると開けなくなるので含めない
+     */
+    public const HSTS = 'max-age=31536000';
+
     // ---- 信頼するプロキシの書き方 ----
 
     /** 信頼するプロキシに、直接つないできた相手を入れる書き方（LaravelのTrustProxiesと同じ） */
@@ -85,6 +106,9 @@ final class Gatekeeper
 
     // ---- 見張り ----
 
+    /** 見張りが読んだ状態。後に動く公開ディレクトリのファイルの返し方（PublicFiles::serve()）が、読み直さずに使う */
+    private static ?array $state = null;
+
     /**
      * 見張りの本体。gatekeeper.phpが呼ぶ。止めるなら応答を送って終わり、通すなら何もせずに戻る。
      * 状態のファイルを読めないときは、何もせずに通す。後ろのLaravelのミドルウェアが判断するため。
@@ -101,6 +125,7 @@ final class Gatekeeper
         if (! is_array($state)) {
             return;
         }
+        self::$state = $state;
 
         $ip = self::clientIp((array) ($state['trusted_proxies'] ?? []), (string) $_SERVER['REMOTE_ADDR'], $_SERVER['HTTP_X_FORWARDED_FOR'] ?? null);
         $path = self::path((string) ($_SERVER['REQUEST_URI'] ?? '/'));
@@ -112,9 +137,28 @@ final class Gatekeeper
         // 止める。Laravelと同じ見た目の画面を返す。画面のファイルが無ければ、短い文だけ
         http_response_code($status);
         header('Content-Type: text/html; charset=UTF-8');
+        self::sendSecurityHeaders($state);
         $page = @file_get_contents(dirname($stateFile).DIRECTORY_SEPARATOR.self::PAGES[$status]);
         echo $page === false ? ($status === self::NOT_FOUND ? 'Not Found' : 'Service Unavailable') : $page;
         exit;
+    }
+
+    /** 見張りが読んだ状態。見張りが動いていないか、状態のファイルを読めなかったときはnull */
+    public static function state(): ?array
+    {
+        return self::$state;
+    }
+
+    /** 守りのヘッダーを送る。Strict-Transport-Securityは、HTTPSで届いたときだけ */
+    public static function sendSecurityHeaders(array $state): void
+    {
+        foreach (self::SECURITY_HEADERS as $name => $value) {
+            header("{$name}: {$value}");
+        }
+
+        if (self::isSecure((array) ($state['trusted_proxies'] ?? []), $_SERVER)) {
+            header('Strict-Transport-Security: '.self::HSTS);
+        }
     }
 
     // ---- 判断 ----
@@ -234,18 +278,7 @@ final class Gatekeeper
      */
     public static function clientIp(array $trustedProxies, string $remoteAddr, ?string $forwardedFor): string
     {
-        // 信頼するプロキシの書き方を、IPアドレスの一覧に直す
-        $proxies = [];
-        foreach ($trustedProxies as $proxy) {
-            $proxy = trim((string) $proxy);
-            if ($proxy === self::PROXY_REMOTE_ADDR) {
-                $proxies[] = $remoteAddr;
-            } elseif (in_array($proxy, self::PROXY_PRIVATE_SUBNETS, true)) {
-                array_push($proxies, ...self::PRIVATE_SUBNETS);
-            } elseif ($proxy !== '') {
-                $proxies[] = $proxy;
-            }
-        }
+        $proxies = self::proxyRanges($trustedProxies, $remoteAddr);
 
         // 直接つないできた相手が信頼するプロキシでなければ、その相手が訪問者
         if ($forwardedFor === null || trim($forwardedFor) === '' || ! self::inRange($remoteAddr, $proxies)) {
@@ -281,6 +314,44 @@ final class Gatekeeper
 
         // 右端の信頼しないIPアドレスが訪問者。全部が信頼するプロキシなら、その最初のもの
         return $untrusted !== [] ? (string) end($untrusted) : (string) $firstTrusted;
+    }
+
+    /**
+     * HTTPSで届いたか。LaravelのTrustProxiesを通した後の$request->isSecure()と同じ答えを返す。
+     * 直接つないできた相手が信頼するプロキシのときは、X-Forwarded-Protoの最初の値で決める。
+     * ほかから届いたこのヘッダーは、送る側が自由に書けるので使わない。
+     */
+    public static function isSecure(array $trustedProxies, array $server): bool
+    {
+        $remoteAddr = (string) ($server['REMOTE_ADDR'] ?? '');
+        $proto = $server['HTTP_X_FORWARDED_PROTO'] ?? null;
+        if ($proto !== null && $remoteAddr !== '' && self::inRange($remoteAddr, self::proxyRanges($trustedProxies, $remoteAddr))) {
+            $first = strtolower(trim(explode(',', (string) $proto)[0]));
+
+            return in_array($first, ['https', 'on', 'ssl', '1'], true);
+        }
+
+        $https = (string) ($server['HTTPS'] ?? '');
+
+        return $https !== '' && strtolower($https) !== 'off';
+    }
+
+    /** 信頼するプロキシの書き方（REMOTE_ADDR・PRIVATE_SUBNETSを含む）を、IPアドレスとまとまりの一覧に直す */
+    private static function proxyRanges(array $trustedProxies, string $remoteAddr): array
+    {
+        $proxies = [];
+        foreach ($trustedProxies as $proxy) {
+            $proxy = trim((string) $proxy);
+            if ($proxy === self::PROXY_REMOTE_ADDR) {
+                $proxies[] = $remoteAddr;
+            } elseif (in_array($proxy, self::PROXY_PRIVATE_SUBNETS, true)) {
+                array_push($proxies, ...self::PRIVATE_SUBNETS);
+            } elseif ($proxy !== '') {
+                $proxies[] = $proxy;
+            }
+        }
+
+        return $proxies;
     }
 
     // ---- URL ----

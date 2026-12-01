@@ -132,9 +132,9 @@ TRUSTED_PROXIES=10.0.0.5,10.0.0.6
 
 ## セキュリティのヘッダー（SecurityHeaders）
 
-**ファイル**：`packages/neobit/core/src/Http/Middleware/SecurityHeaders.php`（冒頭のコメント）
+**ファイル**：`packages/neobit/core/src/Http/Middleware/SecurityHeaders.php`（冒頭のコメント）、ヘッダーの中身は `src/Security/Gatekeeper.php` の `SECURITY_HEADERS`・`HSTS`
 
-ブラウザに守り方を伝えるヘッダーを、全部の応答に付けます。`bootstrap/app.php` で全体のミドルウェアに足しているので、コントローラーと画面に書くものはありません。
+ブラウザに守り方を伝えるヘッダーを、全部の応答に付けます。`bootstrap/app.php` で全体のミドルウェアに足しているので、コントローラーと画面に書くものはありません。Laravel を通らない応答（入口の見張りが止めた 404・503 と、公開ディレクトリの HTML と古い PHP。[public-files.md](public-files.md)）にも、同じものを付けます。
 
 | ヘッダー | 値 | 働き |
 |---|---|---|
@@ -147,7 +147,7 @@ TRUSTED_PROXIES=10.0.0.5,10.0.0.6
 - **HTTPS をやめる予定のあるドメインでは、先に外します**。一度受け取ったブラウザは、1年の間そのドメインを HTTP で開けなくなります。外すときは、`max-age=0` を返す期間を置いてから HTTPS をやめます。
 - サブドメインは対象にしていません。同じドメインの下に HTTP で動かしているサイトがあっても、開けなくなることはありません。
 - プロキシを前に置くときは、「サーバーの前にプロキシを置くとき」の設定をします。しないと、HTTPS で届いたことが分からず、`Strict-Transport-Security` が付きません。
-- **Apache が直接返すファイルには付きません**。`public/build/` の中と、公開のアップロードファイル（`public/storage/`）は、Laravel を通らないためです。そちらにも付けるときは、Apache の設定に書きます。
+- **Apache が直接返すファイルには付きません**。`public/build/` の中と、公開のアップロードファイル（`public/storage/`）は、PHP を通らないためです。そちらにも付けるときは、Apache の設定に書きます。
 - 読み込んでよい場所を決める `Content-Security-Policy` は、まだ付けていません。
 
 ---

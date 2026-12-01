@@ -146,7 +146,7 @@ class RedirectTest extends TestCase
             ->assertSee('当たるリダイレクト：/blog/*（ワイルドカード）')
             ->assertSee('301 で /news/a?x=1 へ移ります。');
         $this->actingAs($manager, 'admin')->get(route('admin.redirects.index', ['test' => '/contact']))
-            ->assertSee('リダイレクトしません。サイトの画面が開きます。');
+            ->assertSee('リダイレクトしません。');
         $this->actingAs($manager, 'admin')->get(route('admin.redirects.index', ['test' => '/contact/']))
             ->assertSee('末尾の / を外して /contact へ移ります。');
 
@@ -161,11 +161,11 @@ class RedirectTest extends TestCase
 
         // 入力エラーのときは、その行を開いた状態にして、エラーを出す
         $this->actingAs($manager, 'admin')->from($listUrl)
-            ->patch(route('admin.redirects.update', $redirect), ['editing_id' => $redirect->id, 'old_url' => '/contact', 'new_url' => '/news', 'status_code' => '301', 'enabled' => '1'])
+            ->patch(route('admin.redirects.update', $redirect), ['editing_id' => $redirect->id, 'old_url' => 'contact', 'new_url' => '/news', 'status_code' => '301', 'enabled' => '1'])
             ->assertRedirect($listUrl);
         $this->actingAs($manager, 'admin')->get($listUrl)
             ->assertSee('data-editing="1"', false)
-            ->assertSee('この古いURLは、今ある画面（/contact）と重なります。');
+            ->assertSee('古いURLは、/ から始めてください。? と # は書けません。');
 
         // 削除
         $this->actingAs($manager, 'admin')->delete(route('admin.redirects.destroy', $redirect))->assertRedirect($listUrl);
@@ -193,15 +193,10 @@ class RedirectTest extends TestCase
             // 二重・同じ
             [['old_url' => '/a', 'new_url' => '/contact'], 'old_url', 'この古いURLは、もう登録されています。'],
             [['old_url' => '/same', 'new_url' => '/same'], 'new_url', '古いURLと新しいURLが同じです。'],
-            // 今ある画面との重なり
-            [['old_url' => '/contact', 'new_url' => '/news'], 'old_url', 'この古いURLは、今ある画面（/contact）と重なります。'],
-            [['old_url' => '/news*', 'new_url' => '/topics'], 'old_url', 'この古いURLは、今ある画面（/news・/newsletter・/newsletter/done・/newsletter/verify）を巻き込みます。'],
             // 輪とつながり
             [['old_url' => '/blog/*', 'new_url' => '/blog/new/*'], 'new_url', '移した先が、また /blog/* に当たり、くり返しになります。'],
             [['old_url' => '/x', 'new_url' => '/a'], 'new_url', '移した先の /a は、ほかのリダイレクト（/a → /news）に当たります。/news へ直接移すようにしてください。'],
             [['old_url' => '/news-old', 'new_url' => '/old-news/1'], 'new_url', '移した先の /old-news/1 は、ほかのリダイレクト（/old-news/* → /archive/*）に当たります。/archive/* へ直接移すようにしてください。'],
-            // 開ける画面が無い。固定ページの/{slug}は英小文字だけなので、大文字のURLは当たらない
-            [['old_url' => '/y', 'new_url' => '/No_Such'], 'new_url', '新しいURLの /No_Such は、サイトの中で開ける画面がありません。'],
         ];
 
         foreach ($cases as [$input, $field, $message]) {
@@ -221,6 +216,21 @@ class RedirectTest extends TestCase
         $this->actingAs($manager, 'admin')
             ->post(route('admin.redirects.store'), ['old_url' => '/e', 'new_url' => '/news', 'status_code' => '301', 'enabled' => '1'])
             ->assertSessionHasErrors(['old_url' => 'この古いURLは、ほかのリダイレクト（/d → /e）の移した先です。そちらの新しいURLを先に直してください。']);
+    }
+
+    public function test_urls_are_not_compared_with_the_site(): void
+    {
+        $manager = $this->manager();
+
+        // 今ある画面のURLも、開ける画面の無い新しいURLも登録できる。URLの実在やルートとは比べない
+        foreach ([['/contact', '/No_Such'], ['/news*', '/topics']] as [$old, $new]) {
+            $this->actingAs($manager, 'admin')
+                ->post(route('admin.redirects.store'), ['old_url' => $old, 'new_url' => $new, 'status_code' => '301', 'enabled' => '1'])
+                ->assertSessionHasNoErrors();
+        }
+
+        // リダイレクトは、Laravelのルートより先に当たる
+        $this->get('/contact')->assertRedirect('https://example.com/No_Such');
     }
 
     public function test_disabled_setting_is_shown_on_the_screen(): void

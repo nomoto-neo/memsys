@@ -52,7 +52,8 @@ Laravel の標準の構成に、次のものを足しています。ディレク
 
 - アップロードしたファイルの表示（`/uploads/...`）
 - サイトマップ（`/sitemap.xml`）と `robots.txt`（[seo.md](seo.md)）
-- どのルートにも当たらない URL を、公開ディレクトリの HTML と古い PHP に渡すもの（[public-files.md](public-files.md)）
+
+公開ディレクトリに実在する HTML と古い PHP は、ルートより先に、入口の `public/index.php` が Laravel を起動せずに返します（[public-files.md](public-files.md)）。
 
 ## 管理画面のルートのグループ
 

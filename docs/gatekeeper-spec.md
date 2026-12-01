@@ -138,4 +138,4 @@ WordPress の分は、2026-10-29 に WordPress との共存（`docs/wordpress-co
 ## H. 今後の改善提案・TODO
 
 - 見張りが止めた回数を数えられると、攻撃の量が分かる。数えるとファイルへの書き込みが増えるので、要るかは運用を見て決める
-- 見張りが返す応答に、`SecurityHeaders` と同じヘッダーを足すか。書き出しのときに、Laravel の 404 の応答のヘッダーも書き出せば、見比べても分からなくなる。Apache の HTTPS の VirtualHost に `Header always set` で書けば付くことを、2026-10-30 に開発サーバーで確かめた（利用ガイドの wordpress.md）。WordPress を置かないサイトでも同じ書き方で付く
+- 済み（`docs/public-files-direct-spec.md`。見張りが止めた応答にも、`Gatekeeper::SECURITY_HEADERS` を付けるようにした）：見張りが返す応答に、`SecurityHeaders` と同じヘッダーを足すか。書き出しのときに、Laravel の 404 の応答のヘッダーも書き出せば、見比べても分からなくなる。Apache の HTTPS の VirtualHost に `Header always set` で書けば付くことを、2026-10-30 に開発サーバーで確かめた（利用ガイドの wordpress.md）。WordPress を置かないサイトでも同じ書き方で付く

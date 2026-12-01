@@ -15,6 +15,7 @@ use Neobit\Core\Security\Gatekeeper;
  *
  * ■ 状態を読めないとき
  * 何もせずに通す。後ろのLaravelのミドルウェアが、同じ判断をするため。
+ * Laravelを通らない公開ディレクトリのファイルは、Neobit\Core\Http\PublicFilesが返さずに503にする。
  */
 if (defined('NEOBIT_GATEKEEPER_DONE')) {
     return;

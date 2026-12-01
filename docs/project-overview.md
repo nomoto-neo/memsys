@@ -85,6 +85,7 @@ Laravel の標準の構成に、次のものを足している（各ディレク
 | `docs/package-publish-spec.md` | 設定の見本とメールのテンプレートを写し、フレームワークの更新を `.pkgnew` で見比べる `neobit:publish` の仕様メモ |
 | `docs/table2draft-spec.md` | テーブルからコーナーの下書き（コントローラー・モデル・入力欄の画面）を書き出す `tools/table2draft.php` の仕様メモ |
 | `docs/error-pages-spec.md` | エラーの画面を日本語の独自の画面にし、メンテナンス中の画面とそろえ、`/build/manifest.json` を外から読めなくした仕様メモ |
+| `docs/public-files-direct-spec.md` | 公開ディレクトリに実在する HTML と古い PHP を、入口の見張りの後、Laravel を起動せずに返す形と、リダイレクトの確かめを減らした仕様メモ |
 | `docs/[スラッグ]-spec.md` | 機能ごとの仕様メモ。上の表に無いものも、この名前で置いてある。機能の実装の流れ（`CLAUDE.md`）で、実装の後に書く |
 | `docs/packaging-plan.md` | フレームワークをパッケージに分ける計画書。方針と、段階ごとの状態 |
 | `docs/prompt/` | 機能の実装プロンプト（依頼の内容）。git で管理しない |

@@ -164,4 +164,20 @@ class GatekeeperTest extends TestCase
         // 信頼しない相手から届いたヘッダーは見ない
         $this->assertSame('192.0.2.1', Gatekeeper::clientIp(['10.0.0.5'], '192.0.2.1', '198.51.100.7'));
     }
+
+    public function test_https_is_read_from_the_server_or_trusted_proxies(): void
+    {
+        // 直接HTTPSで届いたとき
+        $this->assertTrue(Gatekeeper::isSecure([], ['REMOTE_ADDR' => '203.0.113.5', 'HTTPS' => 'on']));
+        $this->assertFalse(Gatekeeper::isSecure([], ['REMOTE_ADDR' => '203.0.113.5', 'HTTPS' => 'off']));
+        $this->assertFalse(Gatekeeper::isSecure([], ['REMOTE_ADDR' => '203.0.113.5']));
+
+        // 信頼するプロキシから届けば、X-Forwarded-Protoの最初の値で決める
+        $this->assertTrue(Gatekeeper::isSecure(['10.0.0.5'], ['REMOTE_ADDR' => '10.0.0.5', 'HTTP_X_FORWARDED_PROTO' => 'https']));
+        $this->assertFalse(Gatekeeper::isSecure(['10.0.0.0/8'], ['REMOTE_ADDR' => '10.0.0.5', 'HTTP_X_FORWARDED_PROTO' => 'http, https', 'HTTPS' => 'on']));
+        $this->assertTrue(Gatekeeper::isSecure(['REMOTE_ADDR'], ['REMOTE_ADDR' => '10.0.0.5', 'HTTP_X_FORWARDED_PROTO' => 'https']));
+
+        // 信頼しない相手から届いたヘッダーは見ない
+        $this->assertFalse(Gatekeeper::isSecure(['10.0.0.5'], ['REMOTE_ADDR' => '192.0.2.1', 'HTTP_X_FORWARDED_PROTO' => 'https']));
+    }
 }

@@ -65,7 +65,7 @@
 - [IPブロック管理](docs/ip-block.md)：不正な URL を続けて叩く BOT を、IP アドレスで止める（`IpBlocker`）。Laravel を起動する前に判断する入口の見張り（`gatekeeper.php`）
 - [改ざん監視](docs/file-watch.md)：変わらないはずのファイルの変化と、許していないアップロードのファイルを知らせる（`FileWatcher`）
 - [操作ログ](docs/operation-log.md)：誰が・いつ・どこから・何に・何をしたかの記録と、毎朝の報告（`OperationRecorder`）
-- [公開ディレクトリの HTML と古い PHP](docs/public-files.md)：公開ディレクトリに置いた HTML と古い PHP を、Laravel を通して返す（`PublicFiles`）
+- [公開ディレクトリの HTML と古い PHP](docs/public-files.md)：公開ディレクトリに置いた HTML と古い PHP を、入口の見張りの後、Laravel を起動せずに返す（`PublicFiles`）
 - [WordPress との共存](docs/wordpress.md)：Laravel を前に出し、WordPress には決まったコーナーだけを受け持たせる置き方と守り
 - [フレームワーク外で考慮すべきセキュリティ対策](docs/security.md)：サーバー・DNS・運用の側で、サイトごとに決めておくこと
 

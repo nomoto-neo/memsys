@@ -142,6 +142,8 @@ gone packages/neobit/core/src/Rules/MaxUploadCountRule.php
 gone packages/neobit/core/resources/views/_ajax_upload_group.blade.php
 gone packages/neobit/core/src/Crud/RepeatableGroup.php
 gone packages/neobit/core/src/Crud/RepeatableGroupDefinitions.php
+gone packages/neobit/core/src/Http/PublicScriptResponse.php
+gone packages/neobit/core/src/Http/Controllers/PublicFileController.php
 # robots.txtはフレームワークのルートで返すので、ファイルがあるとApacheがそちらを返してしまう
 gone public/robots.txt
 
@@ -367,14 +369,15 @@ has   app/Http/Controllers/Admin/NewsController.php                     "News::L
 has   packages/neobit/core/src/Console/FileWatch.php                   'error_notify.handler_with.to'
 has   packages/neobit/core/src/Security/BasicAuth.php                   'InvalidArgumentException'
 has   packages/neobit/core/resources/mail-templates/file_watch_alert.blade.php '許可されていないアップロードファイル'
-has   packages/neobit/core/src/Http/PublicFiles.php                     'class PublicFiles'
-has   packages/neobit/core/src/Http/PublicScriptResponse.php            'class PublicScriptResponse'
-has   packages/neobit/core/src/Http/Controllers/PublicFileController.php 'class PublicFileController'
-has   packages/neobit/core/routes/web.php                               'PublicFileController'
-has   packages/neobit/core/src/Http/Middleware/ApplyRedirects.php       'PublicFiles::isDirectory'
-has   packages/neobit/core/src/Seo/RedirectChecker.php                  'isFallback'
-has   app/Http/Controllers/PageController.php                           'PublicFileController'
-has   public/index.php                                                  'PublicFiles::handle'
+has   packages/neobit/core/src/Http/PublicFiles.php                     'public static function serve('
+lacks packages/neobit/core/routes/web.php                               'PublicFileController'
+lacks packages/neobit/core/src/Http/Middleware/ApplyRedirects.php       'PublicFiles::isDirectory'
+lacks packages/neobit/core/src/Seo/RedirectChecker.php                  'conflictingRoutes'
+lacks app/Http/Controllers/PageController.php                           'PublicFileController'
+has   public/index.php                                                  'PublicFiles::serve(__DIR__'
+has   public/index.php                                                  '$app->handleRequest(Request::capture());'
+has   packages/neobit/core/src/Security/Gatekeeper.php                  'public const SECURITY_HEADERS'
+has   packages/neobit/core/src/Http/Middleware/SecurityHeaders.php      'Gatekeeper::SECURITY_HEADERS'
 has   public/.htaccess                                                  'RewriteRule ^index\.php$ - [L]'
 has   set_permissions.sh                                                'set_permissions.writable'
 has   set_permissions.writable                                          '# public/wp-content/uploads'
@@ -388,7 +391,7 @@ has   packages/neobit/core/src/Security/AccessRestriction.php           'SITE_TE
 has   packages/neobit/core/resources/views/admin/access_restriction/index.blade.php '管理画面の存在を隠す'
 has   packages/neobit/core/src/Http/Middleware/RejectBlockedIp.php      'GatekeeperState::watchWordPress'
 has   packages/neobit/core/src/Http/Middleware/RestrictSiteAccess.php   'Gatekeeper::opensSite'
-has   public/index.php                                                  'is_file($gatekeeper'
+has   public/index.php                                                  'is_file($neobitGatekeeper'
 has   packages/neobit/core/src/NeobitServiceProvider.php                'config/neobit/{$section}.php'
 has   packages/neobit/core/stubs/config/neobit.php                      "'wordpress' => ["
 has   packages/neobit/core/src/Models/Setting.php                       "'value' => 'json:unicode'"

@@ -2,22 +2,20 @@
 
 namespace Neobit\Core\Seo;
 
-use Illuminate\Http\Request;
-use Neobit\Core\Http\PublicFiles;
-use Symfony\Component\HttpKernel\Exception\HttpException;
-
 /**
  * 管理画面の「リダイレクト」で登録する前の確かめ。画面からの登録・編集と、CSVの取り込みで同じものを使う。
  * .htaccessのリダイレクトで起きやすい、思った動きにならない登録を、保存する前に止めるため。
+ *
+ * 確かめるのは、登録の書き方と、登録どうしの関係だけ。URLが実在するかや、Laravelのルートとは比べない。
+ * リダイレクトは、mod_rewriteで書いていた移し方を管理画面から決めるためのもので、当たる順
+ * （実在するファイル → リダイレクト → Laravelのルート）で動きが決まるため。
  *
  * 確かめる順は次のとおりで、項目ごとに最初のエラーだけを返す。
  * 1. 形。古いURLは/から始め、?と#は書けない。*は末尾に1つだけ。古いURLに*が無ければ、新しいURLにも書けない
  * 2. 同じ古いURLの二重の登録
  * 3. 古いURLと新しいURLが同じ
- * 4. 古いURLが、今ある引数の無い画面のURLと重なる。*なら、巻き込む画面
- * 5. 輪（移した先がまた自分に当たる）と、つながり（移した先がほかの移し方に当たる。直す相手を示す）
- * 6. 新しいURLが、サイトの中で開けない。引数のあるルートでは、記事が本当にあるかまでは確かめない
- * 4から6は、新しいURLがサイトの中のパスのときだけ。外のURLへ移すものは確かめない。
+ * 4. 輪（移した先がまた自分に当たる）と、つながり（移した先がほかの移し方に当たる。直す相手を示す）。
+ *    新しいURLがサイトの中のパスのときだけ。外のURLへ移すものは確かめない
  */
 final class RedirectChecker
 {
@@ -25,9 +23,6 @@ final class RedirectChecker
 
     /** 新しいURLに書ける、外のURLの形 */
     private const EXTERNAL_PATTERN = '#^https?://[^\s/?\#]+\S*$#';
-
-    /** エラーの文に並べる、巻き込む画面の数の上限 */
-    private const MAX_LISTED_ROUTES = 5;
 
     // ---- 確かめ ----
 
@@ -58,25 +53,12 @@ final class RedirectChecker
             return ['new_url' => '古いURLと新しいURLが同じです。'];
         }
 
-        // 今ある画面との重なり
-        $conflicts = self::conflictingRoutes($old);
-        if ($conflicts !== []) {
-            $listed = implode('・', array_slice($conflicts, 0, self::MAX_LISTED_ROUTES)).(count($conflicts) > self::MAX_LISTED_ROUTES ? 'ほか' : '');
-
-            // *のものは、その下に入る画面を巻き込む
-            if (RedirectResolver::isWildcard($old)) {
-                return ['old_url' => "この古いURLは、今ある画面（{$listed}）を巻き込みます。"];
-            }
-
-            return ['old_url' => "この古いURLは、今ある画面（{$listed}）と重なります。"];
-        }
-
-        // ここから先は、サイトの中へ移すものだけ
+        // 輪とつながりは、サイトの中へ移すものだけ
         if (! str_starts_with($new, '/')) {
             return [];
         }
 
-        return self::chainErrors($old, $new, $others) ?: self::targetErrors($new);
+        return self::chainErrors($old, $new, $others);
     }
 
     /** 形の確かめ。古いURL・新しいURLの書き方と、*の書き方 */
@@ -181,70 +163,5 @@ final class RedirectChecker
         return $landingIsWildcard
             ? str_starts_with($landing, $prefix) || str_starts_with($prefix, $landing)
             : str_starts_with($landing, $prefix);
-    }
-
-    /** 新しいURLが、サイトの中で開けるか。*で残りを引き継ぐものは、移した先が決まらないので確かめない */
-    private static function targetErrors(string $new): array
-    {
-        [$path, $isWildcard] = self::landing($new);
-        if ($isWildcard || self::opensPage($path)) {
-            return [];
-        }
-
-        return ['new_url' => "新しいURLの {$path} は、サイトの中で開ける画面がありません。"];
-    }
-
-    // ---- ルート ----
-
-    /**
-     * パスで、サイトの画面かファイルが開くか。GETで当たるルートがあるか、publicの下にファイルがあるか。
-     * 引数のあるルート（/{slug}など）にも当たるので、記事が本当にあるかまでは確かめない。画面の「URLを試す」も使う
-     */
-    public static function opensPage(string $path): bool
-    {
-        if (is_file(public_path(ltrim($path, '/')))) {
-            return true;
-        }
-
-        try {
-            $route = app('router')->getRoutes()->match(Request::create(RedirectResolver::encodeLocation($path), 'GET'));
-        } catch (HttpException) {
-            return false;
-        }
-
-        // フォールバックのルートはどのURLにも当たるので、公開ディレクトリのHTMLか古いPHPがあるかで決める
-        if ($route->isFallback) {
-            return PublicFiles::file($path) !== null || PublicFiles::isDirectory($path);
-        }
-
-        return true;
-    }
-
-    /**
-     * 古いURLと重なる、今ある引数の無い画面のURL。完全一致なら同じURLの画面、*ならその下に入る画面。
-     * 引数のある画面（/{slug}など）は、ほぼどのURLにも当たるので比べない
-     *
-     * @return list<string>
-     */
-    private static function conflictingRoutes(string $old): array
-    {
-        $prefix = RedirectResolver::prefix($old);
-        $conflicts = [];
-
-        foreach (app('router')->getRoutes()->getRoutes() as $route) {
-            if (! in_array('GET', $route->methods(), true) || str_contains($route->uri(), '{')) {
-                continue;
-            }
-
-            $path = $route->uri() === '/' ? '/' : '/'.trim($route->uri(), '/');
-            $overlaps = RedirectResolver::isWildcard($old) ? str_starts_with($path, $prefix) : $path === $old;
-            if ($overlaps) {
-                $conflicts[] = $path;
-            }
-        }
-
-        sort($conflicts);
-
-        return array_values(array_unique($conflicts));
     }
 }
