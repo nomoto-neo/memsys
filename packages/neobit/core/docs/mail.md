@@ -4,7 +4,7 @@
 
 **ファイル**：`packages/neobit/core/src/Mail/MailTemplate.php`・`MailTemplateParser.php`・`packages/neobit/core/src/Mail/TemplatedMail.php`・`resources/mail-templates/`　**実例**：`ContactController::sendStaffNotification()`・`LoginVerificationCode`
 
-送信元・宛先・件名・本文は、テンプレートファイルがすべて決めます。呼び出し側は変数と添付ファイルを渡すだけです。
+送信元・宛先・件名・本文は、テンプレートファイルがすべて決めます。呼び出し側は変数と添付ファイルを渡すだけです。文面や宛先を、コードを触らずに変えられるようにするためです。
 
 ## テンプレートの置き場所
 
