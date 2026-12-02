@@ -128,9 +128,12 @@ class ChildTablesTest extends TestCase
         return $this->actingAs($this->staff, 'admin')->post(route('admin.news.store'), $this->newsInput($this->photoRows($photoRows)));
     }
 
+    /** 更新を送る。__form_hashは、編集の画面を開いて今の値を取る */
     private function update(News $news, array $input): TestResponse
     {
-        return $this->actingAs($this->staff, 'admin')->patch(route('admin.news.update', $news), $input);
+        $this->actingAs($this->staff, 'admin');
+
+        return $this->patch(route('admin.news.update', $news), ['__form_hash' => $this->formHash(route('admin.news.edit', $news))] + $input);
     }
 
     // ---- 登録 ----
@@ -365,7 +368,7 @@ class ChildTablesTest extends TestCase
 
         // 更新の確認画面は、保存済みの画像のプレビューとhiddenを出す
         $this->actingAs($this->staff, 'admin')
-            ->patch(route('admin.news.confirm.update', $news), $this->newsInput($this->photoRows([
+            ->patch(route('admin.news.confirm.update', $news), ['__form_hash' => $this->formHash(route('admin.news.edit', $news))] + $this->newsInput($this->photoRows([
                 ['id' => $photo->id, 'caption' => '直した', 'image' => $file, 'origin' => 'a.jpg'],
             ])))
             ->assertOk()

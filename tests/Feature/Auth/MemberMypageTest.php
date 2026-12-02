@@ -31,9 +31,11 @@ class MemberMypageTest extends TestCase
         ]);
     }
 
-    private function profileOf(Member $member, array $override = []): array
+    /** 会員の今の値の入力。$editUrlは、__form_hashを取る編集の画面 */
+    private function profileOf(Member $member, array $override = [], string $editUrl = '/mypage/edit'): array
     {
         return $override + [
+            '__form_hash' => $this->formHash($editUrl),
             'name' => $member->name,
             'kana' => $member->kana,
             'email' => $member->email,
@@ -200,7 +202,7 @@ class MemberMypageTest extends TestCase
             ->patch('/app/admin/members/'.$member->id.'/update', $this->profileOf($member, [
                 'password' => 'new-password',
                 'password_confirmation' => 'new-password',
-            ]))
+            ], '/app/admin/members/'.$member->id.'/edit'))
             ->assertSessionHasNoErrors();
 
         // パスワードが変わり、記憶済みの端末が消え、本人にお知らせが届く。担当者が変えたことも書く

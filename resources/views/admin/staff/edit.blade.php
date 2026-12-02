@@ -13,6 +13,8 @@
         <form method="POST" action="{{ route('admin.staff.confirm.update', $staff) }}">
             @csrf
             @method('PATCH')
+            {{-- ほかの画面での更新を見つけるための値（FormFlow） --}}
+            <input type="hidden" name="__form_hash" value="{{ $input['__form_hash'] }}">
 
             {{-- 権限欄は、権限を変えてよい人（App\Policies\StaffPolicy::updateAcl()）にだけ出す --}}
             @include('admin.staff._fields', [

@@ -34,10 +34,11 @@ class MemberCareersTest extends TestCase
         ]);
     }
 
-    /** 会員の今の値の入力。経歴の組は$careersで足す */
-    private function profileOf(Member $member, array $careers): array
+    /** 会員の今の値の入力。経歴の組は$careersで足す。$editUrlは、__form_hashを取る編集の画面 */
+    private function profileOf(Member $member, array $careers, string $editUrl = '/mypage/edit'): array
     {
         return [
+            '__form_hash' => $this->formHash($editUrl),
             'name' => $member->name,
             'kana' => $member->kana,
             'email' => $member->email,
@@ -123,7 +124,8 @@ class MemberCareersTest extends TestCase
     {
         $member = $this->member();
         $manager = $this->manager();
-        $input = $this->profileOf($member, $this->careerRows([[2020, 4, '株式会社〇〇 入社']]));
+        $this->actingAs($manager, 'admin');
+        $input = $this->profileOf($member, $this->careerRows([[2020, 4, '株式会社〇〇 入社']]), route('admin.members.edit', $member));
 
         // 確認画面に、入っている行だけが出る
         $this->actingAs($manager, 'admin')

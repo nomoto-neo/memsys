@@ -76,7 +76,8 @@ class CompanyUserAdminTest extends TestCase
         $staff = $this->staff();
         $input = ['name' => '山田 次郎', 'email' => 'new@example.com', 'password' => '', 'password_confirmation' => ''];
 
-        $this->actingAs($staff, 'admin')->get($this->url($user, '/edit'))->assertOk();
+        $this->actingAs($staff, 'admin');
+        $input['__form_hash'] = $this->formHash($this->url($user, '/edit'));
         $this->actingAs($staff, 'admin')->patch($this->url($user, '/confirm'), $input)->assertOk()->assertSee('山田 次郎');
 
         // 担当者IDを一緒に送っても、保存しない
@@ -101,6 +102,7 @@ class CompanyUserAdminTest extends TestCase
         TrustedDeviceManager::for($user)->remember($user);
 
         $this->actingAs($staff, 'admin')->patch($this->url($user, '/update'), [
+            '__form_hash' => $this->formHash($this->url($user, '/edit')),
             'name' => '山田 太郎',
             'email' => 'yamada@example.com',
             'password' => 'changed-password',

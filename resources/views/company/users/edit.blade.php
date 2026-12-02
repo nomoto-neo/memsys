@@ -13,6 +13,8 @@
                 <form method="POST" action="{{ route('company.users.update', $user) }}">
                     @csrf
                     @method('PATCH')
+                    {{-- ほかの画面での更新を見つけるための値（FormFlow） --}}
+                    <input type="hidden" name="__form_hash" value="{{ $input['__form_hash'] }}">
 
                     <div class="mb-3">
                         <label class="form-label">担当者ID</label>

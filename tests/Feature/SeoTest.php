@@ -126,10 +126,11 @@ class SeoTest extends TestCase
         ]);
     }
 
-    /** ニュースの今の値の入力。SEOの欄は$seoで足す */
+    /** ニュースの今の値の入力。SEOの欄は$seoで足す。__form_hashは、ログイン中のスタッフで編集の画面を開いて取る */
     private function newsInput(News $news, array $seo): array
     {
         return [
+            '__form_hash' => $this->formHash(route('admin.news.edit', $news)),
             'title' => $news->title,
             'article_date' => $news->article_date->format('Y-m-d'),
             'disp_flg' => '1',

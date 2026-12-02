@@ -194,6 +194,7 @@ class MailUnsubscribeTest extends TestCase
 
         $this->actingAs($member, 'web')
             ->patch('/mypage/update', [
+                '__form_hash' => $this->formHash('/mypage/edit'),
                 'name' => $member->name,
                 'kana' => $member->kana,
                 'email' => $member->email,

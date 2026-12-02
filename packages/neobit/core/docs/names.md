@@ -269,6 +269,7 @@
 | 画面 | 変数 |
 |---|---|
 | 入力・確認・詳細 | `$input`・`$required` |
+| 編集のフォーム | hidden の `__form_hash`。値は `$input['__form_hash']`（`FormFlow` の同時の編集） |
 | 一覧 | `$records`・`$filters`・`$orderOptions`・`$selectedOrder` |
 
 ## 10. ルート

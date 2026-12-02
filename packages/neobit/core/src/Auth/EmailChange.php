@@ -143,7 +143,12 @@ trait EmailChange
         $validated = $this->prepareInput($validator->validated());
 
         try {
-            DB::transaction(fn () => $this->saveValidated($account, $validated, $pending['input']));
+            DB::transaction(function () use ($account, $validated, $pending) {
+                // コードの入力を待つ間に、ほかの画面で先に保存されていないかを確かめる（FormFlow）
+                $this->ensureFormNotChanged($account, $pending['input'], route(self::EMAIL_CHANGE_EDIT_ROUTE));
+
+                $this->saveValidated($account, $validated, $pending['input']);
+            });
         } catch (UniqueConstraintViolationException $e) {
             // 検証から保存までのごく短い間に、同じアドレスが別の会員に使われたときの最後の砦
             return redirect()->route(self::EMAIL_CHANGE_EDIT_ROUTE)

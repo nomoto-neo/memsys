@@ -43,9 +43,11 @@ class CompanyMypageTest extends TestCase
         ]);
     }
 
+    /** 企業の情報の入力。__form_hashは、ログイン中の担当者で編集の画面を開いて取る */
     private function companyInput(array $override = []): array
     {
         return $override + [
+            '__form_hash' => $this->formHash('/company/mypage/edit'),
             'name' => '株式会社acme',
             'kana' => 'カブシキガイシャアクメ',
             'ceo_name' => '代表 一郎',
@@ -127,7 +129,7 @@ class CompanyMypageTest extends TestCase
 
         // メールアドレスが変わるときは、保存せずに確認コードの入力画面へ進む。コードは新しいアドレスに届く
         $this->actingAs($user, 'company')
-            ->patch('/company/mypage/profile', ['name' => '山田 次郎', 'email' => 'new@example.com'])
+            ->patch('/company/mypage/profile', ['__form_hash' => $this->formHash('/company/mypage/profile'), 'name' => '山田 次郎', 'email' => 'new@example.com'])
             ->assertRedirect(route('company.mypage.profile.email'));
 
         $this->assertSame(['山田 太郎', 'old@example.com'], [$user->fresh()->name, $user->fresh()->email]);
@@ -164,7 +166,7 @@ class CompanyMypageTest extends TestCase
 
         // 同じ企業のほかの担当者が使っているアドレスには、変えられない
         $this->actingAs($user, 'company')
-            ->patch('/company/mypage/profile', ['name' => '山田 太郎', 'email' => 'info@example.com'])
+            ->patch('/company/mypage/profile', ['__form_hash' => $this->formHash('/company/mypage/profile'), 'name' => '山田 太郎', 'email' => 'info@example.com'])
             ->assertSessionHasErrors(['email' => 'この項目は既に使用されています。']);
         $this->assertSame('old@example.com', $user->fresh()->email);
     }
@@ -176,7 +178,7 @@ class CompanyMypageTest extends TestCase
 
         // 別の企業の担当者と同じアドレスは、使ってよい。2つの企業の担当者を兼ねる人がいるため
         $this->actingAs($user, 'company')
-            ->patch('/company/mypage/profile', ['name' => '山田 太郎', 'email' => 'info@example.com'])
+            ->patch('/company/mypage/profile', ['__form_hash' => $this->formHash('/company/mypage/profile'), 'name' => '山田 太郎', 'email' => 'info@example.com'])
             ->assertSessionHasNoErrors();
         $this->actingAs($user, 'company')
             ->post('/company/mypage/profile/email/verify', ['code' => $this->lastVerificationCode()])
@@ -207,7 +209,7 @@ class CompanyMypageTest extends TestCase
         // 自分のアドレスを変えない保存は、通る
         $user = CompanyUser::where('login_id', 'sato')->sole();
         $this->actingAs($user, 'company')
-            ->patch('/company/mypage/profile', ['name' => '佐藤 次郎', 'email' => 'info@example.com'])
+            ->patch('/company/mypage/profile', ['__form_hash' => $this->formHash('/company/mypage/profile'), 'name' => '佐藤 次郎', 'email' => 'info@example.com'])
             ->assertSessionHasNoErrors();
         $this->assertSame('佐藤 次郎', $user->fresh()->name);
     }
@@ -217,7 +219,7 @@ class CompanyMypageTest extends TestCase
         $user = $this->user($this->company());
 
         $this->actingAs($user, 'company')
-            ->patch('/company/mypage/profile', ['name' => '山田 太郎', 'email' => 'new@example.com'])
+            ->patch('/company/mypage/profile', ['__form_hash' => $this->formHash('/company/mypage/profile'), 'name' => '山田 太郎', 'email' => 'new@example.com'])
             ->assertRedirect(route('company.mypage.profile.email'));
 
         $wrongCode = $this->lastVerificationCode() === '000000' ? '111111' : '000000';
@@ -235,7 +237,7 @@ class CompanyMypageTest extends TestCase
         $user = $this->user($this->company());
 
         $this->actingAs($user, 'company')
-            ->patch('/company/mypage/profile', ['name' => '山田 太郎', 'email' => 'old@example.com'])
+            ->patch('/company/mypage/profile', ['__form_hash' => $this->formHash('/company/mypage/profile'), 'name' => '山田 太郎', 'email' => 'old@example.com'])
             ->assertRedirect(route('company.mypage'));
 
         $this->assertCount(0, $this->sentMails());

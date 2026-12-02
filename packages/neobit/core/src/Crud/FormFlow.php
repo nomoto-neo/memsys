@@ -4,7 +4,9 @@ namespace Neobit\Core\Crud;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Neobit\Core\Enums\OperationLogAction;
 use Neobit\Core\Enums\OperationLogActionType;
@@ -62,9 +64,32 @@ use Neobit\Core\Operations\OperationRecorder;
  * コントローラーがChildTablesも使っていれば、検証の前の空の行の除き方、$inputの組み立て、
  * 保存（アップロードの確定の後）、削除（本体を消す前）のときにその処理も呼ぶ。
  * 組の子テーブルの変更は、操作ログの変わった列には入らない。
+ *
+ * ■ 同時の編集
+ * 同じレコードを2つの画面で編集したとき、後から保存したほうが先の保存を消さないよう断る。
+ * 編集の画面を開いたときのフォームの値のハッシュを$input['__form_hash']に入れ、確認画面へ進むときと
+ * 保存のときに、DBの今の値から作ったハッシュと比べる。編集のフォームには、これを送るhiddenを1行書く。
+ * フォームに無い列の変更では断らない。保存はフォームの列だけを書くので、その変更は消えないため。
  */
 trait FormFlow
 {
+    // ---- 同時の編集 ----
+
+    /** 編集の画面を開いたときのフォームの値のハッシュを送る、hiddenの名前 */
+    private const FORM_HASH_FIELD = '__form_hash';
+
+    /** ほかの画面で更新されていたときの知らせ */
+    private const FORM_CHANGED_MESSAGE = 'このデータはほかの画面で更新されたようです。';
+
+    /** ほかの画面で更新されていたときに、前の画面へ戻す入力から外す項目。Laravelの検証のエラーと同じ */
+    private const FORM_CHANGED_DONT_FLASH = [
+        '_token',
+        '_method',
+        'current_password',
+        'password',
+        'password_confirmation',
+    ];
+
     /**
      * rules()から必須マークの配列を作る。$alsoRequiredの意味はrequired_fields()と同じ。
      * 例：新規登録のpassword_confirmationは、$this->requiredFields(null, ['password_confirmation'])
@@ -111,8 +136,16 @@ trait FormFlow
     {
         $validated = $this->validatedInput($request, $record);
 
-        return $this->groupFormValues($record, $validated) + $this->uploadFormValues($record, $validated)
+        $values = $this->groupFormValues($record, $validated) + $this->uploadFormValues($record, $validated)
             + $validated + $this->emptyFormValues($record);
+
+        // 編集では、ほかの画面で更新されていないかを確かめ、ハッシュを「更新する」と「戻る」のフォームへ持ち回る
+        if ($record !== null) {
+            $this->ensureFormNotChanged($record, $request->input());
+            $values[self::FORM_HASH_FIELD] = $request->input(self::FORM_HASH_FIELD);
+        }
+
+        return $values;
     }
 
     /**
@@ -127,8 +160,58 @@ trait FormFlow
 
         // 子テーブルは、入力し直していた値も行の並びを揃えた形に組み立て直すので、$sourceより先に置く。
         // SEOの欄は、モデルの列ではないので、記事のSEOの欄から組み立てる
-        return $this->groupFormValues($record, $source) + $this->seoFormValues($record, $source) + $source + $base
+        $values = $this->groupFormValues($record, $source) + $this->seoFormValues($record, $source) + $source + $base
             + $this->uploadFormValues($record, $source) + $this->emptyFormValues($record);
+
+        // 編集では、フォームの値のハッシュを入れる。保存のときに、ほかの画面での更新を見つけるため
+        if ($record !== null) {
+            if (is_string($source[self::FORM_HASH_FIELD] ?? null)) {
+                // 入力し直しているときは、最初に開いたときのハッシュを引き継ぐ
+                $values[self::FORM_HASH_FIELD] = $source[self::FORM_HASH_FIELD];
+            } elseif ($source === []) {
+                // 入力し直していなければ、組み立てた値がDBの今の値そのものなので、そこから作る
+                $values[self::FORM_HASH_FIELD] = hash('xxh128', serialize($values));
+            } else {
+                // ハッシュを持たない入力し直しは、DBの今の値から作る
+                $values[self::FORM_HASH_FIELD] = $this->currentFormHash($record);
+            }
+        }
+
+        return $values;
+    }
+
+    /**
+     * DBの今の値から、編集の画面のフォームの値のハッシュを作る。
+     * 守りのための値ではなく、食い違いを見つけるための値なので、秘密の鍵は使わない。
+     */
+    private function currentFormHash(Model $record): string
+    {
+        return $this->inputPageValues($record)[self::FORM_HASH_FIELD];
+    }
+
+    /**
+     * 編集を始めたときから、ほかの画面でフォームの値が変わっていないかを確かめる。
+     * 変わっていれば、後から保存して先の保存を消さないよう、前の画面へ戻して断る。入力した値は残し、
+     * ハッシュだけを今のものに替えるので、もう一度進めば上書きできる。
+     * 行を押さえて読み直してから比べる。保存のトランザクションの中で呼べば、比べてから保存するまでの間に、
+     * 別の保存が割り込まない。$redirectToを省くと、Laravelの検証のエラーと同じく前の画面へ戻す。
+     */
+    private function ensureFormNotChanged(Model $record, array $input, ?string $redirectTo = null): void
+    {
+        $locked = $record->newQueryWithoutScopes()->lockForUpdate()->findOrFail($record->getKey());
+        $current = $this->currentFormHash($locked);
+        $sent = $input[self::FORM_HASH_FIELD] ?? null;
+
+        // 開いたときのハッシュが今と同じなら、そのまま進む。送られてこないときは、フォームの書き忘れも含めて断る
+        if (is_string($sent) && hash_equals($current, $sent)) {
+            return;
+        }
+
+        $redirect = $redirectTo === null ? redirect()->back() : redirect()->to($redirectTo);
+
+        throw new HttpResponseException($redirect
+            ->withInput([self::FORM_HASH_FIELD => $current] + Arr::except($input, self::FORM_CHANGED_DONT_FLASH))
+            ->with('error', self::FORM_CHANGED_MESSAGE));
     }
 
     /**
@@ -190,7 +273,14 @@ trait FormFlow
         // 保存の前にもう一度検証する。新規登録なら確認画面と同じくrules()にnullを渡す
         $validated = $this->validatedInput($request, $record->exists ? $record : null);
 
-        DB::transaction(fn () => $this->saveValidated($record, $validated, $request->all()));
+        DB::transaction(function () use ($record, $request, $validated) {
+            // 更新では、ほかの画面で先に保存されていないかを確かめる
+            if ($record->exists) {
+                $this->ensureFormNotChanged($record, $request->input());
+            }
+
+            $this->saveValidated($record, $validated, $request->all());
+        });
     }
 
     /**

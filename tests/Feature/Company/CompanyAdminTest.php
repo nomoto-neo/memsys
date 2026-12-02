@@ -105,7 +105,8 @@ class CompanyAdminTest extends TestCase
         $staff = $this->staff();
         $input = $this->companyInput(['name' => '株式会社新社名']);
 
-        $this->actingAs($staff, 'admin')->get("/app/admin/companies/{$company->id}/edit")->assertOk();
+        $this->actingAs($staff, 'admin');
+        $input['__form_hash'] = $this->formHash("/app/admin/companies/{$company->id}/edit");
         $this->actingAs($staff, 'admin')->patch("/app/admin/companies/{$company->id}/confirm", $input)->assertOk()->assertSee('株式会社新社名');
 
         // 企業IDと状態を一緒に送っても、保存しない

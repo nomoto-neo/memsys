@@ -214,7 +214,7 @@ class CompanyInvitationTest extends TestCase
 
         // 担当者IDとパスワードを一緒に送っても、保存しない
         $this->actingAs($me, 'company')
-            ->patch("/company/mypage/users/{$other->id}", ['name' => '佐藤 次郎', 'email' => 'new@example.com', 'login_id' => 'x', 'password' => 'hacked-password'])
+            ->patch("/company/mypage/users/{$other->id}", ['__form_hash' => $this->formHash("/company/mypage/users/{$other->id}/edit"), 'name' => '佐藤 次郎', 'email' => 'new@example.com', 'login_id' => 'x', 'password' => 'hacked-password'])
             ->assertRedirect(route('company.users.index'));
 
         $other->refresh();

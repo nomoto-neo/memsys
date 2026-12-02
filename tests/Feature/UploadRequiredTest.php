@@ -119,7 +119,7 @@ class UploadRequiredTest extends TestCase
 
         // 今のファイルを残せば通る
         $this->actingAs($this->staff, 'admin')
-            ->patch(route('admin.news.confirm.update', $news), $this->newsInput(['list_image' => 'current.jpg']))
+            ->patch(route('admin.news.confirm.update', $news), ['__form_hash' => $this->formHash(route('admin.news.edit', $news))] + $this->newsInput(['list_image' => 'current.jpg']))
             ->assertOk()
             ->assertSessionHasNoErrors();
 

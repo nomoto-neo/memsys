@@ -130,6 +130,7 @@ class NormalizeInputTest extends TestCase
 
         // 全角で入力した電話番号と郵便番号が、検証でエラーにならず、半角で保存される
         $this->actingAs($user, 'company')->patch('/company/mypage/update', [
+            '__form_hash' => $this->formHash('/company/mypage/edit'),
             'name' => '株式会社ａｃｍｅ',
             'kana' => 'ｶﾌﾞｼｷｶﾞｲｼｬｱｸﾒ',
             'tel' => '０３－１２３４－５６７８',

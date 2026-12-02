@@ -7,6 +7,8 @@
         <form method="POST" action="{{ route('admin.companies.users.confirm.update', [$company, $user]) }}">
             @csrf
             @method('PATCH')
+            {{-- ほかの画面での更新を見つけるための値（FormFlow） --}}
+            <input type="hidden" name="__form_hash" value="{{ $input['__form_hash'] }}">
 
             @include('admin.company_users._fields', [
                 'input' => $input,

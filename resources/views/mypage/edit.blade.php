@@ -19,6 +19,8 @@
                          このhiddenフィールド(_method)でPATCHとして扱ってほしいことを伝える。
                          Laravelがこれを見て、routes/web.phpのRoute::patch(...)へ振り分ける。 --}}
                     @method('PATCH')
+                    {{-- ほかの画面での更新を見つけるための値（FormFlow） --}}
+                    <input type="hidden" name="__form_hash" value="{{ $input['__form_hash'] }}">
 
                     <div class="mb-3">
                         <label for="name" class="form-label">お名前 {!! $required['name'] !!}</label>

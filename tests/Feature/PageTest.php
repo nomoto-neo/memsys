@@ -145,7 +145,7 @@ class PageTest extends TestCase
 
         // 本文から外しても、エラーにならない
         $this->actingAs($staff, 'admin')
-            ->patch(route('admin.pages.update', $page), ['body' => '<p>本文</p>'] + self::INPUT)
+            ->patch(route('admin.pages.update', $page), ['__form_hash' => $this->formHash(route('admin.pages.edit', $page)), 'body' => '<p>本文</p>'] + self::INPUT)
             ->assertSessionHasNoErrors();
 
         $this->assertSame('<p>本文</p>', $page->refresh()->body);
@@ -191,7 +191,7 @@ class PageTest extends TestCase
 
         // 自分の名前のままで更新できる。URLの名前を変えると、古いURLは開けなくなる
         $this->actingAs($staff, 'admin')
-            ->patch(route('admin.pages.update', $page), ['title' => '私たちについて', 'slug' => 'about'] + self::INPUT)
+            ->patch(route('admin.pages.update', $page), ['__form_hash' => $this->formHash(route('admin.pages.edit', $page)), 'title' => '私たちについて', 'slug' => 'about'] + self::INPUT)
             ->assertSessionHasNoErrors();
 
         $this->get('/about')->assertOk()->assertSee('私たちについて');

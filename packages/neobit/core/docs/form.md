@@ -85,7 +85,7 @@ public function store(Request $request): RedirectResponse
 }
 ```
 
-編集は `edit(News $news)` で `inputPageValues($news, old())`・`requiredFields($news)`、`confirmForUpdate()` で `confirmPageValues($request, $news)`、`update()` で `saveData($news, $request)` です。
+編集は `edit(News $news)` で `inputPageValues($news, old())`・`requiredFields($news)`、`confirmForUpdate()` で `confirmPageValues($request, $news)`、`update()` で `saveData($news, $request)` です。編集のフォームには `__form_hash` の hidden を書きます（下の「同時の編集」）。
 
 **確認画面なし**（項目が少なく、間違えてもすぐ直せるもの）は、`store()`・`update()` からそのまま `saveData()` を呼びます。検証に失敗すれば入力画面へ戻ります（実例：カテゴリー）。
 
@@ -137,6 +137,27 @@ Route::patch('/news/{news}/update', [AdminNewsController::class, 'update'])->nam
 ## トランザクション
 
 `saveData()` は、本体の保存・アップロードの確定・`afterSave()` の中の書き込みまでを1つのトランザクションで行います。`afterSave()` の中で自分でトランザクションを書く必要はありません。保存の処理だけを使いたいとき（CSV 取り込みなど）は、トランザクションの中で `saveValidated($record, $validated, $input)` を呼びます。
+
+## 同時の編集
+
+同じレコードを2つの画面（別のタブや、別のスタッフ）で編集したとき、後から保存したほうが先の保存を消さないよう、`FormFlow` が断ります。
+
+- 編集の画面を開いたときに、`inputPageValues($record, old())` が、フォームの値のハッシュを `$input['__form_hash']` に入れます。
+- 編集のフォームには、これを送る hidden を1行書きます。確認画面は `_confirm_hidden` が持ち回るので、書き足すものはありません。
+
+```blade
+<form method="POST" action="{{ route('admin.news.confirm.update', $news) }}">
+    @csrf
+    @method('PATCH')
+    {{-- ほかの画面での更新を見つけるための値（FormFlow） --}}
+    <input type="hidden" name="__form_hash" value="{{ $input['__form_hash'] }}">
+```
+
+- 確認画面へ進むとき（`confirmPageValues()`）と保存のとき（`saveData()`）に、DB の今の値から作ったハッシュと比べます。保存のときは、トランザクションの中で行を押さえて読み直してから比べます。
+- 合わないときは、入力した値を残し、ハッシュだけを今のものに替えて前の画面へ戻します。画面の上には「このデータはほかの画面で更新されたようです。」と出ます（レイアウトの `session('error')` の欄）。もう一度進めば上書きできます。
+- フォームに hidden を書き忘れたときも、同じく断ります。
+- フォームに無い列の変更では断りません。保存はフォームの列だけを書くので、その変更は消えないためです。
+- 新規登録・CSV 取り込み・削除は対象にしません。メールアドレスの変更で確認コードを挟む保存（`EmailChange`）は、コードが入力できたときに比べます。
 
 ## 入力をそろえる（InputNormalizer）
 
