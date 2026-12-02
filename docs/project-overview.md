@@ -61,6 +61,7 @@ Laravel の標準の構成に、次のものを足している（各ディレク
 | ファイル | 中身 |
 |---|---|
 | `docs/project-overview.md` | このファイル |
+| `docs/laravel-differences.md` | Laravel 標準と違うところの一覧。Laravel に慣れたエンジニアが、初めて触る前に読む |
 | `docs/laravel-rules.md` | Laravel・PHP の決まり |
 | `vendor/neobit/core/docs/rules.md` | ネオビットフレームワークの決まり |
 | `vendor/neobit/core/guide.md` | ネオビットフレームワークの利用ガイド。入口に機能ごとの概要があり、使い方は `docs/` の下の機能ごとのファイルにある |
