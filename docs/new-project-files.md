@@ -33,6 +33,7 @@
 | `config/site_contact.php`・`config/services.php` | お問い合わせの宛先、Turnstile の鍵（中身は `.env`） |
 | `bootstrap/app.php` | ログインしていないときの移動先のルート名、ミドルウェアの短い名前 |
 | `composer.json`・`package.json` | プロジェクトの名前。`composer.json` の `post-update-cmd` の `neobit:publish` は残す（フレームワークを更新したときに、設定の見本とメールのテンプレートの変更を取り込むため。利用ガイドの settings.md） |
+| `public/favicon.ico` | サイトのファビコン。見本のサイトのものは、紺の角丸に白の「N」のダミー |
 | `neobit-publish.json` | 書き換えない。見本のサイトから写したまま使う。`neobit:publish` が、写したファイルに手を入れたかどうかを判断する記録 |
 | `config/neobit.php` の `seo` | サイトマップに載せるページとモデル、検索に出さないルート、robots.txt で巡回させない場所、管理画面の「SEO設定」に出すページ（`page_routes`）、リダイレクトを使うか（`redirects`）、既定の説明文と画像、構造化データの運営者の名前とロゴ |
 | `docs/project-overview.md` | そのプロジェクトの概要（何のプロジェクトで、どんな構成か）。`CLAUDE.md` は、どのプロジェクトでも共通の決まりなので書き換えない |
