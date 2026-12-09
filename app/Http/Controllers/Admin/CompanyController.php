@@ -71,8 +71,8 @@ class CompanyController extends Controller
     /** フリーワード検索の検索対象とするカラムの一覧。 */
     private const FREE_WORD_COLUMNS = ['name', 'kana', 'ceo_name', 'staff_memo'];
 
-    /** 1ページに表示する件数。 */
-    private const PER_PAGE = 20;
+    /** 1ページの件数の選択肢（先頭が既定）。値が1つなら件数は固定で、画面に選択欄を書かない */
+    private const PER_PAGE_OPTIONS = [20];
 
     /** 一覧の並び順の選択肢。 */
     private const ORDER_OPTIONS = [

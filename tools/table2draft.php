@@ -155,8 +155,8 @@ const DEFAULT_CHILD_MAX = 10;
 // フリーワード検索の対象と見なす、文字の列の名前
 const FREE_WORD_NAMES = '/(^|_)(name|title|kana|subject)$/';
 
-// 一覧の1ページの件数
-const PER_PAGE = 20;
+// 一覧の1ページの件数の選択肢（値が1つなので件数は固定）
+const PER_PAGE_OPTIONS = '[20]';
 
 /**
  * 名前から推測するルール。列の名前に当てはまる正規表現 => 設定。上から順に見て、
@@ -994,8 +994,8 @@ final class TableDraft
             '    // TODO: 列の名前から推測',
             '    private const FREE_WORD_COLUMNS = ['.implode(', ', array_map(fn ($name) => "'{$name}'", $freeWords)).'];',
             '',
-            '    /** 1ページに表示する件数。 */',
-            '    private const PER_PAGE = '.PER_PAGE.';',
+            '    /** 1ページの件数の選択肢（先頭が既定）。値が1つなら件数は固定で、画面に選択欄を書かない */',
+            '    private const PER_PAGE_OPTIONS = '.PER_PAGE_OPTIONS.';',
             '',
             '    /** 一覧の並び順の選択肢。先頭が既定 */',
             '    private const ORDER_OPTIONS = [',

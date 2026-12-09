@@ -79,8 +79,8 @@ class MemberController extends Controller
     /** 管理メモに書ける文字数。 */
     private const STAFF_MEMO_MAX_LENGTH = 2000;
 
-    /** 1ページに表示する件数。 */
-    private const PER_PAGE = 20;
+    /** 1ページの件数の選択肢（先頭が既定）。値が2つ以上あるので、一覧の検索のフォームで選べる */
+    private const PER_PAGE_OPTIONS = [20, 50, 100];
 
     /** 一覧の並び順の選択肢。 */
     private const ORDER_OPTIONS = [
@@ -203,6 +203,8 @@ class MemberController extends Controller
             'filters' => $result['filters'],
             'orderOptions' => $result['orderOptions'],
             'selectedOrder' => $result['selectedOrder'],
+            'perPageOptions' => $result['perPageOptions'],
+            'selectedPerPage' => $result['selectedPerPage'],
         ]);
     }
 

@@ -91,7 +91,7 @@
 | トレイト | 定数 | 中身 |
 |---|---|---|
 | `SearchableList`・`CsvImport` | `INDEX_ROUTE` | 一覧のルートの名前 |
-| `SearchableList` | `PER_PAGE` | 1ページの件数 |
+| `SearchableList` | `PER_PAGE_OPTIONS` | 1ページの件数の選択肢。先頭が既定。値が1つなら固定 |
 | `SearchableList` | `ORDER_OPTIONS` | 並び順の選択肢 |
 | `SearchableList` | `FREE_WORD_COLUMNS` | フリーワード検索の対象の列 |
 | `AjaxFileUpload` | `UPLOAD_FILES` | アップロードの欄。欄の名前 => `type`・`width`・`required`（書き方は `UploadFieldDefinitions`）。いくつでも足せる欄は、子テーブルの中の欄 `組.*.列` で書く |
@@ -270,7 +270,7 @@
 |---|---|
 | 入力・確認・詳細 | `$input`・`$required` |
 | 編集のフォーム | hidden の `__form_hash`。値は `$input['__form_hash']`（`FormFlow` の同時の編集） |
-| 一覧 | `$records`・`$filters`・`$orderOptions`・`$selectedOrder` |
+| 一覧 | `$records`・`$filters`・`$orderOptions`・`$selectedOrder`。件数を選べる一覧は `$perPageOptions`・`$selectedPerPage` と、検索のフォームの `perpage` |
 
 ## 10. ルート
 

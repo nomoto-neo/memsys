@@ -451,6 +451,10 @@ has   packages/neobit/core/src/Crud/FormFlow.php                        'private
 has   packages/neobit/core/src/Auth/EmailChange.php                     'ensureFormNotChanged('
 has   resources/views/admin/news/edit.blade.php                         'name="__form_hash"'
 has   resources/views/mypage/edit.blade.php                             'name="__form_hash"'
+has   packages/neobit/core/src/Crud/SearchableList.php                  'self::PER_PAGE_OPTIONS'
+has   app/Http/Controllers/Admin/MemberController.php                   'private const PER_PAGE_OPTIONS = [20, 50, 100];'
+has   resources/views/admin/members/index.blade.php                     'name="perpage"'
+lacks app/Http/Controllers/Admin/NewsController.php                     'private const PER_PAGE = '
 
 echo
 if [ $ng -eq 0 ]; then

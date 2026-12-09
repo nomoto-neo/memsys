@@ -83,8 +83,8 @@ class BulkMailController extends Controller
     /** フリーワード検索の対象の列。履歴は検索しない */
     private const FREE_WORD_COLUMNS = [];
 
-    /** 履歴の1ページの件数 */
-    private const PER_PAGE = 20;
+    /** 履歴の1ページの件数の選択肢（先頭が既定）。値が1つなら件数は固定で、画面に選択欄を書かない */
+    private const PER_PAGE_OPTIONS = [20];
 
     /** 履歴の並び順。新しく送ったものから並べる */
     private const ORDER_OPTIONS = [

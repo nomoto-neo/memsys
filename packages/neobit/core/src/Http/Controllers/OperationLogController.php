@@ -49,8 +49,8 @@ class OperationLogController
     /** フリーワード検索は使わない。 */
     private const FREE_WORD_COLUMNS = [];
 
-    /** 1ページに表示する件数。前後の操作のつながりを見るので、ほかの一覧より多くしている。 */
-    private const PER_PAGE = 50;
+    /** 1ページの件数の選択肢（先頭が既定）。前後の操作のつながりを見るので、ほかの一覧より多くしている。値が1つなので件数は固定 */
+    private const PER_PAGE_OPTIONS = [50];
 
     /** 一覧の並び順の選択肢。 */
     private const ORDER_OPTIONS = [

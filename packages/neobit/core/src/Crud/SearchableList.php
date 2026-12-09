@@ -11,20 +11,26 @@ use Illuminate\Validation\Rules\Enum;
 use Illuminate\Validation\Rules\In;
 
 /**
- * 一覧・検索の共通処理。検索条件と並び順・ページの保存と復元、絞り込み、ページ分けを行う。
+ * 一覧・検索の共通処理。検索条件と並び順・ページ・件数の保存と復元、絞り込み、ページ分けを行う。
  * コーナーごとに違うのは、対象のモデルと検索の項目だけ。
  *
  * ■ useするクラスが用意するもの
  * 定数。書き忘れると一覧を開いたときにエラーになる
  * - INDEX_ROUTE        一覧画面のルート名
  * - FREE_WORD_COLUMNS  フリーワードのqで探す列。使わなければ空の配列
- * - PER_PAGE           1ページの件数
+ * - PER_PAGE_OPTIONS   1ページの件数の選択肢。先頭が既定。値が1つなら件数は固定になる
  * - ORDER_OPTIONS      並び順の選択肢。書き方はAdmin\StaffControllerを参照
  * メソッド
  * - searchRules()        検索の項目の検証ルール
  * - applyCustomSearch()  列と直接比べられない項目の処理
  * - indexRoute()         要るときだけ。一覧画面のルート名をINDEX_ROUTEで決められないとき（ルートの名前を
  *                        案件が付けるフレームワークの画面など）に書く。書けばINDEX_ROUTEは要らない
+ *
+ * ■ 1ページの件数
+ * PER_PAGE_OPTIONSに値が2つ以上あれば、検索のフォームのperpageで件数を選べる。選んだ件数は、
+ * 検索条件とは別のセッションのキーに保存する。件数は検索条件ではなく見方の好みなので、メニューから
+ * 開き直して検索条件が消えても残すため。選択肢に無い値は捨てて、先頭の既定の件数にする。
+ * 件数の上限が選択肢の最大の値で決まり、巨大な件数で全件を読ませることができないようにするため。
  *
  * ■ 検索条件の検証
  * 検索条件は、セッションに保存するときと取り出すときの両方でsanitizeFilters()に通す。
@@ -82,11 +88,17 @@ trait SearchableList
         return 'search_session.'.$this->indexRoute();
     }
 
+    /** 1ページの件数を保存するセッションのキー */
+    private function perPageSessionKey(): string
+    {
+        return 'perpage_session.'.$this->indexRoute();
+    }
+
     /**
      * 一覧の表示の共通処理。$queryには対象のモデルのクエリを渡す。例：Member::query()
      *
      * 詳細などから?backで戻ってきたときは、保存したページへのリダイレクトを返す。
-     * それ以外は画面に渡すrecords・filters・orderOptions・selectedOrderの配列を返すので、
+     * それ以外は画面に渡すrecords・filters・orderOptions・selectedOrder・perPageOptions・selectedPerPageの配列を返すので、
      * 呼ぶ側は返ってきた型でリダイレクトか画面の表示かを分ければよい。
      */
     private function listPageValues(Request $request, Builder $query): array|RedirectResponse
@@ -114,6 +126,12 @@ trait SearchableList
         // 保存してある検索条件・並び順を$queryに反映
         [$filters, $orderKey] = $this->applyListConditions($query);
 
+        // 1ページの件数。保存した件数が選択肢に無ければ（選択肢を変える前に保存したものなど）、先頭の既定の件数にする
+        $perPage = session($this->perPageSessionKey());
+        if (! in_array($perPage, self::PER_PAGE_OPTIONS, true)) {
+            $perPage = self::PER_PAGE_OPTIONS[0];
+        }
+
         // 画面に渡す検索条件には、指定されなかった項目もnullで入れておく。
         // 画面で$filters['email']のように、?? ''を付けずに書けるようにするため
         $emptyFilters = [];
@@ -125,10 +143,12 @@ trait SearchableList
         }
 
         return [
-            'records' => $query->paginate(self::PER_PAGE)->withQueryString(),
+            'records' => $query->paginate($perPage)->withQueryString(),
             'filters' => $filters + $emptyFilters,
             'orderOptions' => self::ORDER_OPTIONS,
             'selectedOrder' => $orderKey,
+            'perPageOptions' => self::PER_PAGE_OPTIONS,
+            'selectedPerPage' => $perPage,
         ];
     }
 
@@ -315,6 +335,14 @@ trait SearchableList
     {
         // 検証を通った項目だけを保存する。_tokenやpageのような値もここで捨てられる
         session([$this->searchSessionKey() => $this->sanitizeFilters($request->all())]);
+
+        // 1ページの件数は、検索条件とは別に保存する。選択肢に無い値（配列・文字・選択肢に無い数）は捨てて、既定の件数に戻す
+        $perPage = filter_var($request->input('perpage'), FILTER_VALIDATE_INT);
+        if ($perPage !== false && in_array($perPage, self::PER_PAGE_OPTIONS, true)) {
+            session([$this->perPageSessionKey() => $perPage]);
+        } else {
+            session()->forget($this->perPageSessionKey());
+        }
 
         // 一覧表示するため ?page=1 へリダイレクト
         return redirect()->route($this->indexRoute(), ['page' => 1]);

@@ -88,6 +88,7 @@ Laravel の標準の構成に、次のものを足している（各ディレク
 | `docs/error-pages-spec.md` | エラーの画面を日本語の独自の画面にし、メンテナンス中の画面とそろえ、`/build/manifest.json` を外から読めなくした仕様メモ |
 | `docs/public-files-direct-spec.md` | 公開ディレクトリに実在する HTML と古い PHP を、入口の見張りの後、Laravel を起動せずに返す形と、リダイレクトの確かめを減らした仕様メモ |
 | `docs/form-hash-spec.md` | 同じレコードを2つの画面で編集したときに、後から保存したほうが先の保存を消さないよう `FormFlow` が断る仕組み（`__form_hash`）の仕様メモ |
+| `docs/list-per-page-spec.md` | 一覧の1ページの件数を、定数 `PER_PAGE_OPTIONS` の選択肢から選べるようにした形（選択肢が1つなら固定）の仕様メモ |
 | `docs/[スラッグ]-spec.md` | 機能ごとの仕様メモ。上の表に無いものも、この名前で置いてある。機能の実装の流れ（`CLAUDE.md`）で、実装の後に書く |
 | `docs/packaging-plan.md` | フレームワークをパッケージに分ける計画書。方針と、段階ごとの状態 |
 | `docs/prompt/` | 機能の実装プロンプト（依頼の内容）。git で管理しない |

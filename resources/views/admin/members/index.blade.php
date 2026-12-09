@@ -28,6 +28,8 @@
     - orderby：並び順。MemberController::ORDER_OPTIONSに定義した選択肢を
       そのまま並べているだけなので、選択肢を増減させてもここは直さなくてよい。
       他の検索条件と同じくsearch_session経由で保存・復元される。
+    - perpage：1ページの件数。MemberController::PER_PAGE_OPTIONSの選択肢を並べる。
+      検索条件とは別のperpage_sessionに保存するので、メニューから開き直しても残る。
 --}}
 <form method="POST" action="{{ route('admin.members.search') }}" class="row g-2 mb-4">
     @csrf
@@ -73,6 +75,13 @@
         <select name="orderby" class="form-select">
             @foreach ($orderOptions as $key => $option)
                 <option value="{{ $key }}" @selected($selectedOrder === $key)>{{ $option['label'] }}</option>
+            @endforeach
+        </select>
+    </div>
+    <div class="col-sm-2">
+        <select name="perpage" class="form-select" title="1ページの件数">
+            @foreach ($perPageOptions as $count)
+                <option value="{{ $count }}" @selected($selectedPerPage === $count)>{{ $count }}件ずつ</option>
             @endforeach
         </select>
     </div>
