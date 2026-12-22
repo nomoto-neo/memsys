@@ -316,3 +316,25 @@ if (! function_exists('required_fields')) {
         return $required;
     }
 }
+
+if (! function_exists('asset_ts')) {
+    /**
+     * 公開ディレクトリに置いたファイルのURLに、更新日時（?ts=）を付けて返す。デザイナーが置くサイトのCSS・JSのように、
+     * ビルドせずに使うファイルを読み込むときに使う。ファイルを差し替えるとURLが変わるので、ブラウザが古いものを
+     * 使い続けない。ファイルが無ければ、更新日時を付けずに返す。
+     * URLはasset()で作るので、サイトをサブディレクトリに置いたときもリンクが切れない。
+     *
+     *   <link href="{{ asset_ts('css/site.css') }}" rel="stylesheet">
+     */
+    function asset_ts(string $path): string
+    {
+        $file = public_path($path);
+
+        // ファイルが無ければ、asset()と同じURL
+        if (! is_file($file)) {
+            return asset($path);
+        }
+
+        return asset($path).'?ts='.filemtime($file);
+    }
+}

@@ -455,6 +455,7 @@ has   packages/neobit/core/src/Crud/SearchableList.php                  'self::P
 has   app/Http/Controllers/Admin/MemberController.php                   'private const PER_PAGE_OPTIONS = [20, 50, 100];'
 has   resources/views/admin/members/index.blade.php                     'name="perpage"'
 lacks app/Http/Controllers/Admin/NewsController.php                     'private const PER_PAGE = '
+has   packages/neobit/core/src/helpers.php                              'function asset_ts('
 
 echo
 if [ $ng -eq 0 ]; then

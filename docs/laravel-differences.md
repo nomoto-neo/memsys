@@ -36,7 +36,7 @@ Laravel には慣れていて、memsys を初めて触るエンジニア向け�
 | `.env` | Laravel の項目がひととおり並ぶ | サーバーごとに違う値と秘密の値だけを書く。書いていない Laravel の項目は、控えとして `.env.unused` にある。Laravel はこのファイルを読まない | `settings.md` |
 | ★ `bootstrap/cache/` | Web サーバーが書ける | apache は書けない。サーバーでは `config:cache` を人が毎回流す。古いままだと「The bootstrap/cache directory must be present and writable」で止まる | `deploy.md` |
 | ★ コンパイル済みの画面 | `storage/framework/views`。開いたときに作る | `bootstrap/cache/views`（`config/view.php`）。`view:cache` か cron の `neobit:rebuild` で作る | `deploy.md`・`docs/compiled-views-spec.md` |
-| JS・CSS | 手元でビルドして送ってもよい | サーバーで `npm run build` する。手元の `public/build` は送らない | `deploy.md` |
+| JS・CSS | 手元でビルドして送ってもよい | エンジニアが持つものは、サーバーで `npm run build` する。手元の `public/build` は送らない。デザイナーが置くサイトの CSS・JS は公開ディレクトリに置いてビルドせず、`asset_ts()` で読み込む | `deploy.md`・`blade.md` |
 | `composer update` | ― | `neobit:publish` も動く。手を入れた設定の見本やメールのテンプレートに更新があると、新しいものが `〜.pkgnew` で置かれる | `settings.md`・`docs/package-publish-spec.md` |
 
 ## コントローラーと入力

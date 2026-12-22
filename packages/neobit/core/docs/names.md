@@ -212,6 +212,7 @@
 | `upload_input_value($input, $key, $idx)` | アップロードの欄の値 |
 | `upload_preview_url($model, $input, $field, $idx)` | アップロードの欄に出す URL |
 | `upload_field($field, $key)` | 今の画面のコントローラーの `UPLOAD_FILES` から、欄の `type`・`width`・`required`・`multiple` を1つ返す |
+| `asset_ts($path)` | 公開ディレクトリのファイルの URL に、更新日時（`?ts=`）を付けて返す |
 | `seo($key)` | 今のページの SEO の値（`title`・`description`・`image`・`url`・`canonical`・`type`・`site_name`・`robots`・`site_verification`）を1つ返す |
 | `required_mark($area)` | 必須マーク |
 | `required_fields($rules, $alsoRequired)` | 必須マークの配列 |
