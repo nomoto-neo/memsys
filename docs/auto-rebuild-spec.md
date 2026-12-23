@@ -36,7 +36,7 @@
 | JS・CSS | `resources/js`・`resources/css`・`vendor/neobit/core/resources/js`・`css`・`vite.config.js` |
 | パッケージ | `package.json`・`package-lock.json` |
 
-**画面**：Laravel のコンパイラを複製して置き場所だけを `bootstrap/cache/views_next` に変え、全部をコンパイルする。置き場所の中の `.php` でないファイル（`.gitignore`）を写してから、`views` を `views_old` に変え、`views_next` を `views` にし、`views_old` を消す。途中で止まったら `views_old` を戻す。名前の変更は、つかまれていて失敗したら少し待ってやり直す（Windows のウイルス対策など）。
+**画面**：Laravel のコンパイラを複製して置き場所だけを `bootstrap/cache/views_next` に変え、全部をコンパイルする。置き場所の中の `.php` でないファイル（`.gitignore`）を写してから、`views` を `views_old` に変え、`views_next` を `views` にし、`views_old` を消す。途中で止まったら `views_old` を戻す。名前の変更は、つかまれていて失敗したら、0.2秒おきに5秒までやり直す（Windows の手元で、エディタの PHP の拡張機能やウイルス対策が、作ったばかりのファイルを読みにいくため。つかまれている間が1秒を超えることがある）。
 
 **JS・CSS**：`npm run build -- --outDir public/build_next` で作り、`manifest.json` ができていれば、`public/build` を `public/build_old` に変えてから `public/build_next` を `public/build` にし、`build_old` を消す。
 
