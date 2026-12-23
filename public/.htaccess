@@ -1,3 +1,9 @@
+# Apache が直に返す CSS・JS に、文字コード（UTF-8）を付ける。付けないと、CSS を単独で開いたときと、
+# type="module" の無い JS を読み込んだときに、ブラウザが文字コードを推測して日本語が化けるため
+<IfModule mod_mime.c>
+    AddCharset UTF-8 .css .js
+</IfModule>
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes

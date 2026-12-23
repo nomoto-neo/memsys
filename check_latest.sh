@@ -426,6 +426,7 @@ has   packages/neobit/core/src/Console/Rebuild.php                      'use Sta
 has   packages/neobit/core/src/Console/Publish.php                      'use StatusLines'
 lacks config/neobit.php                                                 "'rebuild' => ["
 lacks public/.htaccess                                                  'build/manifest'
+has   public/.htaccess                                                  'AddCharset UTF-8 .css .js'
 has   packages/neobit/core/src/Operations/PackagePublisher.php          "ASSET_DIR = 'vendor/pkg'"
 has   resources/views/layouts/app.blade.php                             "asset_ts('vendor/pkg/js/global.js')"
 has   config/view.php                                                   'check_cache_timestamps'
