@@ -9,17 +9,18 @@ use Neobit\Core\Operations\PackagePublisher;
 use Symfony\Component\Console\Formatter\OutputFormatter;
 
 /**
- * 設定の見本とメールのテンプレートを、案件へ写すコマンド。php artisan neobit:publishで動く。判断は
+ * 設定の見本・メールのテンプレート・JSとCSSを、案件へ写すコマンド。php artisan neobit:publishで動く。判断は
  * Neobit\Core\Operations\PackagePublisherにある。
  *
  * 最初の写しも、フレームワークを更新したときの取り込みも、これ1つで行う。案件のcomposer.jsonのpost-update-cmdに入れ、
  * composer updateのたびに動かす。composer installでは動かないので、サーバーのデプロイでは何も書き換えない。
- * 手を入れたファイルには新しいものを.pkgnewに置くので、--diffで見比べて要るところを写し、.pkgnewを消す。
+ * 設定の見本とメールのテンプレートは、手を入れたファイルには新しいものを.pkgnewに置くので、--diffで見比べて要るところを写し、.pkgnewを消す。
+ * JSとCSSは、公開ディレクトリのvendor/pkgへ毎回上書きで写す。
  */
 #[Signature('neobit:publish
     {--status : 見比べ待ちの.pkgnewの一覧を出す。何も書き換えない}
     {--diff : 案件のファイルと.pkgnewの違いを出す。何も書き換えない}')]
-#[Description('設定の見本とメールのテンプレートを案件へ写す。手を入れたファイルには、新しいものを.pkgnewに置く')]
+#[Description('設定の見本・メールのテンプレート・JSとCSSを案件へ写す。手を入れた設定とテンプレートには、新しいものを.pkgnewに置く')]
 class Publish extends Command
 {
     /** 結果の種類ごとに、表示の左に出す言葉 */
@@ -29,6 +30,7 @@ class Publish extends Command
         PackagePublisher::PKGNEW => '.pkgnew を置いた',
         PackagePublisher::PKGNEW_REMOVED => '要らなくなった .pkgnew を消した',
         PackagePublisher::GONE => 'パッケージから無くなった',
+        PackagePublisher::REMOVED => 'パッケージから無くなったので消した',
     ];
 
     public function handle(): int
@@ -37,6 +39,7 @@ class Publish extends Command
         $publisher = $this->laravel->make(PackagePublisher::class, [
             'basePath' => base_path(),
             'packagePath' => dirname(__DIR__, 2),
+            'publicPath' => public_path(),
         ]);
 
         // 見比べ待ちの一覧

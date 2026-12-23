@@ -9,7 +9,7 @@
 | | 内容 |
 |---|---|
 | 分かること | 認証の付け忘れ、エスケープの漏れ、SQL への文字の埋め込み、ファイルの入出力の穴など、コードの書き方から読み取れる穴 |
-| 分からないこと | サーバーの設定の漏れ（`security-external-check.md`）、パッケージの中の穴（`composer audit`・`npm audit`）、読んでいない所の誤り |
+| 分からないこと | サーバーの設定の漏れ（`security-external-check.md`）、パッケージの中の穴（`composer audit`・CDN の部品の版）、読んでいない所の誤り |
 
 穴になりやすい所に絞って読みます。全部の行を読むものではありません。読んだ範囲と読んでいない範囲を、記録に書きます。
 
@@ -166,7 +166,7 @@ grep -rnE 'href="\{\{ \$' resources/views
 
 - パスキーと2段階認証の、照合の細部（`PasskeyCeremony`・`TwoFactorAuthenticator`）
 - CSV 取り込みの中身（大きなファイルや、壊れたファイルへの耐性）
-- JavaScript の側（`resources/js`）
+- JavaScript の側（`packages/neobit/core/resources/js`・`public/js`）
 - 操作ログ・一斉メール・コード表の管理の、画面ごとの細かい動き
 - 開発用のツール（`tools/`）。サーバーの画面からは呼ばれません
 

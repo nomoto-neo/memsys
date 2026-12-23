@@ -72,9 +72,9 @@ TOTPの代わりに2段階目としてだけ使う方法（B案）は採らな�
 | 種類 | パッケージ | 役割 |
 |---|---|---|
 | サーバー（composer） | `laravel/passkeys`（v0.2系） | 登録・照合の処理（内部で `web-auth/webauthn-lib` を使う） |
-| ブラウザ（npm） | `@laravel/passkeys`（v0.4系） | 端末とのやりとり（内部で `@simplewebauthn/browser` を使う） |
+| ブラウザ（CDN） | `@simplewebauthn/browser`（13.3.0） | 端末とのやりとり。サーバーとの送受信とエラーの振り分けは `passkeys.js` に書く（npm をやめたので、`@laravel/passkeys` の代わりに、その中で使っていたものを直に読み込む。`docs/drop-npm-spec.md`） |
 
-どちらもLaravel公式だが、まだv0系である。版が上がると使い方が変わることがあるので、更新するときは変更点を確かめる。
+`laravel/passkeys` はLaravel公式だが、まだv0系である。版が上がると使い方が変わることがあるので、更新するときは変更点を確かめる。
 
 `laravel/passkeys` は、パスキーのテーブル・ルート・コントローラー・ガードを一式用意しているが、どれも「1種類のユーザー・1つのガード」を前提にしている（テーブルは `user_id` 列、ガードは設定で1つだけ）。memsysは会員とスタッフの2種類があるため、パッケージからは**登録・照合の処理（Actionクラス）だけを使い**、テーブル・ルート・コントローラーは自前で用意する。
 
@@ -163,7 +163,7 @@ TOTPの代わりに2段階目としてだけ使う方法（B案）は採らな�
 | `packages/neobit/core/src/Auth/UserAgentLabel.php` | User-Agentから「Windows・Chrome」のような名前を作る |
 | `packages/neobit/core/src/Models/Passkey.php` | パッケージの `Passkey` モデルを継承し、持ち主を2列で表す |
 | `packages/neobit/core/resources/views/_passkeys.blade.php` | 一覧・本人確認・登録の画面の中身（会員・管理共通） |
-| `packages/neobit/core/resources/js/passkeys.js` | ボタンと `@laravel/passkeys` のつなぎ込み、エラーの文言、削除の確認 |
+| `packages/neobit/core/resources/js/passkeys.js` | ボタンと `@simplewebauthn/browser` のつなぎ込み、サーバーとの送受信、エラーの文言、削除の確認 |
 | `packages/neobit/core/src/Auth/PasswordChange.php` | パスワードを変えたときの後始末（信頼済み端末・パスキーの無効化と、お知らせのメール `member_password_changed`・`staff_password_changed`） |
 
 `Member`・`Staff` の `HasPasskeys`、`passkeys` テーブル、パッケージは、フレームワークの標準構成として常に入れておく。パスキーを使うかどうかは、次の3.2・3.3のとおり、ルートとコントローラーの `use` で切り替える。

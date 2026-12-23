@@ -7,12 +7,15 @@
          管理画面の「SEO設定」・@section('title')・サイトの既定（config/neobit.phpのseo）から決まる --}}
     @include('neobit::_seo_head')
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-    @vite(['vendor/neobit/core/resources/css/global.css', 'vendor/neobit/core/resources/js/global.js'])
+    {{-- フレームワークの全体の CSS・JS。neobit:publish が public/vendor/pkg/ に写したもの。
+         差し替えた後に古いファイルが使われないよう、更新日時（?ts=）を付けて読み込む --}}
+    <link href="{{ asset_ts('vendor/pkg/css/global.css') }}" rel="stylesheet">
+    <script type="module" src="{{ asset_ts('vendor/pkg/js/global.js') }}"></script>
 {{-- jQuery。使うときはこのBladeコメントを外す（summernoteを使う場合は必須）。
 <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js" integrity="sha384-1H217gwSVyLSIfaLxHbE7dRb3v4mYCKbpQvzx0cegeju1MVsGrX5xXxAvs/HgeFs" crossorigin="anonymous"></script>
 --}}
 {{-- 画面ごとに追加する<head>の中身。layouts/admin.blade.phpと同じ考え方
-     （contact/create.blade.phpのCSRFトークン<meta>・resources/js/の
+     （contact/create.blade.phpのCSRFトークン<meta>・画面ごとのスクリプトの
      読み込みなど、この画面だけで必要なものをここへ足す）。 --}}
 @stack('head-extra')
 </head>

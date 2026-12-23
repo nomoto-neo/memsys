@@ -8,7 +8,7 @@
 @extends(config('neobit.layouts.admin'))
 
 @push('head-extra')
-@vite(['vendor/neobit/core/resources/js/redirects.js'])
+<script type="module" src="{{ asset_ts('vendor/pkg/js/redirects.js') }}"></script>
 @endpush
 
 @php

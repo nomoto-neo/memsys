@@ -233,7 +233,6 @@
 | `neobit` | `security.maintenance_open_paths` |
 | `neobit` | `operation_log.report_to`・`operation_log.report_thresholds` |
 | `neobit` | `schedule.cron_enabled`<br>`.env` は `CRON_ENABLED` |
-| `neobit` | `rebuild.npm`<br>`.env` は `REBUILD_NPM` |
 | `neobit` | `seo`（`title_format`・`description`・`description_length`・`image_url`・`organization_name`・`organization_logo_url`・`noindex_routes`・`sitemap_routes`・`sitemap_models`・`robots_disallow`・`page_routes`・`redirects`） |
 | `neobit` | `upload`（`image_types`・`attach_types`・`max_kb`・`max_image_pixels`・`csv_max_kb`・`directory_rule`） |
 | `neobit` | `cleanup`（`operation_log_days`・`failed_job_days`・`tasks`） |
@@ -306,8 +305,10 @@
 
 | 種類 | 名前 |
 |---|---|
-| ファイル | `global.js`・`global.css`・`admin.css`・`admin_layout.js`・`ajax_upload.js`・`repeatable_group.js`・`upload_request.js`・`passkeys.js`・`code_editor.js`・`ip_block.js`・`wysiwyg_suneditor.js`・`wysiwyg_suneditor_content.css`・`wysiwyg_summernote.js` |
-| 短い名前 | `@neobit`（`vite.config.js` の alias） |
+| ファイル | `global.js`・`global.css`・`admin.css`・`admin_layout.js`・`ajax_upload.js`・`repeatable_group.js`・`passkeys.js`・`code_editor.js`・`ip_block.js`・`wysiwyg_suneditor.js`・`wysiwyg_suneditor_content.css`・`wysiwyg_summernote.js` |
+| 置き場所 | `public/vendor/pkg/js/`・`public/vendor/pkg/css/`<br>`neobit:publish` が写す。画面は `asset_ts('vendor/pkg/js/global.js')` のように読み込む |
+| `window` に置く部品 | `window.postUploadFile()`<br>`global.js` が置き、`ajax_upload.js`・`wysiwyg_suneditor.js`・`wysiwyg_summernote.js` が使う |
+| CDN から読み込む部品 | `window.Sortable`（SortableJS）・`window.SUNEDITOR`・`window.SUNEDITOR_LANG`（SunEditor）・`window.SimpleWebAuthnBrowser`（@simplewebauthn/browser）<br>画面が、フレームワークのスクリプトより前に読み込む |
 | 動かすクラス名 | `ajax_submit`・`wysiwyg`・`ajax_upload_block`・`ajax_file_input`・`ajax_file_link`・`ajax_image_block`・`ajax_noimage_block`・`ajax_origin`・`ajax_tmp`・`ajax_del`・`ajax_cancel`・`repeatable_group`・`repeatable_rows`・`repeatable_row`・`repeatable_inline`・`repeatable_add`・`repeatable_remove`・`repeatable_template`・`ajax_submit_message`・`passkey_login`・`passkey_register`・`passkey_message`・`passkey_supported`・`passkey_unsupported`・`required-mark` |
 | `data-` 属性 | `data-confirm`・`data-item`・`data-field`・`data-group`・`data-files-only`・`data-fixed`・`data-is-image`・`data-upload-url`・`data-submit-url`・`data-options-url`・`data-remember`・`data-current`・`data-unsaved`・`data-switch-answer`・`data-remove-row` |
 | イベント | `repeatable:add-row`・`repeatable:remove-row`<br>`ajax_upload.js` が出し、`repeatable_group.js` が受ける |
@@ -320,7 +321,7 @@
 
 | 種類 | 名前 |
 |---|---|
-| `neobit:publish` が使うファイル | `neobit-publish.json`（プロジェクトの直下）・`〜.pkgnew`（写したファイルの隣）<br>写す先は `config/neobit.php` と `resources/mail-templates/` |
+| `neobit:publish` が使うファイル | `neobit-publish.json`（プロジェクトの直下）・`〜.pkgnew`（写したファイルの隣）<br>写す先は `config/neobit.php`・`resources/mail-templates/`・`public/vendor/pkg/` |
 | Artisan のコマンド | `neobit:access-denied-off`・`neobit:cleanup-temporary-data`・`neobit:gatekeeper`・`neobit:report-operation-logs`・`neobit:reset-two-factor`・`neobit:set-next-id`・`neobit:file-watch`・`neobit:rebuild`・`neobit:publish` |
 | テーブル | `code_tables`・`ip_blocks`・`settings`・`operation_logs`・`csv_download_logs`・`csv_import_logs`・`trusted_devices`・`two_factor_backup_codes`・`two_factor_secrets`・`passkeys`・`team_invitations`・`seo_metas`・`redirects`・`basic_auth_users` |
 | フレームワークが作るコード表 | `operation_log_action`・`operation_log_model`<br>設定の `operation_log.actions`・`operation_log.models` の列挙型から作る |

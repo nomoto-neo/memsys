@@ -3,6 +3,7 @@
 - 実装プロンプト：`docs/prompt/auto-rebuild.md`
 - 実装完了日：2026-11-07
 - 計画書の段階4-15
+- 2026-12-23 に npm と Vite をやめたので、JS・CSS の作り直しと、パッケージの変化の知らせは無くした。`neobit:rebuild` は画面だけを作り直し、クラスは `ViewRebuilder` になった（`docs/drop-npm-spec.md`）。画面の作り直しの部分は、このメモのとおり
 
 ## A. 概要
 

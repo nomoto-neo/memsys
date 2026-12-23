@@ -4,7 +4,8 @@
 
 {{-- 本文を、エディタの中と同じ見た目で表示するためのCSS。layouts/app.blade.phpの@stack('head-extra')に入る --}}
 @push('head-extra')
-    @vite(['vendor/neobit/core/resources/css/wysiwyg_suneditor_content.css'])
+    <link href="https://cdn.jsdelivr.net/npm/suneditor@3.3.3/dist/suneditor-contents.min.css" rel="stylesheet" integrity="sha384-zE97UsWNINiMUzzyqEsCR2ZNwvJw3X8QcXa7wdQ1evU1jIW5PutvvE38U1ClrDgW" crossorigin="anonymous">
+    <link href="{{ asset_ts('vendor/pkg/css/wysiwyg_suneditor_content.css') }}" rel="stylesheet">
 @endpush
 
 @section('content')

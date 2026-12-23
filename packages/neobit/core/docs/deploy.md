@@ -9,12 +9,10 @@
 | 順 | コマンド | 要るとき |
 |---|---|---|
 | 1 | `composer install --no-dev --optimize-autoloader` | `composer.json`・`composer.lock` を変えたとき |
-| 2 | `npm ci` | `package.json`・`package-lock.json` を変えたとき |
-| 3 | `npm run build` | `resources/js`・`resources/css`・`vite.config.js` を変えたとき、フレームワークを更新したとき。JS・CSS だけの差し替えは、cron の `neobit:rebuild` に任せられる（下の「画面と JS・CSS の作り直し」） |
-| 4 | `php artisan migrate` | マイグレーションを足したとき |
-| 5 | `php artisan config:cache` | 毎回。`.env` か `config/` を変えたときは必ず |
-| 6 | `php artisan view:cache` | apache が書けない環境では毎回 |
-| 7 | `php artisan neobit:gatekeeper --export` | 毎回。入口の見張りの状態と画面を、今の設定で書き出し直す（[ip-block.md](ip-block.md)） |
+| 2 | `php artisan migrate` | マイグレーションを足したとき |
+| 3 | `php artisan config:cache` | 毎回。`.env` か `config/` を変えたときは必ず |
+| 4 | `php artisan view:cache` | apache が書けない環境では毎回 |
+| 5 | `php artisan neobit:gatekeeper --export` | 毎回。入口の見張りの状態と画面を、今の設定で書き出し直す（[ip-block.md](ip-block.md)） |
 
 - **`config:cache` は必須です**。サーバーでは、PHP-FPM を apache で動かし、`.env` は apache から読めないようにしています。`config:cache` は `.env` の値を取り込んだ `bootstrap/cache/config.php` を作り、Laravel はそれだけを読むようになるので、apache が `.env` を読めなくても画面も cron も動きます。
 - **composer のコマンドの後は、`config:cache` をやり直します**。`composer install`・`composer dump-autoload`・`composer update` は、Laravel の決まり（`post-autoload-dump`）で `bootstrap/cache/config.php` を消します。やり直さないと、下の `config:clear` と同じく DB が SQLite になって止まります。
@@ -30,12 +28,13 @@
 - 設定が効いているかは、画面を開いて確かめます。sudo を使えるときは `sudo -u apache php artisan config:show database.default` でも確かめられ、`mariadb` と出れば apache が読めています。devapp で同じコマンドを実行しても、devapp は `.env` を読めるので確かめになりません。
 - 手元の開発環境は `.env` を直接読むので、`config:cache` は要りません。
 - フレームワークを更新して、見本のサイトの `public/index.php`・`public/.htaccess` が変わったときは、それも案件のサーバーへ写します（[ip-block.md](ip-block.md)の入口の見張り、[public-files.md](public-files.md)）。
+- **JS・CSS はビルドしません**。フレームワークのものは `public/vendor/pkg/` に、サイトのものは公開ディレクトリに置いたまま送ります（[blade.md](blade.md) の「フレームワークの JS・CSS」）。サーバーに Node は要りません。
 - WordPress を置くサイトは、`php artisan neobit:gatekeeper` で `WordPress の保護機能：` の行も確かめます（[wordpress.md](wordpress.md)）。`prepend` の段は、Laravel のページ（管理画面など）を1回開いてから確かめます。WordPress のページは Laravel を通らないので、確かめになりません。
 - **改ざん監視を使っているサイトは、ファイルを送るときに鍵のファイル（既定は `.version`）も、中身を変えて送ります**（[file-watch.md](file-watch.md)）。送り忘れると、更新したファイルが改ざんとして知らされます。
 
 ## フレームワークを更新するとき
 
-フレームワークの更新（`composer update`）は、手元か開発サーバーで行います。`composer.json` の `post-update-cmd` から `php artisan neobit:publish` が動き、設定の見本とメールのテンプレートの変更を取り込みます。手を入れたファイルには、新しいものが `〜.pkgnew` で置かれます（[settings.md](settings.md) の「見本を写す・更新を取り込む」）。見比べて直したものを、本番へ送ります。
+フレームワークの更新（`composer update`）は、手元か開発サーバーで行います。`composer.json` の `post-update-cmd` から `php artisan neobit:publish` が動き、設定の見本・メールのテンプレート・フレームワークの JS と CSS（`public/vendor/pkg/`）の変更を取り込みます。設定の見本とメールのテンプレートは、手を入れたファイルには、新しいものが `〜.pkgnew` で置かれます（[settings.md](settings.md) の「見本を写す・更新を取り込む」）。見比べて直したものを、本番へ送ります。
 
 | | 更新する場所（手元か開発サーバー） | 本番サーバー |
 |---|---|---|
@@ -48,7 +47,7 @@
 開発サーバーの上で更新するときは、次のことに気を付けます。
 
 - **apache ではなく、`dev` グループの自分の利用者で実行します**。コードを書けるのはこの利用者だけです。
-- **`.pkgnew` を見比べて直し終えてから、最後に `touch .version` を1回実行します**。`composer update` と `neobit:publish` は、`vendor/`・`config/`・`resources/mail-templates/`・`neobit-publish.json` を書き換えます。途中で `.version` を更新すると、その15分後より後に直したファイルが改ざんとして知らされます（[file-watch.md](file-watch.md)）。
+- **`.pkgnew` を見比べて直し終えてから、最後に `touch .version` を1回実行します**。`composer update` と `neobit:publish` は、`vendor/`・`config/`・`resources/mail-templates/`・`public/vendor/pkg/`・`neobit-publish.json` を書き換えます。途中で `.version` を更新すると、その15分後より後に直したファイルが改ざんとして知らされます（[file-watch.md](file-watch.md)）。
 - **直したファイルは git に入れ、手元にも戻します**。戻さないと、次に手元から送ったときに、手元の古いファイルでサーバーの直しを上書きします。サーバーが git の作業コピーなら、そこでコミットするのがいちばん確かです。
 - 上の表の `config:cache` は、composer の後なので必ずやり直します。メールのテンプレートは `view:cache` の対象ではないので、テンプレートが変わっても作り直しは要りません。
 
@@ -61,15 +60,15 @@
 | 例 | 手元の開発環境、PHP がファイルの持ち主で動くレンタルサーバー | 上の権限の形にした VPS |
 | `view:cache` | 要らない。画面を開いたときにコンパイルし直す | 要る。送った後に流すか、cron の `neobit:rebuild` に任せる |
 | `.env` の `VIEW_CHECK_CACHE_TIMESTAMPS` | `true`（既定） | `false`。書いたら `config:cache` をやり直す |
-| cron の `neobit:rebuild` | 要らない | 設定する（下の「画面と JS・CSS の作り直し」） |
+| cron の `neobit:rebuild` | 要らない | 設定する（下の「画面の作り直し」） |
 
 - 書けない環境で `true` のままにすると、Blade を送った直後に画面を開いたときに、コンパイルし直そうとして書けずにエラーになります。`false` にすると確かめをやめ、作り直すまでの間は前の画面を出します。
 
-## 画面と JS・CSS の作り直し（neobit:rebuild）
+## 画面の作り直し（neobit:rebuild）
 
-Blade・JS・CSS だけを差し替えるとき（デザイナーの直しなど）は、シェルで `view:cache`・`npm run build` を流さずに済みます。デザイナーが公開ディレクトリに置くサイトの CSS・JS（[blade.md](blade.md) の「サイトの CSS・JS」）は、もともとビルドしないので、作り直しを待たずに効きます。コードを更新する利用者（開発サーバーでは devapp）の cron が、毎分、元のファイルの変化を見つけて作り直します。コンパイル済みの画面と JS・CSS を書くのはその利用者だけで、apache には書かせません。
+Blade だけを差し替えるとき（デザイナーの直しなど）は、シェルで `view:cache` を流さずに済みます。コードを更新する利用者（開発サーバーでは devapp）の cron が、毎分、元のファイルの変化を見つけて作り直します。コンパイル済みの画面を書くのはその利用者だけで、apache には書かせません。公開ディレクトリの CSS・JS は、もともとビルドしないので、作り直しを待たずに効きます。
 
-cron を使わなくても、シェルで `php artisan neobit:rebuild` を流せば、`view:cache` と `npm run build` を個別に流さずに済みます（初めての1回と、`package.json` が変わったときを除く）。
+cron を使わなくても、シェルで `php artisan neobit:rebuild` を流せば、`view:cache` を流さずに済みます（初めての1回を除く）。
 
 ### デザイナーの手順
 
@@ -88,23 +87,19 @@ cron を使わなくても、シェルで `php artisan neobit:rebuild` を流せ
   ```
 
 - `.env` に `VIEW_CHECK_CACHE_TIMESTAMPS=false` を書き、`config:cache` をやり直します。
-- cron の中で `npm` の場所が見つからないサーバーは、`.env` の `REBUILD_NPM` に絶対のパスを書きます（例：`/usr/bin/npm`）。
-- `sudo bash set_permissions.sh` で、devapp が `bootstrap/cache/views`・`public`・`node_modules` に書けることを確かめます。
+- `sudo bash set_permissions.sh` で、devapp が `bootstrap/cache`・`bootstrap/cache/views` に書けることを確かめます。
 
-### 動き（`Neobit\Core\Operations\AssetRebuilder`）
+### 動き（`Neobit\Core\Operations\ViewRebuilder`）
 
-- 元のファイルの一覧（パス・大きさ・日時）のしるしを、前に作り直したときのしるし（`bootstrap/cache/rebuild.json`）と比べます。足した・直した・消した・名前を変えた、のどれでも作り直します。
-  - 画面：登録された画面の場所の全部（`resources/views`・フレームワークの `neobit::` の画面）
-  - JS・CSS：`resources/js`・`resources/css`・フレームワークの `resources/js`・`resources/css`・`vite.config.js`
-- 画面は、`bootstrap/cache/views_next` に全部をコンパイルしてから `bootstrap/cache/views` と入れ替えます。作っている間も、前の画面が出ます。元のファイルが無くなった画面のコンパイル済みファイルは、新しい置き場所に作られないので残りません。
-- JS・CSS は、`public/build_next` にビルドしてから `public/build` と入れ替えます。作っている間も、前の JS・CSS が出ます。
+- 登録された画面の場所の全部（`resources/views`・フレームワークの `neobit::` の画面）について、ファイルの一覧（パス・大きさ・日時）のしるしを、前に作り直したときのしるし（`bootstrap/cache/rebuild.json`）と比べます。足した・直した・消した・名前を変えた、のどれでも作り直します。
+- `bootstrap/cache/views_next` に全部をコンパイルしてから `bootstrap/cache/views` と入れ替えます。作っている間も、前の画面が出ます。元のファイルが無くなった画面のコンパイル済みファイルは、新しい置き場所に作られないので残りません。
+- **`view:cache` を毎分流す形にはしません**。`view:cache` は、変わっていなくても全部を消してから作り直すので、作り直している間に開いた画面がエラーになるためです。
 - **失敗したときは、前のものを残します**。失敗はエラーのログに書くので、エラーの通知のメールで届きます（[error-notify.md](error-notify.md)）。元のファイルがまた変わるまでは作り直さないので、直して送り直します。
-- `package.json`・`package-lock.json` が変わったときは、JS・CSS を作らずに「npm ci と npm run build を流してください」とエラーで知らせます。外からパッケージを取ってくる `npm ci` は、人が行います。
 - 初めて動いたときは、作り直さずにしるしだけを記録します。
-- JS・CSS を先に、画面を後に作り直します。手で流したときは、`npm run build` の表示をそのまま出し、画面の結果を `INFO` の1行で出します（例：`画面を作り直しました。（85ファイル、1.2秒）`）。JS・CSS がうまく作れたことは、`npm run build` の表示で分かるので、結果の行は出しません。何も変わっていなければ、そう出します。cron では表示を `> /dev/null` で捨てるので、メールは届きません。
-- 元のファイルが変わっていなくても作り直したいときは、`php artisan neobit:rebuild --force` で、画面と JS・CSS の両方を作り直します。
-- ファイルを消すときは、使っているところ（`@include`・コントローラー・`vite.config.js`・`@vite()`）も一緒に直します。残っていると、作り直した後にその画面がエラーになるか、ビルドが失敗します。
-- cron の無いサーバー（`CRON_ENABLED=false`）では動きません。上の「サーバーへ送った後に実行するコマンド」の `npm run build`・`view:cache` を流します。
+- 手で流したときは、結果を `INFO` の1行で出します（例：`画面を作り直しました。（85ファイル、1.2秒）`）。何も変わっていなければ、そう出します。cron では表示を `> /dev/null` で捨てるので、メールは届きません。
+- 元のファイルが変わっていなくても作り直したいときは、`php artisan neobit:rebuild --force` を流します。
+- ファイルを消すときは、使っているところ（`@include`・コントローラー）も一緒に直します。残っていると、作り直した後にその画面がエラーになります。
+- cron の無いサーバー（`CRON_ENABLED=false`）では動きません。上の「サーバーへ送った後に実行するコマンド」の `view:cache` を流します。
 
 ## サーバーの権限（set_permissions.sh）
 

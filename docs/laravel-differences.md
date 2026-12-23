@@ -36,7 +36,7 @@ Laravel には慣れていて、memsys を初めて触るエンジニア向け�
 | `.env` | Laravel の項目がひととおり並ぶ | サーバーごとに違う値と秘密の値だけを書く。書いていない Laravel の項目は、控えとして `.env.unused` にある。Laravel はこのファイルを読まない | `settings.md` |
 | ★ `bootstrap/cache/` | Web サーバーが書ける | apache は書けない。サーバーでは `config:cache` を人が毎回流す。古いままだと「The bootstrap/cache directory must be present and writable」で止まる | `deploy.md` |
 | ★ コンパイル済みの画面 | `storage/framework/views`。開いたときに作る | `bootstrap/cache/views`（`config/view.php`）。`view:cache` か cron の `neobit:rebuild` で作る | `deploy.md`・`docs/compiled-views-spec.md` |
-| JS・CSS | 手元でビルドして送ってもよい | エンジニアが持つものは、サーバーで `npm run build` する。手元の `public/build` は送らない。デザイナーが置くサイトの CSS・JS は公開ディレクトリに置いてビルドせず、`asset_ts()` で読み込む | `deploy.md`・`blade.md` |
+| ★ JS・CSS | npm で部品を入れ、Vite でビルドして `@vite` で読み込む | npm と Vite は使わず、ビルドしない。フレームワークの JS・CSS は `neobit:publish` が `public/vendor/pkg/` へ写し、サイトの CSS・JS と同じく公開ディレクトリから `asset_ts()` で読み込む。画面の部品は CDN から読み込む | `blade.md`・`deploy.md` |
 | `composer update` | ― | `neobit:publish` も動く。手を入れた設定の見本やメールのテンプレートに更新があると、新しいものが `〜.pkgnew` で置かれる | `settings.md`・`docs/package-publish-spec.md` |
 
 ## コントローラーと入力
@@ -88,5 +88,5 @@ Laravel には慣れていて、memsys を初めて触るエンジニア向け�
 | CSS | Tailwind | Bootstrap（CDN）。Tailwind のクラスは使わない | `rules.md` |
 | ★ 画面のコメント | `<!-- -->` や `/* */` も使う | `{{-- --}}` だけ。`<style>`・`<script>` の中でも同じ | `rules.md` |
 | 変えられない値 | hidden で送る | `name` の無い `disabled` の欄で見せ、値はサーバーの側で決める | `rules.md` |
-| 画面ごとの JS | ― | `resources/js/` に置き、`vite.config.js` の一覧にも足す。フレームワークの JS・CSS は `vendor/neobit/core/` の下のパスで書く | `blade.md` |
+| 画面ごとの JS | `resources/js/` に置き、Vite でまとめる | `public/js/` に置き、`<script type="module" src="{{ asset_ts('js/…') }}">` で読み込む。スクリプトどうしは `import` せず、渡す部品は `window` に置く | `blade.md` |
 | ★ テストの更新の送信 | そのまま送る | `TestCase::formHash()` で編集の画面のハッシュを取って付ける。断られたときの知らせは `session('error')` なので、`assertSessionHasNoErrors()` では見つからない | `docs/form-hash-spec.md` |

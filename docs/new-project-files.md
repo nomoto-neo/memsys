@@ -14,7 +14,6 @@
 | `app/Providers/AppServiceProvider.php` | モデルの短い名前の一覧（`enforceMorphMap()`）。載っていないモデルを使うと例外になる |
 | `app/Policies/` | 1件ごとの権限、非公開のファイルを見てよいか |
 | `app/Rules/` | そのサイトだけの検証（電話番号など） |
-| `vite.config.js` | 画面ごとの JavaScript を足したら、読み込むファイルの一覧に足す |
 | `lang/ja/validation.php` | ほかの項目と比べるルールを使ったときだけ、`custom` に文言を足す |
 | `routes/console.php`・`app/Console/Commands/` | 定期的な処理を足すとき |
 
@@ -84,19 +83,18 @@
 
 管理画面の URL は、`config/neobit.php` の `route.admin_path` で決めます（既定は `app/admin`）。変えたら、ベーシック認証の VirtualHost の決まりも合わせて直します（利用ガイドの settings.md の「管理画面の URL」）。
 
-Laravel を公開ディレクトリの外に置けないレンタルサーバーでは、本体を公開ディレクトリの `app/system/` に置き、`index.php` と `vite.config.js` を書き換えます。手順と、置いた後に外から確かめることは、利用ガイドの security.md の「Laravel を公開ディレクトリの外に置けないサーバー」にあります。
+Laravel を公開ディレクトリの外に置けないレンタルサーバーでは、本体を公開ディレクトリの `app/system/` に置き、`index.php` を書き換えます。手順と、置いた後に外から確かめることは、利用ガイドの security.md の「Laravel を公開ディレクトリの外に置けないサーバー」にあります。
 
 `storage/` のほかに apache が書き込むディレクトリがある案件では、プロジェクトの直下の `set_permissions.writable` に書きます（利用ガイドの deploy.md の「サーバーの権限」）。
 
 WordPress を置く案件では、`config/neobit.php` に `wordpress` の節に項目を書き、サーバーごとの `.env` に `WORDPRESS_GATEKEEPER`（`prepend` か `wp-config`）を書きます。`public/.htaccess` には WordPress に回す URL の決まりを、`public/` には `wordpress.php` を置きます（利用ガイドの wordpress.md）。
 
-改ざん監視を使うサーバーでは、コードを更新する利用者の crontab に `neobit:file-watch` を3行（5分ごと・1日1回の `--full`・毎分の `--approve`）と、画面と JS・CSS を作り直す `neobit:rebuild` を1行（毎分）書き、`.env` の `VIEW_CHECK_CACHE_TIMESTAMPS` を `false` にし、`php artisan neobit:file-watch --init` で基準を作ります（利用ガイドの file-watch.md）。鍵のファイルの名前は `config/neobit.php` の `file_watch.release_file`（既定は `.version`）で、案件ごとに変えられます。管理画面の「改ざん監視」を使うときは、`routes/admin.php` の管理者だけのグループにルートを1行書き、管理画面のメニューに足します。
+改ざん監視を使うサーバーでは、コードを更新する利用者の crontab に `neobit:file-watch` を3行（5分ごと・1日1回の `--full`・毎分の `--approve`）と、画面を作り直す `neobit:rebuild` を1行（毎分）書き、`.env` の `VIEW_CHECK_CACHE_TIMESTAMPS` を `false` にし、`php artisan neobit:file-watch --init` で基準を作ります（利用ガイドの file-watch.md）。鍵のファイルの名前は `config/neobit.php` の `file_watch.release_file`（既定は `.version`）で、案件ごとに変えられます。管理画面の「改ざん監視」を使うときは、`routes/admin.php` の管理者だけのグループにルートを1行書き、管理画面のメニューに足します。
 
 ## サーバーへ送らないもの
 
 プロジェクトのファイルのうち、サーバーへ送ってはいけないものです。サーバーごとに作るためです。
 
-- `public/build`（サーバーで `npm run build` して作る）
 - `bootstrap/cache/*.php` と `bootstrap/cache/views/`（サーバーで作る。`bootstrap/app.php` などは送ってよい）
 - `.env`（サーバーごとに別）
 - `〜.pkgnew`（`neobit:publish` が置く見比べ用のファイル。見比べたら消す）

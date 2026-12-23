@@ -30,7 +30,8 @@ use Neobit\Core\Security\Gatekeeper;
  * - トップページ（/）。Laravelのトップページの画面にするため
  * - 公開ディレクトリの外と、.で始まる名前（..を含む）
  * - 入口のindex.php
- * - 公開のアップロードの置き場所（storage）と、Viteが作ったもの（build）の下。アップロードされた.phpを動かさないため
+ * - 公開のアップロードの置き場所（storage）と、フレームワークのJS・CSSの置き場所（vendor）の下。アップロードされた.phpを動かさないためと、
+ *   JS・CSSだけの置き場所でページを探さないため
  * - 管理画面のURLの下
  * - Laravelの本体を公開ディレクトリの中に置くサーバー（app/system/）では、本体の中
  *
@@ -49,7 +50,7 @@ class PublicFiles
     private const INDEX_FILES = ['index.html', 'index.htm', 'index.php'];
 
     /** 公開ディレクトリの直下で、中を返さないディレクトリ */
-    private const EXCLUDE = ['storage', 'build'];
+    private const EXCLUDE = ['storage', 'vendor'];
 
     // ---- 何を返すか（find()の答え） ----
 

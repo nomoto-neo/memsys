@@ -1,6 +1,6 @@
 /*
  * 全画面で使うスクリプト。layouts/app.blade.php（訪問者向け）・
- * layouts/admin.blade.php（管理画面）の<head>から@viteで読み込む。
+ * layouts/admin.blade.php（管理画面）の<head>から読み込む。
  * 特定の画面だけで使うもの（SortableJS・WYSIWYGエディタ・添付ファイルの
  * アップロードなど）は、その画面から@push('head-extra')で別に読み込む。
  *
@@ -44,6 +44,13 @@
  *    targetの付いたフォームは対象にしない。別の窓へ送るので、この画面は切り替わらず、
  *    覆ったままになってしまうため。同じ理由で、ファイルを返すものはフォームにせずリンクにするか、
  *    フォームにtargetを付ける。リンクでの移動には出さない。ブラウザが自分で読み込み中を見せるため。
+ *
+ * ■ ほかのスクリプトに渡す部品
+ * 8. ファイルのアップロードの送信（window.postUploadFile）
+ *    一覧用画像・添付ファイルの欄（ajax_upload.js）と、WYSIWYGエディタの画像の挿入
+ *    （wysiwyg_suneditor.js・wysiwyg_summernote.js）の両方から使う。ビルドしないので、
+ *    ファイルどうしのimportではなく、windowに置いて渡す。importで読み込まれる側のファイルには、
+ *    更新日時（?ts=）が付かず、差し替えが効かないことがあるため。
  */
 
 // 必須の入力が無いときの文言。ブラウザ標準の文言はブラウザごとに違うので、
@@ -333,3 +340,28 @@ document.addEventListener('keydown', (event) => {
         stopWaiting();
     }
 });
+
+// 8. ファイルのアップロードの送信
+// AjaxFileUploadトレイトのuploadAjaxFile()へ、ファイルを1つ送る。送るのはファイル(file)と、どの欄宛てか(field)の2つ。
+// 戻り値は{ ok, data }で解決するPromise。okはHTTPのステータスが成功(2xx)かどうか、dataはサーバーが返したJSON。
+// 成功ならdata.tmp_name・data.origin_name・data.url(tmpに置いたファイルのURL)、失敗ならdata.message
+// (利用者に見せるメッセージ)が入っている。通信そのものに失敗した場合はrejectされる。
+// signalには、アップロードを途中で取り消すためのAbortSignalを渡せる(省略可)。
+window.postUploadFile = (uploadUrl, field, file, signal = undefined) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('field', field);
+
+    // CSRFトークンは、画面の<meta name="csrf-token">から読む
+    const meta = document.querySelector('meta[name="csrf-token"]');
+
+    return fetch(uploadUrl, {
+        method: 'POST',
+        headers: {
+            'X-CSRF-TOKEN': meta ? meta.getAttribute('content') : '',
+            'X-Requested-With': 'XMLHttpRequest',
+        },
+        body: formData,
+        signal,
+    }).then((response) => response.json().then((data) => ({ ok: response.ok, data })));
+};

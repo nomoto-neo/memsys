@@ -40,12 +40,12 @@ curl -sS -o /dev/null -D - http://dev.neobit.jp/ | head -8
 ### 2. 認証なしで開けるものが無いか（ベーシック認証を掛けているサイトだけ）
 
 ```bash
-for p in / /up /app/admin/login /mail/unsubscribe /build/manifest.json /storage/ /robots.txt /favicon.ico; do
+for p in / /up /app/admin/login /mail/unsubscribe /vendor/pkg/js/global.js /storage/ /robots.txt /favicon.ico; do
   printf "%-28s %s\n" "$p" "$(curl -sS -o /dev/null -w '%{http_code}' $B$p)"
 done
 ```
 
-- **見るところ**：全部が `401` であること。Laravel を通る画面と、Apache が直接返すファイル（`/build/`・`/storage/`）の両方を見ます。
+- **見るところ**：全部が `401` であること。Laravel を通る画面と、Apache が直接返すファイル（`/vendor/pkg/`・`/storage/`）の両方を見ます。
 - **だめなとき**：`200` のものは、認証の外に出ています。Apache の認証の設定の範囲を見直します。
 
 ### 3. 証明書と TLS の版
@@ -89,7 +89,7 @@ for p in /.env /.env.example /.env.unused /.git/HEAD /.git/config /.gitignore /c
          /package.json /artisan /CLAUDE.md /docs/security-issues.md /storage/logs/laravel.log \
          /storage/app/private/ /vendor/autoload.php /config/app.php /bootstrap/cache/config.php \
          /database/ /tools/table2draft.php /code/prefectures.csv /phpinfo.php /info.php \
-         /server-status /server-info /.htaccess /public/index.php /build/ /build/manifest.json /storage/ \
+         /server-status /server-info /.htaccess /public/index.php /vendor/ /vendor/pkg/ /storage/ \
          /backup.sql /dump.sql /adminer.php /phpmyadmin/; do
   printf "%-34s %s\n" "$p" "$(curl -sS -o /dev/null -w '%{http_code} %{size_download}B' -u $A $B$p)"
 done
@@ -105,9 +105,8 @@ done
 ```
 
 - **見るところ**：`200` が1つも無いこと。`404` か `403` なら見えていません。`301` は、末尾の `/` を除いた URL への転送なので、転送先も `404` か `403` であること。
-- **だめなとき**：`/.env` や `/composer.json` が `200` なら、公開のディレクトリがプロジェクトの直下になっています。Apache の `DocumentRoot` を `public/` にします。`/build/` や `/storage/` が `200` で一覧が出るなら、Apache の `Options -Indexes` が効いていません。
+- **だめなとき**：`/.env` や `/composer.json` が `200` なら、公開のディレクトリがプロジェクトの直下になっています。Apache の `DocumentRoot` を `public/` にします。`/vendor/pkg/` や `/storage/` が `200` で一覧が出るなら、Apache の `Options -Indexes` が効いていません。
 - **サイズの見方**：`404` のサイズがどれも同じなら、Laravel の 404 の画面です。違うサイズのものは、中身を開いて確かめます。
-- **`/build/manifest.json`**：ほかの `404` と同じサイズであること。Vite のまとめの一覧で、外から読めると Laravel とフレームワークを使っていることが分かります（`public/.htaccess` が入口に回して 404 にします）。`200` なら、`public/.htaccess` が古いままです。
 
 Laravel 本体を公開ディレクトリの `app/system/` に置いたサイト（利用ガイドの security.md の「Laravel を公開ディレクトリの外に置けないサーバー」の B）は、本体の場所も確かめます。
 
@@ -174,23 +173,20 @@ curl -sS -u $A -X TRACE -H "X-Test: abc" $B/ | head -8
 ### 9. Apache が直接返すファイルのヘッダー
 
 ```bash
-asset=$(curl -sS -u $A $B/ | grep -oE '/build/assets/[^"]+' | head -1)
+asset=$(curl -sS -u $A $B/ | grep -oE '/vendor/pkg/[^"?]+' | head -1)
 curl -sS -o /dev/null -D - -u $A "$B$asset" | grep -iE "^HTTP|x-frame|x-content|strict-transport|referrer|content-type"
 ```
 
-- **見るところ**：`X-Content-Type-Options: nosniff` があること。`public/build/` と `public/storage/` は Laravel を通らないので、`SecurityHeaders` のヘッダーは付きません。付けるなら Apache の設定に書きます。
+- **見るところ**：`X-Content-Type-Options: nosniff` があること。公開ディレクトリの JS・CSS（`public/vendor/pkg/` など）と `public/storage/` は Laravel を通らないので、`SecurityHeaders` のヘッダーは付きません。付けるなら Apache の設定に書きます。
 
 ### 10. パッケージの既知の脆弱性
 
 ```bash
 composer audit
-npm audit --omit=dev
 ```
 
-- **見るところ**：`composer audit` は `No security vulnerability advisories found.`、`npm audit` は、いちばん下の行が `found 0 vulnerabilities` であること。
-- **`npm audit` の報告の読み方**：数が出たときは、字下げの無い行だけを拾います。それが原因のパッケージです。字下げされた `Depends on vulnerable versions of …` は、原因のパッケージを使っているので巻き込まれた、という連鎖です。数十件と出ても、原因は数個のことがほとんどです。
-- **`--omit=dev` の意味**：本番で使うパッケージだけを調べます。付けないと、手元の開発のときだけ使う道具（Vite など）も調べます。サーバーの画面に入るのは、付けたほうの結果です。
-- **`npm audit fix --force` は、提案を読んでから**：`Will install …, which is a breaking change` の行に、入れようとしている版が出ます。今より古い版へ下げる提案のことがあり、その場合は直りません。パッケージの配り方が変わっていないかを調べます。
+- **見るところ**：`composer audit` は `No security vulnerability advisories found.` であること。
+- **画面で使う部品**：CDN から読み込む部品（SortableJS・SunEditor・@simplewebauthn/browser・Bootstrap など）は、`docs/laravel-dependency.md` の「CDN（ブラウザー）」の版を、公表された脆弱性と見比べます。
 - **報告が出たとき**：重大度と、そのパッケージを自分のコードが使っているかを見ます。版を上げるのは手元で行い、テストを通してから `lock` のファイルをサーバーへ送ります（利用ガイドの deploy.md）。
 - 手元の `composer.lock` を調べるものです。サーバーに入っている版が手元と同じ、という前提です。詳しくは、利用ガイドの security.md の「パッケージの脆弱性の確認」にあります。
 

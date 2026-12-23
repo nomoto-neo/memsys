@@ -49,7 +49,7 @@ class PublicFilesTest extends TestCase
             'public/inquiry/index.php' => '<?php $greeting = "グローバル"; function greeting() { global $greeting; return $greeting; } '
                 .'echo $_SERVER["PHP_SELF"], "|", $_SERVER["SCRIPT_NAME"], "|", basename(getcwd()), "|", greeting(), "|", $_POST["name"] ?? "";',
             'public/empty/note.txt' => 'text',
-            'public/build/page.html' => '<p>build</p>',
+            'public/vendor/page.html' => '<p>vendor</p>',
             'public/app/admin/page.html' => '<p>管理画面の下</p>',
         ] as $path => $content) {
             @mkdir(dirname($this->base.'/'.$path), 0777, true);
@@ -200,7 +200,7 @@ class PublicFilesTest extends TestCase
 
     public function test_other_urls_are_left_to_laravel(): void
     {
-        foreach (['/', '/index.php', '/missing.html', '/empty/', '/page.html/', '/build/page.html', '/app/admin/page.html', '/news'] as $uri) {
+        foreach (['/', '/index.php', '/missing.html', '/empty/', '/page.html/', '/vendor/page.html', '/app/admin/page.html', '/news'] as $uri) {
             [$status, , $body] = $this->request($uri);
             $this->assertSame([200, 'LARAVEL'], [$status, $body], $uri);
         }

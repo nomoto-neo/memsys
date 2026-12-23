@@ -252,12 +252,6 @@ return [
         ],
     ],
 
-    /** 画面とJS・CSSの作り直し。既定と説明：vendor/neobit/core/config/neobit/rebuild.php */
-    'rebuild' => [
-        // npmのコマンド（.envのREBUILD_NPM）。cronでnpmが見つからないサーバーは、絶対のパスを書く
-        // 'npm' => env('REBUILD_NPM', 'npm'),
-    ],
-
     /**
      * 公開ディレクトリにWordPressを置き、決まったコーナーだけを受け持たせるときに書く。項目が1つでもあれば「WordPressを置く」とみなす。
      * 既定の値は無いので、置くときは全部の項目のコメントを外す。使い方は利用ガイドの vendor/neobit/core/docs/wordpress.md。

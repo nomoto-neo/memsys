@@ -4,7 +4,7 @@ namespace Neobit\Core\Security;
 
 use Carbon\CarbonInterface;
 use Closure;
-use Neobit\Core\Operations\AssetRebuilder;
+use Neobit\Core\Operations\ViewRebuilder;
 use RuntimeException;
 
 /**
@@ -76,7 +76,7 @@ use RuntimeException;
  * ■ 同時に動かない
  * 5分ごとの回と--fullの回が重なると、記録の書き込みで片方の結果が消える。記録の隣のロックのファイルを押さえ、
  * 前の回が動いている間は、次の回は何もせずに終わる（lock()）。
- * 画面とJS・CSSの作り直し（AssetRebuilder）のロックも、一緒に押さえる。作り直しの途中の仮のディレクトリ
+ * 画面の作り直し（ViewRebuilder）のロックも、一緒に押さえる。作り直しの途中の仮のディレクトリ
  * （bootstrap/cache/views_nextなど）を、増えたファイルとして拾わないため。作り直しが動いている間は、
  * この回は何もせずに終わる。確かめている間は、作り直しのほうが次の分まで待つ。
  *
@@ -139,7 +139,7 @@ final class FileWatcher
         'bootstrap/cache/file-watch.json',
         'bootstrap/cache/file-watch.json.tmp',
         'bootstrap/cache/file-watch.lock',
-        AssetRebuilder::LOCK_FILE,
+        ViewRebuilder::LOCK_FILE,
     ];
 
     /** プロジェクトの直下で、監視しないもの。サーバーでテストを動かしたときにできる */
@@ -216,7 +216,7 @@ final class FileWatcher
         }
 
         // 作り直しが動いていれば、この回は何もしない。押さえた監視のロックも離す
-        $this->rebuildLockHandle = $this->acquireLock(AssetRebuilder::LOCK_FILE);
+        $this->rebuildLockHandle = $this->acquireLock(ViewRebuilder::LOCK_FILE);
         if ($this->rebuildLockHandle === null) {
             $this->unlock();
 

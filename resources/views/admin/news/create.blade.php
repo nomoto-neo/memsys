@@ -3,8 +3,8 @@
 {{--
     アップロードの欄とエディタに要るものを、この画面だけで<head>に足す。
     layouts/admin.blade.phpの@stack('head-extra')に入る。
-    エディタはsummernote。SunEditorにするときは、summernoteの3行と@viteのwysiwyg_summernote.jsを、
-    wysiwyg_suneditor.jsに差し替える（固定ページの画面と同じ）。
+    エディタはsummernote。SunEditorにするときは、summernoteの3行とwysiwyg_summernote.jsの行を、
+    SunEditorの3行とwysiwyg_suneditor.jsの行に差し替える（固定ページの画面と同じ）。
     summernoteを使うときは、layouts/admin.blade.phpのjQueryも有効にしておく。
 --}}
 @push('head-extra')
@@ -13,7 +13,9 @@
     <link href="https://cdn.jsdelivr.net/npm/summernote@0.9.0/dist/summernote-bs5.min.css" rel="stylesheet" integrity="sha384-NCIOkH1RWTLh0uk0cWmHMJbcBZE8aFTbBNELvTaRgLwGsGIgaacBRlWynjlAt69p" crossorigin="anonymous">
     <script src="https://cdn.jsdelivr.net/npm/summernote@0.9.0/dist/summernote-bs5.min.js" integrity="sha384-MntjVYiMgh4GvBm6NfOuT9XLA242rIvKp/oGBkGnIQeEPoPaMmfJz9BUa86NE8lB" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/summernote@0.9.0/dist/lang/summernote-ja-JP.min.js" integrity="sha384-dr5H23vIH57PWOg07dJsz2IIwIVI9LgOX4QUryaxPVEY/wedSn6L8xPfnQcKA/cf" crossorigin="anonymous"></script>
-    @vite(['vendor/neobit/core/resources/js/ajax_upload.js', 'vendor/neobit/core/resources/js/repeatable_group.js', 'vendor/neobit/core/resources/js/wysiwyg_summernote.js'])
+    <script type="module" src="{{ asset_ts('vendor/pkg/js/ajax_upload.js') }}"></script>
+    <script type="module" src="{{ asset_ts('vendor/pkg/js/repeatable_group.js') }}"></script>
+    <script type="module" src="{{ asset_ts('vendor/pkg/js/wysiwyg_summernote.js') }}"></script>
 @endpush
 
 @section('content')

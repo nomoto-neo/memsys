@@ -70,14 +70,15 @@ Laravel やパッケージに脆弱性が出たときに、影響があるかを
 
 開発の手元だけで使うもの（サーバーには入れない）：`laravel/boost`・`laravel/pail`・`laravel/pao`・`laravel/pint`・`laravel/sail`・`phpunit/phpunit`・`mockery/mockery`・`fakerphp/faker`・`nunomaduro/collision`。
 
-### npm と CDN（ブラウザー）
+### CDN（ブラウザー）
+
+npm と Vite は使っていない。どれも CDN から版を決めて、SRI（`integrity`）付きで読み込む。版を上げるときは、画面の URL の版と `integrity` の値を一緒に書き換える。
 
 | 部品 | 何に使うか | 読み込み方 |
 |---|---|---|
-| `@laravel/passkeys` | パスキーの画面の処理 | npm（Vite でまとめる） |
-| `suneditor` | WYSIWYG エディタ（固定ページ） | npm |
-| `sortablejs` | ドラッグでの並べ替え（カテゴリー・コード表の編集） | npm |
-| `vite`・`laravel-vite-plugin` | JavaScript と CSS のまとめ（ビルドのときだけ） | npm（開発用） |
+| @simplewebauthn/browser 13.3.0 | パスキーの画面の処理（`passkeys.js`） | CDN |
+| SunEditor 3.3.3 | WYSIWYG エディタ（固定ページ） | CDN |
+| SortableJS 1.15.7 | ドラッグでの並べ替え（カテゴリー・コード表の編集） | CDN |
 | Bootstrap 5.3.3 | 画面の見た目 | CDN |
 | Bootstrap Icons 1.11.3 | 管理画面のアイコン | CDN |
 | jQuery 3.7.1 | summernote が使う | CDN |
@@ -89,14 +90,14 @@ Laravel やパッケージに脆弱性が出たときに、影響があるかを
 2. **版を見る**：直った版より新しいかを見る。
    - 手元：`composer show laravel/framework`、または `composer.lock` の版
    - サーバー：`php artisan --version`、またはエラーの画面の版
-   - まとめて調べるとき：`composer audit`・`npm audit`
-3. **当たるときは版を上げる**：手元で `composer update`（または `npm update`）をして、テストと画面で確かめてから、`composer.json`・`composer.lock` をサーバーへ送る。サーバーでは `composer install --no-dev --optimize-autoloader` の後に、必ず `php artisan config:cache` をやり直す（利用ガイドの deploy.md）。
+   - まとめて調べるとき：`composer audit`。CDN の部品は `composer audit` に出ないので、上の表の版を、公表された脆弱性と見比べる
+3. **当たるときは版を上げる**：手元で `composer update`（CDN の部品は、画面の URL の版と `integrity`）をして、テストと画面で確かめてから、`composer.json`・`composer.lock` をサーバーへ送る。サーバーでは `composer install --no-dev --optimize-autoloader` の後に、必ず `php artisan config:cache` をやり直す（利用ガイドの deploy.md）。
 4. **直った版がまだ無いとき**：その機能を使っている場所（上の表の「主な場所」）を見て、入力の確かめを足す・ルートを止めるなどの回避ができるかを考える。
 
 ## 依存を増やすときの決まり
 
 - Laravel の新しい機能を使い始めるときは、上の表に足す。使うのをやめたら「使っていない主な機能」に移すか、消す。
-- composer・npm のパッケージを足すときは、先に利用者に確認を取る（`CLAUDE.md` の決まり）。足したら、上の表に足す。
+- composer のパッケージや CDN の部品を足すときは、先に利用者に確認を取る（`CLAUDE.md` の決まり）。足したら、上の表に足す。
 - 認証・暗号化・CSRF・セッションのような安全に関わる仕組みは、自分で書かずに Laravel のものを使う。
 
 ## 見直した記録

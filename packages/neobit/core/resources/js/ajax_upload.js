@@ -13,9 +13,8 @@
  * 行の数は組のdata-max（CHILD_TABLESの'max'）までで、超える分は送らずに最後にまとめて知らせる。
  *
  * サーバーへの送信そのものは、WYSIWYGエディタの画像アップロードと共通の
- * upload_request.jsのpostUploadFile()で行う。
+ * window.postUploadFile()（global.js）で行う。
  */
-import { postUploadFile } from '@neobit/upload_request.js';
 
 (() => {
 
@@ -54,7 +53,7 @@ import { postUploadFile } from '@neobit/upload_request.js';
     // 受け付けられればサーバーの応答を、断られればnullを返すPromiseにする。
     // 入れる枠を、受け付けられてから決められるようにするため（まとめて選んだとき）。
     function sendFile(block, file) {
-        return postUploadFile(block.dataset.uploadUrl, block.dataset.field, file)
+        return window.postUploadFile(block.dataset.uploadUrl, block.dataset.field, file)
             .then(({ ok, data }) => {
                 if (! ok) {
                     alert(data.message || 'アップロードに失敗しました。');

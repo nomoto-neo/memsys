@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
 use Neobit\Core\Mail\TemplatedMail;
-use Neobit\Core\Operations\AssetRebuilder;
+use Neobit\Core\Operations\ViewRebuilder;
 use Neobit\Core\Security\FileWatcher;
 use RuntimeException;
 use Symfony\Component\Console\Output\BufferedOutput;
@@ -550,7 +550,7 @@ class FileWatchTest extends TestCase
     {
         // 作り直しが動いている間は、押さえられない。作り直しの途中の仮のディレクトリを拾わないため
         File::ensureDirectoryExists($this->base.'/bootstrap/cache');
-        $rebuilder = new AssetRebuilder($this->base, $this->base.'/public');
+        $rebuilder = new ViewRebuilder($this->base);
         $watcher = $this->watcher();
 
         $this->assertTrue($rebuilder->lock());

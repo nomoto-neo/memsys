@@ -92,12 +92,6 @@ class ErrorPagesTest extends TestCase
         }
     }
 
-    public function test_vite_manifest_is_not_served(): void
-    {
-        // public/.htaccessが入口に回したときと同じく、ほかの無いURLと同じ404になる
-        $this->get('/build/manifest.json')->assertNotFound()->assertSee('ページが見つかりません');
-    }
-
     public function test_error_views_are_added_once_without_dots(): void
     {
         $added = array_filter(config('view.paths'), fn (string $path) => str_ends_with($path, 'error_views'));

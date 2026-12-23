@@ -34,7 +34,6 @@ class NeobitServiceProvider extends ServiceProvider
         'schedule',
         'upload',
         'cleanup',
-        'rebuild',
     ];
 
     /**

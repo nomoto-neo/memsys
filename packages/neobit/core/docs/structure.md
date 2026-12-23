@@ -15,7 +15,8 @@ Laravel の標準の構成に、次のものを足しています。ディレク
 | `app/Enums/`・`code/` | 選択肢の定義。列挙型と、CSV で持つ区分表（[code-table.md](code-table.md)） |
 | `routes/` | 画面の種類ごとのルート（下の「ルートのファイル」） |
 | `resources/views/` | 画面のテンプレート（Blade）。サブディレクトリの分け方は案件ごとに自由。見本のサイトは、管理画面が `admin/`、企業会員が `company/`。どのコーナーからも使う部分ビューは、直下に `_` で始まる名前で置く |
-| `resources/js/` | 画面ごとのスクリプト。足したら `vite.config.js` の一覧にも足す（[blade.md](blade.md)） |
+| `public/js/`・`public/css/` | サイトのスクリプトと CSS。ビルドせずに、`asset_ts()` で読み込む。置き場所は例（[blade.md](blade.md)） |
+| `public/vendor/pkg/` | フレームワークの JS・CSS。`neobit:publish` が写すので、手を入れない（[blade.md](blade.md)） |
 | `resources/mail-templates/` | メールのテンプレート（[mail.md](mail.md)） |
 | `config/neobit.php` | フレームワークの設定。変えられる項目が既定の値のままコメントで並び、案件で変えるものだけを生きた行にする（[settings.md](settings.md)） |
 | `neobit-publish.json` | `php artisan neobit:publish` が、設定の見本とメールのテンプレートを写したときの記録。git で管理し、手で書き換えない（[settings.md](settings.md)） |

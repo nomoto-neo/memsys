@@ -5,7 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', '企業会員') - {{ config('neobit.site.name') }}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-    @vite(['vendor/neobit/core/resources/css/global.css', 'vendor/neobit/core/resources/js/global.js'])
+    {{-- フレームワークの全体の CSS・JS。neobit:publish が public/vendor/pkg/ に写したもの。
+         差し替えた後に古いファイルが使われないよう、更新日時（?ts=）を付けて読み込む --}}
+    <link href="{{ asset_ts('vendor/pkg/css/global.css') }}" rel="stylesheet">
+    <script type="module" src="{{ asset_ts('vendor/pkg/js/global.js') }}"></script>
 {{-- 画面ごとに追加する<head>の中身。layouts/app.blade.phpと同じ考え方 --}}
 @stack('head-extra')
 </head>

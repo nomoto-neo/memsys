@@ -49,7 +49,7 @@
   - `Referrer-Policy`（移動先に渡す URL を絞る）
   - `Strict-Transport-Security`（HTTPS だけで開かせる。本番だけ）
   - `Content-Security-Policy`（読み込んでよい場所を決める）。画面の中に書いたスクリプトや、CDN・Cloudflare Turnstile・郵便番号の検索があるので、最初は報告だけのモードで始めて、止まるものが無いことを確かめてから有効にします。
-- **対応した内容**：`Content-Security-Policy` のほかの4つを、全部の応答に付けました（`SecurityHeaders`。利用ガイドの settings.md）。`Strict-Transport-Security` は、HTTPS で届いたときだけ付きます。Apache が直接返すファイル（`public/build/`・`public/storage/`）には付かないので、そちらは Apache の設定で付けます。
+- **対応した内容**：`Content-Security-Policy` のほかの4つを、全部の応答に付けました（`SecurityHeaders`。利用ガイドの settings.md）。`Strict-Transport-Security` は、HTTPS で届いたときだけ付きます。Apache が直接返すファイル（公開ディレクトリの JS・CSS と `public/storage/`）には付かないので、そちらは Apache の設定で付けます。
 
 ### 4. 一斉メールの配信停止
 

@@ -194,6 +194,17 @@ do
     gone "$f"
 done
 
+# npm と Vite をやめ、JS・CSS はビルドせずに public/vendor/pkg から読み込む。node_modules と public/build は、サーバーで作っていたもの
+gone package.json
+gone package-lock.json
+gone vite.config.js
+gone packages/neobit/core/src/Operations/AssetRebuilder.php
+gone packages/neobit/core/config/neobit/rebuild.php
+gone packages/neobit/core/resources/js/upload_request.js
+gone_dir resources/js
+gone_dir node_modules
+gone_dir public/build
+
 echo "--  消したファイルの確認を終えました（NG が無ければ、残っていません）"
 
 # ---- 2. 最新の版であること ----
@@ -232,8 +243,8 @@ has   packages/neobit/core/resources/css/global.css                     '.invali
 lacks packages/neobit/core/database/migrations/2026_10_13_000000_create_neobit_core_tables.php 'OLD_CODE_TABLE'
 
 # アプリ
-has   vite.config.js                                                    'preserveSymlinks: true'
-has   vite.config.js                                                    'ip_block.js'
+has   public/vendor/pkg/js/global.js                                    'window.postUploadFile'
+has   packages/neobit/core/resources/views/admin/ip_blocks/index.blade.php "asset_ts('vendor/pkg/js/ip_block.js')"
 has   bootstrap/app.php                                                 'RejectBlockedIp::class'
 has   bootstrap/app.php                                                 'RunScheduleOnRequest::class'
 has   routes/admin.php                                                  'FrameworkRoutes::ipBlocks'
@@ -241,9 +252,9 @@ has   routes/admin.php                                                  'Framewo
 has   resources/pdf-sheets/resume_a4.pdf                                '%PDF'
 has   routes/admin.php                                                  'FrameworkRoutes::operationLogs'
 has   config/neobit.php                                                 "'operation_log' => ["
-has   resources/views/layouts/admin.blade.php                           'vendor/neobit/core/resources/css/global.css'
-has   resources/views/layouts/app.blade.php                             'vendor/neobit/core/resources/css/global.css'
-has   resources/views/layouts/company.blade.php                         'vendor/neobit/core/resources/css/global.css'
+has   resources/views/layouts/admin.blade.php                           "asset_ts('vendor/pkg/css/global.css')"
+has   resources/views/layouts/app.blade.php                             "asset_ts('vendor/pkg/css/global.css')"
+has   resources/views/layouts/company.blade.php                         "asset_ts('vendor/pkg/css/global.css')"
 has   config/neobit.php                                                 "'code_table' => ["
 lacks config/neobit.php                                                 'code_table_merge'
 has   app/Models/Staff.php                                              'public static function nameOptions('
@@ -317,7 +328,7 @@ has   packages/neobit/core/src/Seo/RedirectChecker.php                  'final c
 has   packages/neobit/core/src/Http/Middleware/ApplyRedirects.php       'class ApplyRedirects'
 has   packages/neobit/core/src/Http/Controllers/RedirectController.php  'class RedirectController'
 has   packages/neobit/core/resources/js/redirects.js                    'data-redirect-row'
-has   vite.config.js                                                    'redirects.js'
+has   packages/neobit/core/resources/views/admin/redirects/index.blade.php "asset_ts('vendor/pkg/js/redirects.js')"
 has   bootstrap/app.php                                                 'ApplyRedirects::class'
 has   routes/admin.php                                                  'FrameworkRoutes::redirects'
 has   app/Providers/AppServiceProvider.php                              "'redirect' => Redirect::class"
@@ -348,7 +359,7 @@ lacks config/neobit.php                                                 "'robots
 lacks public/.htaccess                                                  'Redirect Trailing Slashes'
 has   packages/neobit/core/src/Crud/FormFlow.php                        'saveChildTables'
 has   packages/neobit/core/resources/js/repeatable_group.js             'repeatable_template'
-has   vite.config.js                                                    'repeatable_group.js'
+has   resources/views/admin/news/create.blade.php                       "asset_ts('vendor/pkg/js/repeatable_group.js')"
 has   app/Http/Controllers/Admin/NewsController.php                     'CHILD_TABLES'
 has   packages/neobit/core/src/Csv/CsvWriter.php                       'final class CsvWriter'
 has   packages/neobit/core/src/Csv/CsvDownload.php                     'CsvWriter::download('
@@ -406,10 +417,13 @@ has   database/migrations/2026_09_23_190011_create_t_news_attachments_table.php 
 has   database/migrations/2026_10_05_145301_create_t_companies_table.php "'ceo_name'"
 has   resources/views/layouts/admin.blade.php                           'bootstrap-icons@1.11.3'
 has   resources/views/admin/_menu.blade.php                             'bi-house-door'
-has   packages/neobit/core/src/Operations/AssetRebuilder.php            'build_next'
+has   packages/neobit/core/src/Operations/ViewRebuilder.php             'final class ViewRebuilder'
 has   packages/neobit/core/src/Console/Rebuild.php                      'neobit:rebuild'
 has   packages/neobit/core/src/Console/Rebuild.php                      '{--force'
-has   packages/neobit/core/config/neobit/rebuild.php                    'REBUILD_NPM'
+lacks config/neobit.php                                                 "'rebuild' => ["
+lacks public/.htaccess                                                  'build/manifest'
+has   packages/neobit/core/src/Operations/PackagePublisher.php          "ASSET_DIR = 'vendor/pkg'"
+has   resources/views/layouts/app.blade.php                             "asset_ts('vendor/pkg/js/global.js')"
 has   config/view.php                                                   'check_cache_timestamps'
 has   packages/neobit/core/src/Security/BasicAuth.php                   "'app/basic_auth'"
 has   packages/neobit/core/src/Security/FileWatcher.php                 "'app/file_watch/approval.json'"
@@ -422,7 +436,7 @@ has   packages/neobit/core/resources/js/admin_layout.js                 'neobit.
 has   resources/views/layouts/admin.blade.php                           'data-nb-sidebar-toggle'
 has   resources/views/layouts/admin.blade.php                           'data-nb-font-size-select'
 has   resources/views/admin/_menu.blade.php                             'name="nb-menu"'
-has   vite.config.js                                                    'admin_layout.js'
+has   resources/views/layouts/admin.blade.php                           "asset_ts('vendor/pkg/js/admin_layout.js')"
 lacks packages/neobit/core/resources/views/admin/operation_logs/index.blade.php 'content-width'
 has   config/site_contact.php                                           "'staff_email'"
 has   config/site_login.php                                             "'identity_check_column'"
@@ -442,7 +456,6 @@ has   packages/neobit/core/resources/error_views/errors/419.blade.php   '有効�
 has   packages/neobit/core/resources/error_views/errors/4xx.blade.php   'getStatusCode()'
 has   packages/neobit/core/resources/error_views/errors/5xx.blade.php   'getStatusCode()'
 has   packages/neobit/core/src/NeobitServiceProvider.php                "'/resources/error_views'"
-has   public/.htaccess                                                  'RewriteRule ^build/manifest\.json$ index.php [L]'
 has   packages/neobit/core/src/Http/Controllers/HealthCheckController.php 'class HealthCheckController'
 has   packages/neobit/core/src/Routing/FrameworkRoutes.php              'public static function health('
 has   bootstrap/app.php                                                 "FrameworkRoutes::health('/up')"

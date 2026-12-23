@@ -2,7 +2,9 @@
 
 @push('head-extra')
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    @vite(['vendor/neobit/core/resources/js/passkeys.js'])
+    {{-- パスキー（@simplewebauthn/browser） --}}
+    <script src="https://cdn.jsdelivr.net/npm/@simplewebauthn/browser@13.3.0/dist/bundle/index.umd.min.js" integrity="sha384-DnjEgzmDuatj/e2GTxbXmPijf7QyPvp8oAnvlWOqOqfMGekoIyImmgeJ+CxrALC7" crossorigin="anonymous"></script>
+    <script type="module" src="{{ asset_ts('vendor/pkg/js/passkeys.js') }}"></script>
 @endpush
 
 @section('content')

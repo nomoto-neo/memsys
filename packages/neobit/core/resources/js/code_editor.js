@@ -14,8 +14,10 @@
  * 変更があるかどうかは、画面を開いた時点の行の内容（並び順を含む）と、今の内容を
  * 比べて判断する。検証エラーで戻ってきた画面（data-unsaved="1"）は、保存して
  * いない内容を表示しているので、最初から変更ありとして扱う。
+ *
+ * SortableJSは、画面がこのファイルより前にCDNから読み込む（window.Sortableにできる）。
  */
-import Sortable from 'sortablejs';
+const { Sortable } = window;
 
 const form = document.getElementById('code-form');
 const rows = document.getElementById('code-rows');

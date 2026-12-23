@@ -12,7 +12,7 @@
  *   summernoteが動かないという報告がある
  * - summernoteのCSS・JavaScript(Bootstrap 5用のsummernote-bs5)と日本語の
  *   言語ファイル。画面の@push('head-extra')でCDNから読み込む
- * - vite.config.jsのinputにこのファイルを追加する
+ * - このファイルは、summernoteの後に画面から読み込む
  *
  * エディタに挿入した画像は、一覧用画像などと同じAjaxアップロード
  * (textareaのdata-upload-url)へ送る。fieldにはtextareaのname(例: body)を
@@ -21,12 +21,10 @@
  * 入れる(正式な保存先へ移すのは、登録/更新の確定時。詳しくは
  * Neobit\Core\Upload\AjaxFileUploadの「WYSIWYG欄の画像」参照)。
  *
- * ツールバーなどを変えたいときは、このファイルをアプリのresources/js/へコピーして直し、
- * vite.config.jsと画面の@vite()をコピーのほうへ向ける。アップロードの送信は
- * @neobit/upload_request.js（vite.config.jsで決めた、フレームワークのスクリプトの場所）から
- * 読み込んでいるので、コピーしてもそのまま動く。
+ * ツールバーなどを変えたいときは、このファイルをサイトのpublic/js/へコピーして直し、
+ * 画面の読み込みをコピーのほうへ向ける。アップロードの送信はglobal.jsが置く
+ * window.postUploadFile()を使っているので、コピーしてもそのまま動く。
  */
-import { postUploadFile } from '@neobit/upload_request.js';
 
 // エディタで選べる画像の種類。サーバー側の許可
 // (config/neobit.phpのuploadの節のimage_types)に合わせている。最終的な判定は
@@ -66,7 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 // 取り除くので、画像が黙って消える。
                 onImageUpload(files) {
                     Array.from(files).forEach((file) => {
-                        postUploadFile(uploadUrl, field, file)
+                        window.postUploadFile(uploadUrl, field, file)
                             .then(({ ok, data }) => {
                                 if (! ok) {
                                     alert(data.message || 'アップロードに失敗しました。');

@@ -6,8 +6,9 @@
  * HtmlSanitizer)とBlade(textareaのclass="wysiwyg"・data-upload-url)は、どちらの
  * エディタでも同じまま使える。
  *
- * SunEditorはnpmのパッケージ(suneditor。MITライセンス)で、ほかのパッケージにもjQueryにも
- * 頼らない。見た目のCSSもここで読み込むので、画面には@viteでこのファイルを書くだけでよい。
+ * SunEditor(MITライセンス)は、ほかのライブラリにもjQueryにも頼らない。本体・見た目のCSS・日本語の
+ * 言語ファイルは、画面の@push('head-extra')でCDNから読み込み、このファイルはその後に読み込む。
+ * CDNの本体はwindow.SUNEDITOR、日本語はwindow.SUNEDITOR_LANG.jaにできる。
  *
  * エディタに挿入した画像は、一覧用画像などと同じAjaxアップロード
  * (textareaのdata-upload-url)へ送る。fieldにはtextareaのname(例: body)を
@@ -16,52 +17,34 @@
  * 入れる(正式な保存先へ移すのは、登録/更新の確定時。詳しくは
  * Neobit\Core\Upload\AjaxFileUploadの「エディタの欄の画像」参照)。
  *
- * ツールバーなどを変えたいときは、このファイルをアプリのresources/js/へコピーして直し、
- * vite.config.jsと画面の@vite()をコピーのほうへ向ける。アップロードの送信は
- * @neobit/upload_request.js（vite.config.jsで決めた、フレームワークのスクリプトの場所）から
- * 読み込んでいるので、コピーしてもそのまま動く。
+ * ツールバーなどを変えたいときは、このファイルをサイトのpublic/js/へコピーして直し、
+ * 画面の読み込みをコピーのほうへ向ける。アップロードの送信はglobal.jsが置く
+ * window.postUploadFile()を使っているので、コピーしてもそのまま動く。
  */
-import suneditor from 'suneditor';
-import {
-    align,
-    backgroundColor,
-    blockquote,
-    blockStyle,
-    fontColor,
-    hr,
-    image,
-    link,
-    list_bulleted,
-    list_numbered,
-    table,
-} from 'suneditor/plugins';
-import ja from 'suneditor/langs/ja';
-import 'suneditor/css/editor';
-import 'suneditor/css/contents';
-import { postUploadFile } from '@neobit/upload_request.js';
+const { plugins } = window.SUNEDITOR;
 
 /*
  * エディタに入れる機能と、ツールバーの並び。
  *
  * SunEditorは、使う機能(プラグイン)を選んで組む。太字や元に戻すのような基本のボタンは
  * 本体に入っていて、PLUGINSに書くのは、見出し・表・画像のような追加の機能だけ。
- * 機能を足すときは、上のimportとPLUGINSに足し、TOOLBARにボタンの名前を足す。
+ * 機能を足すときは、PLUGINSに足し、TOOLBARにボタンの名前を足す。CDNの本体には、全部の機能が入っている。
  * 本文に新しいタグや属性が出るようになるので、Neobit\Core\Upload\HtmlSanitizerの許可も合わせる。
  * 動画の埋め込み(video)は入れていない。SunEditorは動画をpositionの指定で配置するが、
  * HtmlSanitizerがstyleのpositionを許可していないので、保存すると崩れるため。
  */
 const PLUGINS = [
-    blockStyle,
-    fontColor,
-    backgroundColor,
-    align,
-    list_bulleted,
-    list_numbered,
-    link,
-    image,
-    table,
-    blockquote,
-    hr,
+    plugins.blockStyle,
+    plugins.fontColor,
+    plugins.backgroundColor,
+    plugins.align,
+    plugins.list_bulleted,
+    plugins.list_numbered,
+    plugins.link,
+    plugins.image,
+    plugins.table,
+    plugins.blockquote,
+    plugins.hr,
 ];
 
 const TOOLBAR = [
@@ -105,7 +88,7 @@ function createImageUploader(uploadUrl, field) {
 
         try {
             for (const file of Array.from(info.files)) {
-                const { ok, data } = await postUploadFile(uploadUrl, field, file);
+                const { ok, data } = await window.postUploadFile(uploadUrl, field, file);
 
                 if (! ok) {
                     $.ui.alertOpen(data.message || 'アップロードに失敗しました。', 'error');
@@ -137,12 +120,12 @@ function createImageUploader(uploadUrl, field) {
 
 document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('textarea.wysiwyg').forEach((textarea) => {
-        const editor = suneditor.create(textarea, {
+        const editor = window.SUNEDITOR.create(textarea, {
             plugins: PLUGINS,
             buttonList: TOOLBAR,
-            // ボタンの説明やメニューを日本語にする。ほかの言語にするときは、上のimportの
-            // ファイル(langs/ja)を、その言語のものに差し替える。
-            lang: ja,
+            // ボタンの説明やメニューを日本語にする。ほかの言語にするときは、画面でCDNから読み込む
+            // 言語ファイル(src/langs/ja.js)と、ここの名前(ja)を、その言語のものに差し替える。
+            lang: window.SUNEDITOR_LANG.ja,
             minHeight: '250px',
             image: {
                 acceptedFormats: ACCEPT_IMAGE_TYPES,

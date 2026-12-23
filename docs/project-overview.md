@@ -22,7 +22,7 @@ memsys は、ネオビットフレームワークの見本のサイト。ネオ�
 
 そのほかに使っているもの。
 
-- DB は MariaDB。CSS は Bootstrap（CDN）、JavaScript と CSS のまとめは Vite
+- DB は MariaDB。CSS は Bootstrap（CDN）。JavaScript と CSS はビルドせず、npm と Vite は使わない
 - テストは PHPUnit、整形は Laravel Pint
 
 ## ログインする人
@@ -49,7 +49,8 @@ Laravel の標準の構成に、次のものを足している（各ディレク
 | `routes/` | 画面の種類ごとのルート。`web.php`（訪問者と個人会員）・`company.php`（企業会員）・`admin.php`（管理画面）・`pages.php`（固定ページ。最後に読む）。頭の URL・名前・ミドルウェアは `bootstrap/app.php` が付ける |
 | `app/Enums/`・`code/` | 選択肢の定義。列挙型と、CSV で持つコード表 |
 | `resources/views/` 直下の `_` で始まるビュー | どのコーナーからも使う部分ビュー |
-| `resources/js/` | 画面ごとの JavaScript。足したら `vite.config.js` の一覧にも足す。フレームワークのスクリプトと CSS は `packages/neobit/core/resources/` にあり、`vite.config.js` には `vendor/neobit/core/` の下のパスで書く |
+| `public/js/` | 画面ごとの JavaScript。ビルドせずに、`asset_ts()` で読み込む |
+| `public/vendor/pkg/` | フレームワークの JS・CSS。元は `packages/neobit/core/resources/` にあり、`php artisan neobit:publish` が写す。手を入れない |
 | `resources/mail-templates/` | メールのテンプレート |
 | `docs/` | このプロジェクトの文書（下の「文書」） |
 | `tools/` | 開発の道具。使い方は、利用ガイドの tools.md |
@@ -85,11 +86,12 @@ Laravel の標準の構成に、次のものを足している（各ディレク
 | `docs/pdf-writer-spec.md` | PDF のデータを作る `PdfWriter` と、メールにデータで添付する形の仕様メモ |
 | `docs/package-publish-spec.md` | 設定の見本とメールのテンプレートを写し、フレームワークの更新を `.pkgnew` で見比べる `neobit:publish` の仕様メモ |
 | `docs/table2draft-spec.md` | テーブルからコーナーの下書き（コントローラー・モデル・入力欄の画面）を書き出す `tools/table2draft.php` の仕様メモ |
-| `docs/error-pages-spec.md` | エラーの画面を日本語の独自の画面にし、メンテナンス中の画面とそろえ、`/build/manifest.json` を外から読めなくした仕様メモ |
+| `docs/error-pages-spec.md` | エラーの画面を日本語の独自の画面にし、メンテナンス中の画面とそろえた仕様メモ |
 | `docs/public-files-direct-spec.md` | 公開ディレクトリに実在する HTML と古い PHP を、入口の見張りの後、Laravel を起動せずに返す形と、リダイレクトの確かめを減らした仕様メモ |
 | `docs/form-hash-spec.md` | 同じレコードを2つの画面で編集したときに、後から保存したほうが先の保存を消さないよう `FormFlow` が断る仕組み（`__form_hash`）の仕様メモ |
 | `docs/list-per-page-spec.md` | 一覧の1ページの件数を、定数 `PER_PAGE_OPTIONS` の選択肢から選べるようにした形（選択肢が1つなら固定）の仕様メモ |
 | `docs/asset-ts-spec.md` | デザイナーが置くサイトの CSS・JS を、ビルドせずに公開ディレクトリから読み込み、更新日時を付けるヘルパー `asset_ts()` の仕様メモ |
+| `docs/drop-npm-spec.md` | npm と Vite をやめ、フレームワークの JS・CSS を `neobit:publish` で `public/vendor/pkg/` へ写し、ビルドせずに `asset_ts()` で読み込む形にした仕様メモ |
 | `docs/[スラッグ]-spec.md` | 機能ごとの仕様メモ。上の表に無いものも、この名前で置いてある。機能の実装の流れ（`CLAUDE.md`）で、実装の後に書く |
 | `docs/packaging-plan.md` | フレームワークをパッケージに分ける計画書。方針と、段階ごとの状態 |
 | `docs/prompt/` | 機能の実装プロンプト（依頼の内容）。git で管理しない |

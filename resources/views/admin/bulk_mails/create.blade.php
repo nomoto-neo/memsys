@@ -6,7 +6,7 @@
 --}}
 @push('head-extra')
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    @vite(['vendor/neobit/core/resources/js/ajax_upload.js'])
+    <script type="module" src="{{ asset_ts('vendor/pkg/js/ajax_upload.js') }}"></script>
 @endpush
 
 @section('content')

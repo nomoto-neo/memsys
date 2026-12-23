@@ -125,7 +125,7 @@ cron と違うところは、次のとおりです。
 | コマンド | 何をするか | 書き方 |
 |---|---|---|
 | `neobit:file-watch` | 改ざん監視 | [file-watch.md](file-watch.md) の「サーバーの設定」 |
-| `neobit:rebuild` | 画面と JS・CSS の作り直し | [deploy.md](deploy.md) の「画面と JS・CSS の作り直し」 |
+| `neobit:rebuild` | 画面の作り直し | [deploy.md](deploy.md) の「画面の作り直し」 |
 
 - スケジューラーの予定ではないので、cron を動かせないサーバー（`CRON_ENABLED=false`）では、アクセスを契機にしても動きません。
 

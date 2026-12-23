@@ -6,7 +6,7 @@
 @extends(config('neobit.layouts.admin'))
 
 @push('head-extra')
-@vite(['vendor/neobit/core/resources/js/ip_block.js'])
+<script type="module" src="{{ asset_ts('vendor/pkg/js/ip_block.js') }}"></script>
 @endpush
 
 @section('content')

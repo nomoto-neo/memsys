@@ -12,7 +12,7 @@ use Tests\TestCase;
 class CommonCssTest extends TestCase
 {
     /** 共通のCSSを読み込む<link>の形 */
-    private const CSS_LINK = '#<link[^>]+/build/assets/global-[^"]+\.css#';
+    private const CSS_LINK = '#<link[^>]+/vendor/pkg/css/global\.css\?ts=\d+#';
 
     public function test_every_layout_loads_the_common_css(): void
     {

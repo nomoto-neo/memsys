@@ -11,7 +11,8 @@
 
 @push('head-extra')
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    @vite(['vendor/neobit/core/resources/js/ajax_upload.js', 'resources/js/contact_form.js'])
+    <script type="module" src="{{ asset_ts('vendor/pkg/js/ajax_upload.js') }}"></script>
+    <script type="module" src="{{ asset_ts('js/contact_form.js') }}"></script>
 @endpush
 
 @section('content')
@@ -62,7 +63,7 @@
 
             <div class="mb-3">
                 <label for="zip" class="form-label">郵便番号 {!! $required['zip'] !!}</label>
-                {{-- resources/js/contact_form.jsが、入力のたびに数字だけを
+                {{-- public/js/contact_form.jsが、入力のたびに数字だけを
                      取り出して7桁で自動的にハイフンを差し込み、7桁になった
                      時点の値が前回と違っていれば住所を検索して都道府県・
                      市区町村名・その他住所へ自動入力する。 --}}
@@ -122,7 +123,7 @@
 
             <div class="mb-3 form-check">
                 {{-- チェックすると「確認画面へ進む」ボタンが有効になる
-                     （resources/js/contact_form.js）。JavaScriptが動かない
+                     （public/js/contact_form.js）。JavaScriptが動かない
                      環境でも初期状態が正しくなるよう、ボタンのdisabledは
                      JavaScript任せにせずここでも$inputの値から出している
                      （下のボタン参照）。 --}}

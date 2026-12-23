@@ -25,7 +25,7 @@ use Symfony\Component\HttpFoundation\Response;
  * 制限の間も通すパスは、アプリが設定のneobit.security.maintenance_open_pathsに書く。管理画面（設定のneobit.route.admin_pathの下）と、
  * アップロードしたファイル（uploads/*）は、書かなくてもいつも通す。管理画面には管理画面の制限（RestrictAdminAccess）だけを掛けるためと、
  * 管理画面の入力や詳細でファイルを出すため。ファイルのルートは、見せてよい人かを自分で確かめるので、通しても見られる人は変わらない。
- * Apacheが直接返すファイル（public/build/・public/storage/）は、ここを通らないので止まらない。
+ * Apacheが直接返すファイル（公開ディレクトリのJS・CSS・画像と、public/storage/）は、ここを通らないので止まらない。
  * コマンドも通らないので、スケジューラーとキューは、制限の間も動く。
  *
  * 判断は、入口の見張りと同じもの（Neobit\Core\Security\Gatekeeper）を使う。見張りが掛かっていない環境や、

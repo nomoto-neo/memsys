@@ -1,7 +1,8 @@
 @extends('layouts.admin')
 
 @push('head-extra')
-@vite(['resources/js/sortable.js'])
+{{-- SortableJS --}}
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js" integrity="sha384-DgmC6Xe2bSN2WjTDXzWYbUbxyhNP+NNkGDR/g78pCXV7E7rcVTGxVg0uIVCUUcBc" crossorigin="anonymous"></script>
 @endpush
 
 @section('content')

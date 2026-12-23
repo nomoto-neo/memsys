@@ -124,7 +124,7 @@ private function prepareInput(array $validated): array
       }
   }
   ```
-- アップロード欄のある画面（新規登録・編集）は、`@push('head-extra')` で CSRF の `<meta>` と `vendor/neobit/core/resources/js/ajax_upload.js` を読み込みます。
+- アップロード欄のある画面（新規登録・編集）は、`@push('head-extra')` で CSRF の `<meta>` と `ajax_upload.js` を読み込みます（`<script type="module" src="{{ asset_ts('vendor/pkg/js/ajax_upload.js') }}"></script>`）。
 - **WYSIWYG**：`<textarea class="wysiwyg" data-upload-url="...">` を置き、`wysiwyg_suneditor.js` か `wysiwyg_summernote.js` を読み込みます（どちらでもサーバー側は同じ）。確認・詳細画面では `{!! safe_html($input['body']) !!}` で表示します。
 - **エディタは、1つの画面に1種類だけ読み込みます**。どちらのスクリプトも `textarea.wysiwyg` を探して置き換えるので、両方を読み込むとぶつかります。見本のサイトでは、ニュースの本文を summernote、固定ページの本文を SunEditor にして、両方の動作の見本にしています。
 
@@ -133,26 +133,30 @@ private function prepareInput(array $validated): array
 **ファイル**：`packages/neobit/core/resources/js/wysiwyg_suneditor.js`・`packages/neobit/core/resources/css/wysiwyg_suneditor_content.css`　**実例**：固定ページ（`Admin\PageController`・`PageController`、画面は `admin/pages/`・`pages/show.blade.php`）
 
 ```blade
-{{-- 入力の画面。エディタの見た目のCSSは、JSが一緒に読み込む --}}
+{{-- 入力の画面。SunEditorの本体・見た目のCSS・日本語をCDNから読み込み、その後にwysiwyg_suneditor.jsを置く --}}
 @push('head-extra')
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    @vite(['vendor/neobit/core/resources/js/wysiwyg_suneditor.js'])
+    <link href="https://cdn.jsdelivr.net/npm/suneditor@3.3.3/dist/suneditor.min.css" rel="stylesheet" integrity="sha384-IMZIeY98bvCHTmpZjlRi6AmVK53d8djAjSNN00E7MAgnduex6dnFP+iKeqLMfUN4" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/suneditor@3.3.3/dist/suneditor.min.js" integrity="sha384-+DNGn9n/cx6z4aitvza0IT14sQIAa0eutzFK+3Bi0Y8wlAmUl7jz8+2KKi64Pznm" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/suneditor@3.3.3/src/langs/ja.js" integrity="sha384-xBFQPwu0bnjDqdeyUM8aOM4x8b2rf4AfYjtBYGGA2/TeYDvng9VEWbra2rO+ZuMH" crossorigin="anonymous"></script>
+    <script type="module" src="{{ asset_ts('vendor/pkg/js/wysiwyg_suneditor.js') }}"></script>
 @endpush
 
 {{-- 表示の画面（確認・詳細・訪問者の側）。本文を class="sun-editor-editable" で囲む --}}
 @push('head-extra')
-    @vite(['vendor/neobit/core/resources/css/wysiwyg_suneditor_content.css'])
+    <link href="https://cdn.jsdelivr.net/npm/suneditor@3.3.3/dist/suneditor-contents.min.css" rel="stylesheet" integrity="sha384-zE97UsWNINiMUzzyqEsCR2ZNwvJw3X8QcXa7wdQ1evU1jIW5PutvvE38U1ClrDgW" crossorigin="anonymous">
+    <link href="{{ asset_ts('vendor/pkg/css/wysiwyg_suneditor_content.css') }}" rel="stylesheet">
 @endpush
 
 <div class="wysiwyg-content sun-editor-editable">{!! safe_html($page->body) !!}</div>
 ```
 
-- **パッケージは `suneditor`（3版）** です。MIT ライセンスで、ほかのパッケージにも jQuery にも頼りません。案件ごとにライセンスを確かめたり、キーを入れたりする必要はありません。
+- **SunEditor（3版）を CDN から読み込みます**。全部の機能が入った版です。MIT ライセンスで、ほかのパッケージにも jQuery にも頼りません。案件ごとにライセンスを確かめたり、キーを入れたりする必要はありません。
 - **使う機能は、自分で選んで組みます**。入れる機能は `wysiwyg_suneditor.js` の冒頭の `PLUGINS`、ツールバーの並びは `TOOLBAR` です。変えるときは、スクリプトをアプリへコピーして直します（下の「エディタのスクリプトを変えるとき・選ぶとき」）。太字や元に戻すのような基本のボタンは本体に入っているので、`PLUGINS` に書くのは、見出し・表・画像のような追加の機能だけです。
 - **機能を足したら、`HtmlSanitizer` の許可も合わせます**。本文に新しいタグや属性が出るようになるためです。動画の埋め込み（`video`）は、配置に使う `style` の `position` を `HtmlSanitizer` が許可していないので、入れていません。
 - **画像は、アップロードするか、URL を指定して入れます**。ファイルを選んだとき（ボタン・ドラッグ＆ドロップ・貼り付け）は、`onImageUploadBefore` がほかのエディタと同じ送り先へ送ります。URL を指定したときは何も送らず、その URL のまま本文に入ります。URL で入れた画像は、保存先へ移しも消しもしません（`AjaxFileUpload` が扱うのは、`src` が一時ファイルかそのレコードの保存先の画像だけです）。大きさ・配置・キャプション・代替テキストは、画像の画面で決められます。
-- **表示は日本語です**。同梱の翻訳（`suneditor/langs/ja`）を読み込んでいます。
-- **表示の画面には、表示用の CSS が要ります**。SunEditor は、画像の回り込みや表の罫線を、クラス（`se-component`・`__se__float-left` など）で保存します。`class="sun-editor-editable"` で囲んで `wysiwyg_suneditor_content.css` を読み込むと、エディタの中と同じ見た目になります。書体・文字の大きさ・色は、表示する画面のものに合わせてあります。summernote は見た目を `style` 属性で保存するので、この CSS は要りません。
+- **表示は日本語です**。同梱の翻訳（`src/langs/ja.js`）を CDN から読み込んでいます。
+- **表示の画面には、表示用の CSS が要ります**。SunEditor は、画像の回り込みや表の罫線を、クラス（`se-component`・`__se__float-left` など）で保存します。`class="sun-editor-editable"` で囲んで、CDN の `suneditor-contents.min.css` と `wysiwyg_suneditor_content.css` を読み込むと、エディタの中と同じ見た目になります。書体・文字の大きさ・色は、表示する画面のものに合わせてあります。summernote は見た目を `style` 属性で保存するので、この CSS は要りません。
 - **保存のときに、`data-se-` で始まる属性は消えます**。SunEditor が画像に付ける管理用の属性で、`HtmlSanitizer` が取り除きます。表示にも、編集し直すときにも影響しません。
 
 ## エディタのスクリプトを変えるとき・選ぶとき
@@ -161,19 +165,19 @@ private function prepareInput(array $validated): array
 
 **ツールバーや使う機能を変えるとき**は、アプリへコピーして直します。
 
-1. `vendor/neobit/core/resources/js/wysiwyg_suneditor.js` を、アプリの `resources/js/` へコピーして直す
-2. `vite.config.js` の `input` と、画面の `@vite()` を、コピーのほうへ書き換える
+1. `public/vendor/pkg/js/wysiwyg_suneditor.js` を、サイトの `public/js/` へコピーして直す。`public/vendor/pkg/` の中は、`neobit:publish` が上書きするので直さない
+2. 画面の読み込みを、コピーのほうへ書き換える（`asset_ts('js/wysiwyg_suneditor.js')`）
 
-アップロードの送信は `@neobit/upload_request.js` から読み込んでいます。`@neobit` は `vite.config.js` で決めたフレームワークのスクリプトの場所なので、コピーしてもそのまま動きます。コピーした後は、フレームワークを更新しても、そのスクリプトには直しが届きません。
+アップロードの送信は、`global.js` が置く `window.postUploadFile()` を使っているので、コピーしてもそのまま動きます。コピーした後は、フレームワークを更新しても、そのスクリプトには直しが届きません。
 
 **使わないエディタは、外せます**。どちらも使わないサイトは、両方を外します。
 
 | 使わないエディタ | 外すもの |
 |---|---|
-| SunEditor | `package.json` の `suneditor`、`vite.config.js` の `input` の `wysiwyg_suneditor.js`・`wysiwyg_suneditor_content.css` |
-| summernote | `vite.config.js` の `input` の `wysiwyg_summernote.js`、画面で CDN から読み込んでいる summernote の行。jQuery を使う画面がほかに無ければ、レイアウトの jQuery も |
+| SunEditor | 画面で CDN から読み込んでいる SunEditor の行と、`wysiwyg_suneditor.js`・`wysiwyg_suneditor_content.css` の行 |
+| summernote | 画面で CDN から読み込んでいる summernote の行と、`wysiwyg_summernote.js` の行。jQuery を使う画面がほかに無ければ、レイアウトの jQuery も |
 
-SunEditor は npm のパッケージなので、`package.json` から外したのに `vite.config.js` に `wysiwyg_suneditor.js` が残っていると、`npm run build` が失敗します。両方を合わせて外します。summernote は CDN から読み込むので、`package.json` には関係しません。
+どちらも画面の読み込みの行を消すだけです。`public/vendor/pkg/` のファイルは残っていてもかまいません。
 
 ## 固定ページの URL
 

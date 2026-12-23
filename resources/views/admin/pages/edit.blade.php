@@ -3,7 +3,11 @@
 {{-- create.blade.phpと同じ理由・同じ仕組み。 --}}
 @push('head-extra')
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    @vite(['vendor/neobit/core/resources/js/wysiwyg_suneditor.js'])
+    {{-- SunEditor --}}
+    <link href="https://cdn.jsdelivr.net/npm/suneditor@3.3.3/dist/suneditor.min.css" rel="stylesheet" integrity="sha384-IMZIeY98bvCHTmpZjlRi6AmVK53d8djAjSNN00E7MAgnduex6dnFP+iKeqLMfUN4" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/suneditor@3.3.3/dist/suneditor.min.js" integrity="sha384-+DNGn9n/cx6z4aitvza0IT14sQIAa0eutzFK+3Bi0Y8wlAmUl7jz8+2KKi64Pznm" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/suneditor@3.3.3/src/langs/ja.js" integrity="sha384-xBFQPwu0bnjDqdeyUM8aOM4x8b2rf4AfYjtBYGGA2/TeYDvng9VEWbra2rO+ZuMH" crossorigin="anonymous"></script>
+    <script type="module" src="{{ asset_ts('vendor/pkg/js/wysiwyg_suneditor.js') }}"></script>
 @endpush
 
 @section('content')

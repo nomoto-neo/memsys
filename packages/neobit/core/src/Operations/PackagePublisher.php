@@ -5,7 +5,7 @@ namespace Neobit\Core\Operations;
 use RuntimeException;
 
 /**
- * パッケージのファイル（設定の見本とメールのテンプレート）を、案件へ写す。php artisan neobit:publishから呼ぶ。
+ * パッケージのファイル（設定の見本・メールのテンプレート・JSとCSS）を、案件へ写す。php artisan neobit:publishから呼ぶ。
  * フレームワークを更新したときに、パッケージの変更を案件へ取り込みやすくするため。
  *
  * ■ 判断（RPMの%config(noreplace)と同じ考え方）
@@ -17,6 +17,12 @@ use RuntimeException;
  * - 記録に無い（初めて写す）ときは、案件のファイルが無ければ写し、違えば.pkgnewを置く
  * - パッケージから無くなったファイルは、案件の写しを消さずに知らせる。案件のコードが名前で使っているかもしれないため
  * 案件のファイルがパッケージと同じになったら、残っている.pkgnewは要らないので消す。
+ *
+ * ■ JSとCSS
+ * パッケージのresources/js・resources/cssを、公開ディレクトリのASSET_DIRへ写す。画面はそこからビルドせずに読み込む。
+ * 案件は手を入れない前提なので、中身が違えば毎回上書きし、パッケージから無くなったファイルは写しも消す。
+ * 記録は付けない。手を入れたいときは、サイトのJSとして別の場所に写して使う。
+ * 中身が同じファイルは書き直さない。改ざん監視に、変わっていないファイルを更新として拾わせないため。
  *
  * ■ ハッシュ
  * 改行を\nにそろえてから取る。Windowsのgitが改行をCRLFにして取り出しても、手を入れたとみなさないため。
@@ -46,6 +52,12 @@ final class PackagePublisher
     /** メールのテンプレートの置き場所。案件とパッケージで同じパス */
     private const MAIL_TEMPLATE_DIR = 'resources/mail-templates';
 
+    /** JSとCSSの写し先（公開ディレクトリの下）。URLにフレームワークの名前を出さないため、pkgにしている */
+    public const ASSET_DIR = 'vendor/pkg';
+
+    /** 写すJSとCSSのディレクトリ。パッケージのresourcesの下と、ASSET_DIRの下で同じ名前 */
+    private const ASSET_TYPES = ['js', 'css'];
+
     // ---- 結果の種類 ----
 
     /** 案件に無かったので写した */
@@ -63,19 +75,28 @@ final class PackagePublisher
     /** パッケージから無くなった。案件の写しは消さない */
     public const GONE = 'gone';
 
+    /** パッケージから無くなったJSとCSSの写しを消した */
+    public const REMOVED = 'removed';
+
     // ---- 違い ----
 
     /** 違いの前後に出す、変わっていない行の数 */
     private const DIFF_CONTEXT = 3;
 
+    /** 公開ディレクトリ */
+    private readonly string $publicPath;
+
     /**
      * @param  string  $basePath  案件の直下
      * @param  string  $packagePath  パッケージの直下
+     * @param  string|null  $publicPath  公開ディレクトリ。省くと案件の直下のpublic
      */
     public function __construct(
         private readonly string $basePath,
         private readonly string $packagePath,
+        ?string $publicPath = null,
     ) {
+        $this->publicPath = $publicPath ?? $basePath.'/public';
     }
 
     /**
@@ -132,7 +153,57 @@ final class PackagePublisher
 
         $this->writeRecord($record);
 
+        return $results + $this->publishAssets();
+    }
+
+    /**
+     * JSとCSSを公開ディレクトリへ写す。中身が違うものだけを上書きし、パッケージから無くなったものは消す。
+     *
+     * @return array<string, string> 案件の公開ディレクトリのパス（public/からの表示） => 結果の種類
+     */
+    private function publishAssets(): array
+    {
+        $results = [];
+        foreach (self::ASSET_TYPES as $type) {
+            $sourceDir = $this->packagePath.'/resources/'.$type;
+            $targetDir = $this->publicPath.'/'.self::ASSET_DIR.'/'.$type;
+            $sources = is_dir($sourceDir) ? $this->filesIn($sourceDir) : [];
+
+            // 無いものは写し、中身が違うものは上書きする
+            foreach ($sources as $name) {
+                $targetFile = $targetDir.'/'.$name;
+                $label = 'public/'.self::ASSET_DIR.'/'.$type.'/'.$name;
+                if (! is_file($targetFile)) {
+                    $this->copy($sourceDir.'/'.$name, $targetFile);
+                    $results[$label] = self::COPIED;
+                } elseif ($this->hash($targetFile) !== $this->hash($sourceDir.'/'.$name)) {
+                    $this->copy($sourceDir.'/'.$name, $targetFile);
+                    $results[$label] = self::REPLACED;
+                }
+            }
+
+            // パッケージから無くなったものは、写しも消す
+            $leftovers = is_dir($targetDir) ? array_diff($this->filesIn($targetDir), $sources) : [];
+            foreach ($leftovers as $name) {
+                unlink($targetDir.'/'.$name);
+                $results['public/'.self::ASSET_DIR.'/'.$type.'/'.$name] = self::REMOVED;
+            }
+        }
+
         return $results;
+    }
+
+    /**
+     * ディレクトリの直下のファイルの名前。名前の順に並べる。
+     *
+     * @return list<string>
+     */
+    private function filesIn(string $dir): array
+    {
+        $names = array_values(array_filter(scandir($dir) ?: [], fn (string $name) => is_file($dir.'/'.$name)));
+        sort($names);
+
+        return $names;
     }
 
     /**

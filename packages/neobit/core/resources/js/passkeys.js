@@ -1,11 +1,12 @@
 /*
  * パスキーのログイン・登録・削除の確認。ログイン画面（auth/login・admin/auth/login）と
  * パスキーの一覧画面（_passkeys.blade.php）から@push('head-extra')で読み込む。
- * ブラウザ側の処理は@laravel/passkeys（npm）に任せ、ここでは画面の要素との
- * つなぎ込みと、エラーの文言だけを扱う。
+ * 端末とのやりとり（WebAuthn）は、画面がこのファイルより前にCDNから読み込む
+ * @simplewebauthn/browser（window.SimpleWebAuthnBrowser）に任せる。ここでは、サーバーとの
+ * 送受信と、画面の要素とのつなぎ込みと、エラーの文言を扱う。
  *
- * サーバーとの通信（POST）のCSRFトークンは、@laravel/passkeysが
- * <meta name="csrf-token">から読む。読み込む画面には、この<meta>を一緒に置く。
+ * サーバーとの通信（POST）のCSRFトークンは、<meta name="csrf-token">から読む。
+ * 読み込む画面には、この<meta>を一緒に置く。
  *
  * 1. クラス名passkey_login（ログイン画面）
  *    ボタンを押すと、data-options-urlからオプションを受け取り、端末でパスキーを
@@ -22,27 +23,26 @@
  * 4. form[data-confirm]（パスキーの削除）
  *    送信の前に、data-confirmの文言で確認する。
  */
-import {
-    InvalidDomainError,
-    NotSupportedError,
-    Passkeys,
-    PasskeyExistsError,
-    UserCancelledError,
-} from '@laravel/passkeys';
+const {
+    browserSupportsWebAuthn,
+    startAuthentication,
+    startRegistration,
+} = window.SimpleWebAuthnBrowser;
 
 // 画面に出すエラーの文言。
 const messageFor = (error) => {
-    if (error instanceof UserCancelledError) {
+    // 端末とのやりとりで起きたもの。名前はブラウザ（WebAuthn）が付ける
+    if (error?.code === 'ERROR_INVALID_DOMAIN') {
+        return 'このアドレスでは、パスキーを使えません。';
+    }
+    if (error?.name === 'NotAllowedError') {
         return 'パスキーの操作がキャンセルされたか、時間切れになりました。';
     }
-    if (error instanceof NotSupportedError) {
+    if (error?.name === 'NotSupportedError') {
         return 'このブラウザはパスキーに対応していません。';
     }
-    if (error instanceof PasskeyExistsError) {
+    if (error?.name === 'InvalidStateError') {
         return 'この端末のパスキーは、既に登録されています。';
-    }
-    if (error instanceof InvalidDomainError) {
-        return 'このアドレスでは、パスキーを使えません。';
     }
 
     // サーバーが返した文言（日本語）はそのまま出す。それ以外（ログインの有効期限切れ・
@@ -53,6 +53,51 @@ const messageFor = (error) => {
     }
 
     return 'パスキーの処理に失敗しました。画面を再読み込みして、もう一度お試しください。';
+};
+
+// サーバーの返事をJSONで読む。失敗の返事は、サーバーが返した文言（message）のエラーにする。
+const readJson = async (response) => {
+    if (!response.ok) {
+        let message = `Request failed with status ${response.status}`;
+        try {
+            const data = await response.json();
+            if (typeof data?.message === 'string') {
+                message = data.message;
+            }
+        } catch {
+            // JSONでない返事は、ステータスだけの文言にする
+        }
+        throw new Error(message);
+    }
+
+    return response.json();
+};
+
+// サーバーから、端末に渡すオプションを受け取る。
+const fetchOptions = async (url) => {
+    const response = await fetch(url, {
+        headers: { Accept: 'application/json' },
+        credentials: 'same-origin',
+    });
+
+    return (await readJson(response)).options;
+};
+
+// 端末が作った結果を、サーバーへ送る。
+const submit = async (url, body) => {
+    const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ?? '';
+    const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json',
+            'X-CSRF-TOKEN': token,
+        },
+        credentials: 'same-origin',
+        body: JSON.stringify(body),
+    });
+
+    return readJson(response);
 };
 
 // ボタンを押してから結果が出るまで、ボタンを押せないようにして、文言を消す。
@@ -75,7 +120,7 @@ const run = async (box, task) => {
     }
 };
 
-const supported = Passkeys.isSupported();
+const supported = browserSupportsWebAuthn();
 
 // 1. ログイン画面
 document.querySelectorAll('.passkey_login').forEach((box) => {
@@ -87,12 +132,11 @@ document.querySelectorAll('.passkey_login').forEach((box) => {
     const remember = document.getElementById(box.dataset.remember ?? '');
 
     box.querySelector('button').addEventListener('click', () => run(box, async () => {
-        const response = await Passkeys.verify({
-            routes: {
-                options: box.dataset.optionsUrl,
-                submit: box.dataset.submitUrl,
-            },
-            remember: () => remember?.checked ?? false,
+        const options = await fetchOptions(box.dataset.optionsUrl);
+        const credential = await startAuthentication({ optionsJSON: options });
+        const response = await submit(box.dataset.submitUrl, {
+            credential,
+            remember: remember?.checked ?? false,
         });
 
         window.location.href = response.redirect ?? '/';
@@ -102,13 +146,9 @@ document.querySelectorAll('.passkey_login').forEach((box) => {
 // 2. パスキーの登録
 document.querySelectorAll('.passkey_register').forEach((box) => {
     box.querySelector('button').addEventListener('click', () => run(box, async () => {
-        await Passkeys.register({
-            name: '',
-            routes: {
-                options: box.dataset.optionsUrl,
-                submit: box.dataset.submitUrl,
-            },
-        });
+        const options = await fetchOptions(box.dataset.optionsUrl);
+        const credential = await startRegistration({ optionsJSON: options });
+        await submit(box.dataset.submitUrl, { name: '', credential });
 
         window.location.reload();
     }));

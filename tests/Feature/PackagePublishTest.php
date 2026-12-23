@@ -8,7 +8,7 @@ use RuntimeException;
 use Tests\TestCase;
 
 /**
- * 設定の見本とメールのテンプレートを案件へ写す仕組み（Neobit\Core\Operations\PackagePublisher・neobit:publish）。
+ * 設定の見本・メールのテンプレート・JSとCSSを案件へ写す仕組み（Neobit\Core\Operations\PackagePublisher・neobit:publish）。
  * 手元の案件を書き換えないよう、作業用のディレクトリに、パッケージと案件を作る。
  */
 class PackagePublishTest extends TestCase
@@ -180,6 +180,63 @@ class PackagePublishTest extends TestCase
         $this->assertSame(['resources/mail-templates/notice.blade.php' => PackagePublisher::GONE], $results);
         $this->assertFileExists($this->project.'/resources/mail-templates/notice.blade.php');
         $this->assertArrayNotHasKey('resources/mail-templates/notice.blade.php', $this->record());
+    }
+
+    public function test_scripts_and_styles_are_copied_to_the_public_directory(): void
+    {
+        $this->putPackage('resources/js/global.js', "console.log(1);\n");
+        $this->putPackage('resources/css/global.css', "body {}\n");
+
+        $results = $this->publisher()->publish();
+
+        $this->assertSame(PackagePublisher::COPIED, $results['public/vendor/pkg/js/global.js']);
+        $this->assertSame(PackagePublisher::COPIED, $results['public/vendor/pkg/css/global.css']);
+        $this->assertFileEquals($this->package.'/resources/js/global.js', $this->project.'/public/vendor/pkg/js/global.js');
+        $this->assertFileEquals($this->package.'/resources/css/global.css', $this->project.'/public/vendor/pkg/css/global.css');
+
+        // 記録は付けない
+        $this->assertArrayNotHasKey('public/vendor/pkg/js/global.js', $this->record());
+
+        // 中身が同じなら、書き直さない
+        $this->assertArrayNotHasKey('public/vendor/pkg/js/global.js', $this->publisher()->publish());
+    }
+
+    public function test_an_edited_script_is_overwritten_without_pkgnew(): void
+    {
+        $this->putPackage('resources/js/global.js', "console.log(1);\n");
+        $this->publisher()->publish();
+        $this->putProject('public/vendor/pkg/js/global.js', "console.log('案件で直した');\n");
+
+        $results = $this->publisher()->publish();
+
+        $this->assertSame(PackagePublisher::REPLACED, $results['public/vendor/pkg/js/global.js']);
+        $this->assertFileEquals($this->package.'/resources/js/global.js', $this->project.'/public/vendor/pkg/js/global.js');
+        $this->assertFileDoesNotExist($this->project.'/public/vendor/pkg/js/global.js.pkgnew');
+    }
+
+    public function test_a_script_gone_from_the_package_is_removed(): void
+    {
+        $this->putPackage('resources/js/global.js', "console.log(1);\n");
+        $this->putPackage('resources/js/old.js', "console.log(2);\n");
+        $this->publisher()->publish();
+        unlink($this->package.'/resources/js/old.js');
+
+        $results = $this->publisher()->publish();
+
+        $this->assertSame(['public/vendor/pkg/js/old.js' => PackagePublisher::REMOVED], $results);
+        $this->assertFileDoesNotExist($this->project.'/public/vendor/pkg/js/old.js');
+        $this->assertFileExists($this->project.'/public/vendor/pkg/js/global.js');
+    }
+
+    public function test_scripts_go_to_the_given_public_directory(): void
+    {
+        $this->putPackage('resources/js/global.js', "console.log(1);\n");
+        $public = dirname($this->package).'/public_html';
+
+        (new PackagePublisher($this->project, $this->package, $public))->publish();
+
+        $this->assertFileExists($public.'/vendor/pkg/js/global.js');
+        $this->assertDirectoryDoesNotExist($this->project.'/public');
     }
 
     public function test_a_broken_record_stops_publishing(): void

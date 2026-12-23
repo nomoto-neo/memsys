@@ -3,6 +3,7 @@
 - 実装プロンプト：`docs/prompt/error-pages.md`（git で管理しない）
 - 見た目の見本：https://claude.ai/artifact/5Pp5WfvWcGXtLRfJdPWUqo の「案B改3」の下の段
 - 実装完了日：2026-11-24
+- 2026-12-23 に npm と Vite をやめたので、Vite の一覧（`/build/manifest.json`）を止める決まりは消した（`docs/drop-npm-spec.md`）。エラーの画面の部分は、このメモのとおり
 
 ## A. 概要
 

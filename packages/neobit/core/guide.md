@@ -26,7 +26,7 @@
 - [登録・更新](docs/form.md)：入力・確認・保存の流れ（`FormFlow`）。確認画面のあり・なし、保存する値、子テーブル
 - [削除](docs/delete.md)：物理削除（`deleteData()`）と、論理削除・取り消し
 - [テーブル](docs/table.md)：フレームワークのテーブルのマイグレーションと、新しく登録する行の id の始まり
-- [画面（Blade）](docs/blade.md)：レイアウト、エラーの画面、画面ごとのスクリプト、全体の CSS、画面で使えるヘルパー、スクリプトと CSS のビルド、サーバーでの作り直し（`neobit:rebuild`）
+- [画面（Blade）](docs/blade.md)：レイアウト、エラーの画面、画面ごとのスクリプト、全体の CSS、画面で使えるヘルパー、フレームワークの JS・CSS、サーバーでの作り直し（`neobit:rebuild`）
 - [ツール](docs/tools.md)：テーブルからコーナーの下書きを作る（`table2draft.php`）、Smarty のテンプレートを Blade に書き換える（`tpl2blade.php`）
 
 ## ファイルと入出力
@@ -53,7 +53,7 @@
 
 ## 設置と運用
 
-- [サーバーへの設置と更新](docs/deploy.md)：サーバーへ送った後に実行するコマンド、画面と JS・CSS の作り直し、サーバーの権限
+- [サーバーへの設置と更新](docs/deploy.md)：サーバーへ送った後に実行するコマンド、画面の作り直し、サーバーの権限
 - [環境設定](docs/settings.md)：設定の既定の値と案件での上書き、サイトの名前、管理画面の URL と見た目、プロキシ、セキュリティのヘッダー
 - [スケジューラー](docs/scheduler.md)：定期的な処理と cron の設定。cron の動かないサーバーでの動かし方
 - [エラーの通知](docs/error-notify.md)：ログに書いたエラーを、開発者へメールで知らせる（`ErrorNotifyHandler`）

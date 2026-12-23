@@ -2,6 +2,7 @@
 
 - 実装プロンプト：`docs/prompt/asset-ts.md`（git で管理しない）
 - 実装完了日：2026-12-23
+- 同じ日に、エンジニアが持つ JS・CSS も Vite に通さない形にした（`docs/drop-npm-spec.md`）。このメモの Vite と `public/build` の話は、その前のもの。`asset_ts()` は、フレームワークの JS・CSS（`public/vendor/pkg/`）の読み込みにも使う
 
 ## A. 概要
 

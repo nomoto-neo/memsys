@@ -4,7 +4,8 @@
      （admin/news/create.blade.phpと同じ）。経歴の行を足す・消すのに、repeatable_group.jsも読み込む。 --}}
 @push('head-extra')
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    @vite(['vendor/neobit/core/resources/js/ajax_upload.js', 'vendor/neobit/core/resources/js/repeatable_group.js'])
+    <script type="module" src="{{ asset_ts('vendor/pkg/js/ajax_upload.js') }}"></script>
+    <script type="module" src="{{ asset_ts('vendor/pkg/js/repeatable_group.js') }}"></script>
 @endpush
 
 @section('content')

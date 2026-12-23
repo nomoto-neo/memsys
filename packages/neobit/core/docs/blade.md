@@ -8,12 +8,13 @@
 - **画面ごとのスクリプト**：その画面だけで使うもの（アップロード、WYSIWYG、並び替えなど）を head タグ内に差し込むときは、`@push('head-extra')` に書きます。body の終わりに差し込むときは、`@push('scripts')` に書きます。全画面で使うものは、フレームワークの `global.js` にあり、3つのレイアウトが読み込んでいます。
 - **全体で使う CSS**：フレームワークの `global.css` にあります。3つのレイアウトが読み込んでいるので、どの画面にも効きます。画面の CSS は Bootstrap を使い、このファイルには、Bootstrap で足りない分だけを書いています。今あるのは、見本の文字の濃さ、エラー欄の表示、読み取り専用の表示、WYSIWYG の本文の表示、削除済みの行の色です。その画面だけで使う CSS は、その画面の `@push('head-extra')` に書きます。
 - **サイトの CSS・JS（デザイナーが置くもの）**：ビルドせずに使います。デザイナーはビルドの環境を持っていないことが多く、CSS を直すたびにエンジニアがビルドするのは現実的でないためです。
-    - 公開ディレクトリ（`public/`）の下に置きます。置き場所はデザイナーの流儀で決めてかまいません。下の例の `css/site.css`・`js/site.js` は参考です。`public/build` の下には置きません。Vite の書き出し先で、`neobit:rebuild` が入れ替えるときに消えるためです。
+    - 公開ディレクトリ（`public/`）の下に置きます。置き場所はデザイナーの流儀で決めてかまいません。下の例の `css/site.css`・`js/site.js` は参考です。`public/vendor/` の下には置きません。フレームワークの JS・CSS の置き場所で、`neobit:publish` が写すときに消えるためです。
     - レイアウトで、`global.css` の後に読み込みます。**`/css/site.css` と直に書かず、`asset_ts()` で読み込みます**。ファイルの更新日時を `?ts=` で付けるので、差し替えた後にブラウザが古いファイルを使い続けません。
 
     ```blade
-    {{-- フレームワークの全体の CSS・JS（Vite） --}}
-    @vite(['vendor/neobit/core/resources/css/global.css', 'vendor/neobit/core/resources/js/global.js'])
+    {{-- フレームワークの全体の CSS・JS --}}
+    <link href="{{ asset_ts('vendor/pkg/css/global.css') }}" rel="stylesheet">
+    <script type="module" src="{{ asset_ts('vendor/pkg/js/global.js') }}"></script>
     {{-- サイトの CSS・JS（デザイナーが公開ディレクトリに置く。置き場所は例）。
          差し替えた後に古いファイルが使われないよう、更新日時（?ts=）を付けて読み込む。/css/site.css と直に書かない --}}
     <link href="{{ asset_ts('css/site.css') }}" rel="stylesheet">
@@ -63,58 +64,51 @@
 | `is_match($value, $key)` | 入力値（`$value`）が、選択肢の値（`$key`）に当たっているか。入力値が配列なら、その中にあるか。`@checked()`・`@selected()` に渡す | 同上 |
 | `safe_html($html)` | エディタで入力した HTML を、許したタグと属性だけにする。`{!! !!}` で出す HTML は必ず通す | [upload.md](upload.md) |
 | `upload_preview_url($model, $input, $field)` | アップロードの欄に出すファイルの URL | 同上 |
-| `asset_ts('css/site.css')` | 公開ディレクトリに置いたサイトの CSS・JS の URL。更新日時（`?ts=`）を付ける | 上の「サイトの CSS・JS」 |
+| `asset_ts('css/site.css')` | 公開ディレクトリに置いた CSS・JS の URL。更新日時（`?ts=`）を付ける | 上の「サイトの CSS・JS」、下の「フレームワークの JS・CSS」 |
 | `seo('title')` | 今のページの SEO の値 | [seo.md](seo.md) |
 | `required_mark()` | 必須マーク。管理画面か訪問者向けかで、設定の `form.required_mark` の別の文字を出す | [form.md](form.md) |
 
 - 必須マークは、ふつうはコントローラーが項目ごとの配列を作って `$required` で渡し、画面は `{!! $required['name'] ?? '' !!}` で出します。配列は、`FormFlow` を使うコントローラーなら `requiredFields()`、使わないコントローラーなら `required_fields($this->rules())` で作ります。`required_mark()` を画面に直接書くのは、`rules()` と結び付けない画面だけです。
 - `code_keys()` は検証のルールに、`upload_field()`・`upload_input_value()` はアップロードの部分ビューの中で使うもので、画面にはふつう書きません。名前と引数の全部は [names.md](names.md) の「ヘルパー」にあります。
 
-## スクリプトと CSS のビルド（vite.config.js）
+## フレームワークの JS・CSS
 
-Vite でビルドするのは、エンジニアが持つスクリプトと CSS（フレームワークのものと、アプリの `resources/js/` の画面ごとのスクリプト）だけです。デザイナーが置くサイトの CSS・JS はビルドしません（上の「サイトの CSS・JS」）。
+フレームワークの JS・CSS は、ビルドせずに公開ディレクトリから読み込みます。npm と Vite は使いません。レガシーなシステムから移るときに手順を増やさないためと、頼るパッケージを減らし、気にする脆弱性とアップデートを少なくするためです。
 
-フレームワークのスクリプトと CSS は、`packages/neobit/core/resources/js/`・`css/` にあります。アプリからは、Composer が置いた `vendor/neobit/core/` の下のパスで読み込みます。
+- **置き場所は `public/vendor/pkg/` です**。`php artisan neobit:publish` が、`vendor/neobit/core/resources/js`・`css` から写します。URL にフレームワークの名前を出さないため、名前は `pkg` にしています。
+- **フレームワークを更新したときは、`composer update` が続けて `neobit:publish` を流します**。手で流すことはありません。写したものは、ほかのファイルと同じくサーバーへ送ります。サーバーでは何も作りません。
+- **読み込みは `asset_ts()` で書きます**。スクリプトは `type="module"` を付けます。ファイルごとに変数が分かれ、画面を読み終えてから動くようにするためです。
 
-```js
-// vite.config.js
-const NEOBIT = 'vendor/neobit/core/resources';
+    ```blade
+    <script type="module" src="{{ asset_ts('vendor/pkg/js/passkeys.js') }}"></script>
+    ```
 
-input: [`${NEOBIT}/css/global.css`, `${NEOBIT}/js/global.js`, `${NEOBIT}/js/passkeys.js`, ...],
-resolve: {
-    preserveSymlinks: true,
-    alias: { '@neobit': fileURLToPath(new URL(`./${NEOBIT}/js`, import.meta.url)) },
-},
-```
+- **`public/vendor/pkg/` のファイルには手を入れません**。写すたびに上書きされ、フレームワークから無くなったファイルは消えます。直したいときは、サイトの `public/js/` に写して直し、画面の読み込みをそちらへ向けます（[upload.md](upload.md) の「エディタのスクリプトを変えるとき・選ぶとき」）。
+- **スクリプトどうしは `import` しません**。ほかのスクリプトに渡す部品は、`global.js` が `window` に置きます（アップロードの送信の `window.postUploadFile()`）。`import` で読み込まれる側のファイルには `?ts=` が付かず、差し替えが効かないことがあるためです。
 
-```blade
-@vite(['vendor/neobit/core/resources/js/passkeys.js'])
-```
+画面で使う部品は、Bootstrap と同じく CDN から SRI（`integrity`）付きで読み込みます。読み込む画面は、フレームワークのスクリプトより前に書きます。
 
-- **`preserveSymlinks: true`**：`vendor/neobit/core` がリンクのとき（memsys の手元とサーバー）に要ります。無いと、リンクの先の実体のパスでマニフェストに載り、画面の `@vite()` が見つけられずにエラーになります。リンクでない案件に書いておいても、害はありません。
-- **`@neobit`**：フレームワークのスクリプトの場所の短い名前です。エディタのスクリプトをアプリへコピーしても読み込みが切れないよう、フレームワークのスクリプトは `@neobit/upload_request.js` のように読み込みます（[upload.md](upload.md)）。
-- **ビルドした URL にフレームワークの名前は出ません**。URL は `/build/assets/global-<ハッシュ>.js` のように、ファイルの名前から作られます。`npm run dev` を使っている間だけは、手元の画面で元のパスのまま出ます。
-- **フレームワークを更新したら、`npm run build` をやり直します**。スクリプトや CSS が変わっていることがあるためです。
+| 部品 | 版 | 使うスクリプト | 読み込む画面 |
+|---|---|---|---|
+| SortableJS | 1.15.7 | `code_editor.js`、カテゴリーの一覧 | 並べ替えのある画面 |
+| SunEditor | 3.3.3 | `wysiwyg_suneditor.js`・`wysiwyg_suneditor_content.css` | SunEditor の入力の画面と、本文を表示する画面 |
+| @simplewebauthn/browser | 13.3.0 | `passkeys.js` | パスキーのログインと一覧の画面 |
 
-フレームワークのスクリプトは、npm のパッケージを読み込みます。Composer は npm のパッケージを入れないので、アプリの `package.json` に書きます。
-
-| npm のパッケージ | 読み込むスクリプト | 要るとき |
-|---|---|---|
-| `@laravel/passkeys` | `passkeys.js` | パスキーを使うとき |
-| `suneditor` | `wysiwyg_suneditor.js`・`wysiwyg_suneditor_content.css` | SunEditor を使うとき |
+- 版を上げるときは、URL の版と `integrity` の値を一緒に書き換えます。`integrity` は、新しい版のファイルの SHA-384 を Base64 にしたものです。
+- SunEditor は、全部の機能が入った版（約800KB）を読み込みます。使う機能は `wysiwyg_suneditor.js` の `PLUGINS` で選びます。
+- 版と脆弱性の確かめ方は、プロジェクトの `docs/laravel-dependency.md` にあります。
 
 ## サーバーでの作り直し（neobit:rebuild）
 
-サーバーでは、Blade を直したら `php artisan view:cache`、JS・CSS を直したら `npm run build` が要ります。apache はコンパイル済みの画面を作れないためです。
+サーバーでは、Blade を直したら `php artisan view:cache` が要ります。apache はコンパイル済みの画面を作れないためです。
 
-`php artisan neobit:rebuild` を流せば、この2つを個別に流さずに済みます。前に作り直したときから変わったほうだけを、画面は `view:cache` と同じように、JS・CSS は `npm run build` で作り直します。作り終えてから入れ替えるので、作っている間も前の画面と JS・CSS が出ます。
+`php artisan neobit:rebuild` は、前に作り直したときから Blade が変わっていれば、`view:cache` と同じように作り直します。作り終えてから入れ替えるので、作っている間も前の画面が出ます。`view:cache` を毎分流さないのは、変わっていなくても全部を消してから作り直すので、作り直している間に開いた画面がエラーになるためです。
 
-- 初めて流したときは、作り直さずに、今のファイルのしるしを記録するだけです。最初の1回は、`view:cache` と `npm run build` を流すか、`--force` を付けて流します。
-- `--force` を付けると、元のファイルが変わっていなくても、画面と JS・CSS の両方を作り直します。
-- `package.json`・`package-lock.json` が変わったときは、JS・CSS を作りません。`npm ci` と `npm run build` を流します。
+- 初めて流したときは、作り直さずに、今のファイルのしるしを記録するだけです。最初の1回は、`view:cache` を流すか、`--force` を付けて流します。
+- `--force` を付けると、元のファイルが変わっていなくても作り直します。
 - コードを更新する利用者（devapp など）で流します。作ったファイルの持ち主になるためです。
 
-cron で毎分動かしておけば、Blade を送るデザイナーは、シェルを使わずに済みます。公開ディレクトリに置くサイトの CSS・JS は、作り直しを待たずに効きます。設定と動きは [deploy.md](deploy.md) の「画面と JS・CSS の作り直し」にあります。
+cron で毎分動かしておけば、Blade を送るデザイナーは、シェルを使わずに済みます。公開ディレクトリの CSS・JS は、作り直しを待たずに効きます。設定と動きは [deploy.md](deploy.md) の「画面の作り直し」にあります。
 
 ---
 

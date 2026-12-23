@@ -74,7 +74,7 @@ Laravel まわりの API・動作・設定・版ごとの書き方に頼る変�
 - API は、Eloquent の API リソースと API の版の分け方を既定にする。既存の API のルートがそうしていなければ、既存のやり方に合わせる
 - ほかの画面へのリンクは、名前付きのルートと `route()` で作る
 - 検証は Form Request を使わず、コントローラーの `rules()` に書く。理由は `vendor/neobit/core/docs/rules.md`
-- 画面の変更が反映されないときや、「Unable to locate file in Vite manifest」のエラーが出たときは、`npm run build` を実行する。または、利用者に `npm run dev` か `composer run dev` を実行してもらう
+- JS・CSS はビルドしない。フレームワークの JS・CSS（`packages/neobit/core/resources/`）を直したら、`php artisan neobit:publish` を流して `public/vendor/pkg/` へ写す
 - デプロイに Laravel Cloud は使わない。公開の環境は、プロジェクトの概要（`docs/project-overview.md`）にある
 
 ## 整形（Pint）

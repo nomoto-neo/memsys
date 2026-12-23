@@ -6,7 +6,9 @@
 @extends(config('neobit.layouts.admin'))
 
 @push('head-extra')
-@vite(['vendor/neobit/core/resources/js/code_editor.js'])
+{{-- SortableJS --}}
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.7/Sortable.min.js" integrity="sha384-DgmC6Xe2bSN2WjTDXzWYbUbxyhNP+NNkGDR/g78pCXV7E7rcVTGxVg0uIVCUUcBc" crossorigin="anonymous"></script>
+<script type="module" src="{{ asset_ts('vendor/pkg/js/code_editor.js') }}"></script>
 @endpush
 
 @section('content')

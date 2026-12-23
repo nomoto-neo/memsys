@@ -19,11 +19,12 @@
 
   ```bash
   composer audit
-  npm audit
   ```
 
+  画面で使う部品（SortableJS・SunEditor・@simplewebauthn/browser）は、CDN から版を決めて読み込んでいるので、`composer audit` には出ません。プロジェクトの `docs/laravel-dependency.md` の一覧の版を、公表された脆弱性と見比べます（[blade.md](blade.md) の「フレームワークの JS・CSS」）。
+
 - **見つかったときに知らせてもらう**：GitHub のリポジトリの設定で、Dependabot の通知（Dependabot alerts）を有効にします。脆弱性が公表されると、メールで届きます。
-- **版を上げるとき**：`composer update`・`npm update` は、動作を確かめてからサーバーへ送ります。サーバーの上では `composer install --no-dev`・`npm ci` だけを実行し、版を上げる操作はしません（[deploy.md](deploy.md)）。
+- **版を上げるとき**：`composer update` は、動作を確かめてからサーバーへ送ります。サーバーの上では `composer install --no-dev` だけを実行し、版を上げる操作はしません。CDN の部品は、画面の URL の版と `integrity` を書き換えます（[deploy.md](deploy.md)）。
 
 ## 送信元の認証（SPF・DKIM・DMARC）
 
@@ -70,7 +71,7 @@ Laravel は、公開ディレクトリ（Apache の `DocumentRoot`）を `public
 public_html/              ← 公開ディレクトリ。Laravel の public の中身を直接置く
 ├─ index.php              ← 本体を app/system/ から読むように書き換える
 ├─ .htaccess              ← Laravel の public/.htaccess ＋ 本体を閉じる1行
-├─ build/                 ← npm run build の出力
+├─ vendor/pkg/            ← フレームワークの JS・CSS（neobit:publish が写す）
 ├─ storage/               ← アップロードの公開分（storage:link）
 ├─ （デザイナーが置くファイル）
 └─ app/
@@ -78,7 +79,6 @@ public_html/              ← 公開ディレクトリ。Laravel の public の�
 ```
 
 - **`index.php`**：`vendor/autoload.php` と `bootstrap/app.php` の読み込み先を `__DIR__.'/app/system/…'` にし、`$app->usePublicPath(__DIR__);` を足します。`asset()`・アップロードの URL・`public_path()`・`storage:link` の場所を、公開ディレクトリにするためです。頭の入口の見張り（[ip-block.md](ip-block.md)）と、公開ディレクトリのファイルを返す `PublicFiles`（[public-files.md](public-files.md)）も、`NEOBIT_GATEKEEPER_STATE`・`gatekeeper.php`・`PublicFiles.php` の読み込み先を `__DIR__.'/app/system/…'` にし、`PublicFiles::serve(__DIR__, __DIR__.'/app/system')` と本体の場所を渡します。
-- **`vite.config.js`**：`npm run build` の出力先（`laravel()` の `publicDirectory`）を公開ディレクトリにします。
 - **本体を閉じる（守りを2枚にする）**：公開ディレクトリの `.htaccess` の `RewriteEngine On` の次に、`/app/system/` の下は 404 を返す1行を足します。403 だと、そこに何かあることを教えるためです。加えて `app/system/.htaccess` に `Require all denied` を置き、`.htaccess` の書き損じでも本体が見えないようにします。
 
     ```apache

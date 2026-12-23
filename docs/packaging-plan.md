@@ -19,7 +19,7 @@
 | 設定の値 | パッケージの側に既定の値を持たせる。プロジェクトは Laravel の仕組みで上書きする |
 | プロジェクトの設定ファイル | 既定と同じ値は、頭に `//` を付けて見本として見せる。変えた値だけが生きた行になる。パッケージは、既定の値（`config/`）とは別に、値をコメントにした写す元（`stubs/config/`）を持つ |
 | メールのテンプレート | 設定と同じ。パッケージの側に既定のテンプレートを持たせ、プロジェクトが上書きする |
-| JavaScript・CSS など | パッケージの中に置く。プロジェクトの `vite.config.js` に、`vendor/neobit/` から始まるパスを直接書く |
+| JavaScript・CSS など | パッケージの中に置く。`neobit:publish` がプロジェクトの `public/vendor/pkg/` へ写し、画面はビルドせずに読み込む（段階4-16） |
 
 ## 済んだ作業
 
@@ -60,7 +60,8 @@
 | 4-12 | 公開ディレクトリの HTML と古い PHP を、Laravel を通して返す | 済み（2026-10-29） |
 | 4-13 | 入口の見張りを Laravel から分ける。それを使った WordPress との共存（Laravel を前に出し、WordPress には決まったコーナーだけを受け持たせる置き方と、WordPress の守り） | A は済み（2026-10-29）、B は案の1と、案の5のうち固定ページの移し替えの手順のほかを実装済み（2026-10-29。2026-10-30 に開発サーバーで確かめた） |
 | 4-14 | 改ざん監視の今の状況を管理画面に出し、知らせた変化を管理画面から承認できるようにする。WordPress の画面からの更新を、apache にコードを書かせずに行う | A は済み（2026-10-30。2026-11-01 に開発サーバーで確かめた）、B は2026-11-01 に開発サーバーで確かめた。残りはプラグイン自身の更新の確かめ |
-| 4-15 | 画面と JS・CSS を送ったら、コードを更新する利用者の cron が作り直す（`neobit:rebuild`）。デザイナーがシェルを使わずに済むようにする | 済み（2026-11-07） |
+| 4-15 | 画面と JS・CSS を送ったら、コードを更新する利用者の cron が作り直す（`neobit:rebuild`）。デザイナーがシェルを使わずに済むようにする | 済み（2026-11-07）。JS・CSS の作り直しは、4-16 で無くした |
+| 4-16 | npm と Vite をやめ、JS・CSS をビルドせずに使う | 済み（2026-12-23） |
 | 5 | 配布の形を決める | 進行中 |
 | 6 | 文書を、切り離した後の形に合わせる | 進行中 |
 
@@ -130,15 +131,13 @@
 | パッケージのファイル | 中身 |
 |---|---|
 | `global.js`・`global.css` | 全画面で使うスクリプトと CSS。元はプロジェクトの `app.js`・`app.css`。HTML のソースにフレームワークの名前を出さないよう、`global` にした |
-| `ajax_upload.js`・`upload_request.js` | アップロードの欄 |
+| `ajax_upload.js` | アップロードの欄。送信は `global.js` の `window.postUploadFile()` |
 | `passkeys.js` | パスキー |
 | `wysiwyg_suneditor.js`・`wysiwyg_suneditor_content.css`・`wysiwyg_summernote.js` | エディタ。そのまま使える既定の形。変えたいプロジェクトはコピーして直す |
 
-- プロジェクトの `vite.config.js` と画面の `@vite()` には、`vendor/neobit/core/resources/…` のパスで書く
-- `vite.config.js` に `resolve.preserveSymlinks: true` を書く。`vendor/neobit/core` がリンクのとき（memsys の手元とサーバー）、無いとマニフェストに実体のパス（`packages/…`）で載り、`@vite()` が見つけられない。2026-10-14 に試して確かめた
-- `vite.config.js` に `@neobit`（フレームワークのスクリプトの場所）の短い名前を書く。フレームワークのスクリプトは `@neobit/upload_request.js` のように読み込むので、エディタのスクリプトをプロジェクトへコピーしても動く
-- スクリプトが読み込む npm のパッケージ（`@laravel/passkeys`・`suneditor`）は、プロジェクトの `package.json` に書く。利用ガイドの blade.md に表がある
-- 見本のサイトの画面のスクリプト（`sortable.js`・`contact_form.js`）は、プロジェクトに残した。`code_editor.js` は、段階4-2 でパッケージへ移した
+- `neobit:publish` がプロジェクトの `public/vendor/pkg/` へ写し、画面は `asset_ts('vendor/pkg/js/…')` で読み込む（段階4-16）
+- 画面で使う部品（SortableJS・SunEditor・@simplewebauthn/browser）は、CDN から SRI 付きで読み込む。利用ガイドの blade.md に表がある
+- 見本のサイトの画面のスクリプト（`contact_form.js`）は、プロジェクトの `public/js/` に置いた。`code_editor.js` は、段階4-2 でパッケージへ移した
 - PDF のフォント（`resources/fonts/ipaex/`、14MB）は、プロジェクトに残した。無いときは、`PdfWriter` が置き場所を書いた例外にする
 - 利用ガイドの upload.md に、エディタのスクリプトを変えるとき・選ぶときの手順を書いた
 
@@ -536,6 +535,12 @@ WordPress のプラグインなどを、お客さんが今までどおり画面�
 済み（2026-11-07。仕様メモは `docs/auto-rebuild-spec.md`）。
 
 デザイナーが Blade・JS・CSS を差し替えるたびに、シェルで `view:cache`・`npm run build` を流す必要があった。コンパイル済みの画面を apache に書かせない守りを保つため、apache に作り直させる形は選ばず、devapp の cron が毎分、元のファイルの変化を見つけて作り直す形にした。
+
+### 段階4-16　npm と Vite をやめる
+
+済み（2026-12-23。仕様メモは `docs/drop-npm-spec.md`）。
+
+レガシーなシステムから移るときの手順を増やさず、頼るパッケージを減らすため、npm と Vite をやめた。フレームワークの JS・CSS は `neobit:publish` が `public/vendor/pkg/` へ写し、画面は `asset_ts()` で読み込む。npm の部品は CDN から読み込む。`neobit:rebuild` は画面の作り直しだけにした。
 
 ### 段階5　配布の形
 

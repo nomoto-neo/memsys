@@ -3,11 +3,11 @@
 @section('title', 'お問い合わせの確認')
 
 @push('head-extra')
-    {{-- 「送信する」ボタンの二重クリック防止（resources/js/contact_form.jsの
+    {{-- 「送信する」ボタンの二重クリック防止（public/js/contact_form.jsの
          setupSubmitOnceGuard()）に使う。createの画面と違い、ここでは
          郵便番号検索や同意チェックの仕組みは使わないが、同じファイルに
          まとめてあるものをそのまま読み込む。 --}}
-    @vite(['resources/js/contact_form.js'])
+    <script type="module" src="{{ asset_ts('js/contact_form.js') }}"></script>
 @endpush
 
 @section('content')
@@ -86,7 +86,7 @@
                  （ContactController::issueConfirmToken()のコメント参照）。
 
                  data-guard-double-submitは、このボタンの連打・二重クリック
-                 対策（resources/js/contact_form.jsのsetupSubmitOnceGuard()）。
+                 対策（public/js/contact_form.jsのsetupSubmitOnceGuard()）。
                  こちらはJavaScript前提の保険で、本当の防御はconfirm_token側。 --}}
             <form method="POST" action="{{ route('contact.store') }}" data-guard-double-submit>
                 @csrf

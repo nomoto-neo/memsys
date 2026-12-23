@@ -4,7 +4,7 @@
     /contact（Neobit\Core\Mail\MailTemplate方式・AjaxFileUpload方式）との
     比較用フォーム。confirm画面を挟まない一段階の送信で、添付ファイルも
     普通の<input type="file">＋enctype="multipart/form-data"で送る
-    （vendor/neobit/core/resources/js/ajax_upload.js・upload_request.jsのような、送信より
+    （vendor/neobit/core/resources/js/ajax_upload.jsのような、送信より
     前にファイルだけ別送りするJavaScriptは一切使わない）。
 
     required属性・is-invalidクラスの自動付与（vendor/neobit/core/resources/js/global.js）
