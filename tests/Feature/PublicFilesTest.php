@@ -188,6 +188,34 @@ class PublicFilesTest extends TestCase
         $this->assertSame([200, '<p>会社案内</p>'], [$status, $body]);
     }
 
+    public function test_ssi_includes_are_expanded_with_the_newest_time(): void
+    {
+        // 共通の部分は、ページより新しい
+        foreach ([
+            'public/inc/header.html' => ['<header>ロゴ</header>', 1_800_000_200],
+            'public/inc/counter.php' => ['<?php echo "動いた";', 1_800_000_300],
+            'public/ssi/index.shtml' => ['<!--#include virtual="/inc/header.html" --><main>本文</main><!--#include virtual="/inc/counter.php" -->', 1_800_000_100],
+        ] as $path => [$content, $modified]) {
+            @mkdir(dirname($this->base.'/'.$path), 0777, true);
+            file_put_contents($this->base.'/'.$path, $content);
+            touch($this->base.'/'.$path, $modified);
+        }
+
+        // 展開して返す。.phpは動かさない。更新の日時は、読み込んだ共通の部分のもの
+        [$status, $headers, $body] = $this->request('/ssi/');
+        $this->assertSame([200, '<header>ロゴ</header><main>本文</main>[an error occurred while processing this directive]'], [$status, $body]);
+        $this->assertSame('text/html', $headers['content-type']);
+        $this->assertSame(gmdate('D, d M Y H:i:s', 1_800_000_200).' GMT', $headers['last-modified']);
+
+        // 変わっていなければ304。共通の部分を直せば、また中身を返す
+        [$status] = $this->request('/ssi/', headers: ['If-Modified-Since: '.$headers['last-modified']]);
+        $this->assertSame(304, $status);
+        touch($this->base.'/public/inc/header.html', 1_800_000_400);
+        clearstatcache();
+        [$status] = $this->request('/ssi/', headers: ['If-Modified-Since: '.$headers['last-modified']]);
+        $this->assertSame(200, $status);
+    }
+
     public function test_php_runs_where_apache_would(): void
     {
         // 作業のディレクトリと名前はそのファイル。グローバル変数も使え、POSTも受ける

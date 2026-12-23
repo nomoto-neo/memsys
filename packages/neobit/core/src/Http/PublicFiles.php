@@ -9,7 +9,7 @@ use Neobit\Core\Security\Gatekeeper;
  * デザイナーが作った.htmlや、古い作りの.php（contact/index.phpなど）に、静的なページと同じくらいの軽さで応えるため。
  *
  * ■ 流れ
- * public/.htaccessが、.html・.htm・.phpとディレクトリのURLを入口のindex.phpに回す。入口は、見張り（gatekeeper.php）の
+ * public/.htaccessが、.html・.htm・.shtml・.phpとディレクトリのURLを入口のindex.phpに回す。入口は、見張り（gatekeeper.php）の
  * 判断の後、Composerを読む前にこのファイルをrequireして、serve()を呼ぶ。当たるファイルが無ければ、Laravelに渡す。
  * 当たる順は、見張りの判断の後、実在するファイル → リダイレクト（ApplyRedirects） → Laravelのルート。
  * IPブロックとメンテナンス中の画面は見張りが先に判断するので、実在するファイルにも掛かる。
@@ -19,10 +19,12 @@ use Neobit\Core\Security\Gatekeeper;
  * 管理画面のURLは、見張りが読んだ状態から受け取る。
  *
  * ■ 返すもの
- * - .html・.htmは中身。charsetは付けず、ページのmetaに任せる。Shift_JISのページもあるため。変わっていなければ304
+ * - .html・.htm・.shtmlは中身。charsetは付けず、ページのmetaに任せる。Shift_JISのページもあるため。変わっていなければ304
+ * - その中のSSIの#include（virtual・file）は展開してから返す。共通のヘッダー・フッターを読み込む古いページのため。
+ *   ほかのSSIの命令は書かれたまま残す。読み込めるのは静的なファイルだけで、.phpなどは動かさず、読み込みもしない
  * - .phpは、入口のindex.phpがグローバルの場所でrequireする。global $db;などのグローバル変数を当てにした書き方も、
  *   そのまま動かすため
- * - ディレクトリのURLは、中のindex.html・index.htm・index.phpの順に最初にあるもの。末尾の/が無ければ、付けたURLへ301。
+ * - ディレクトリのURLは、中のindex.html・index.htm・index.shtml・index.phpの順に最初にあるもの。末尾の/が無ければ、付けたURLへ301。
  *   ページの中の相対のリンクを正しく解くため。中にindexが無ければLaravelに渡す
  * - どれにも守りのヘッダー（Gatekeeper::SECURITY_HEADERS）を付ける
  *
@@ -44,13 +46,39 @@ class PublicFiles
     // ---- 返すファイル ----
 
     /** 返すファイルの拡張子 */
-    private const PAGE_EXTENSIONS = ['html', 'htm', 'php'];
+    private const PAGE_EXTENSIONS = ['html', 'htm', 'shtml', 'php'];
 
     /** ディレクトリのURLで返すファイル。先に書いたものを優先する */
-    private const INDEX_FILES = ['index.html', 'index.htm', 'index.php'];
+    private const INDEX_FILES = ['index.html', 'index.htm', 'index.shtml', 'index.php'];
 
     /** 公開ディレクトリの直下で、中を返さないディレクトリ */
     private const EXCLUDE = ['storage', 'vendor'];
+
+    // ---- SSIの#include ----
+
+    /** #includeの命令。#の後の空白は、Apacheと同じく問わない */
+    private const INCLUDE_PATTERN = '/<!--#\s*include\s(.*?)-->/is';
+
+    /** 命令の中の属性。値は"・'で囲むか、囲まずに書く */
+    private const INCLUDE_ATTRIBUTE_PATTERN = '/\b(virtual|file)\s*=\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s"\']+))/i';
+
+    /** 読み込めるファイルの拡張子。静的なファイルだけにし、.phpなどを動かしたり中身を見せたりしない */
+    private const INCLUDE_EXTENSIONS = ['html', 'htm', 'shtml', 'inc', 'txt'];
+
+    /** 入れ子の深さの上限。読み込みが止まらなくならないようにするため */
+    private const MAX_INCLUDE_DEPTH = 10;
+
+    /** 読み込めなかった命令の場所に入れる文。Apacheの既定と同じ */
+    private const INCLUDE_ERROR = '[an error occurred while processing this directive]';
+
+    /** 読み込めなかった理由ごとの、PHPのエラーログの文 */
+    private const INCLUDE_LOG_REASONS = [
+        'extension' => '読み込めるのは html・htm・shtml・inc・txt のファイルだけです。',
+        'missing' => 'ファイルが無いか、読み込めない場所です。',
+        'file_path' => 'file には、そのページのディレクトリより下の場所だけを書けます。',
+        'depth' => '入れ子が10段を超えています。',
+        'loop' => '自分自身を読み込んでいます。',
+    ];
 
     // ---- 何を返すか（find()の答え） ----
 
@@ -106,16 +134,17 @@ class PublicFiles
             exit;
         }
 
-        // HTMLは中身をそのまま返す。PHPが足すcharsetを止め、ページのmetaのとおりに読ませる
+        // HTMLは、SSIの#includeを展開して返す。PHPが足すcharsetを止め、ページのmetaのとおりに読ませる
         if ($kind === self::HTML) {
+            [$contents, $modified] = self::expandIncludes($file, $publicDir, $baseDir, (string) $state['admin_path']);
             ini_set('default_charset', '');
             header('Content-Type: text/html');
-            header('Last-Modified: '.gmdate('D, d M Y H:i:s', (int) filemtime($file)).' GMT');
-            if (self::isNotModified($file, $_SERVER['HTTP_IF_MODIFIED_SINCE'] ?? null)) {
+            header('Last-Modified: '.gmdate('D, d M Y H:i:s', $modified).' GMT');
+            if (self::isNotModified($modified, $_SERVER['HTTP_IF_MODIFIED_SINCE'] ?? null)) {
                 http_response_code(304);
                 exit;
             }
-            readfile($file);
+            echo $contents;
             exit;
         }
 
@@ -139,8 +168,7 @@ class PublicFiles
     {
         // トップページと管理画面のURLの下は、Laravelの画面だけ
         $relative = trim($path, '/');
-        $admin = trim($adminPath, '/');
-        if ($relative === '' || ($admin !== '' && ($relative === $admin || str_starts_with($relative, $admin.'/')))) {
+        if ($relative === '' || self::isUnderAdmin($relative, $adminPath)) {
             return null;
         }
 
@@ -182,12 +210,143 @@ class PublicFiles
         return [$extension === 'php' ? self::SCRIPT : self::HTML, $target];
     }
 
-    /** ブラウザの持っているものが、ファイルの更新の日時より新しいか同じなら、送らずに304でよい */
-    public static function isNotModified(string $file, ?string $ifModifiedSince): bool
+    /**
+     * HTMLのファイルの中身を、SSIの#includeを展開して返す。[展開した中身, 一番新しい更新の日時]。
+     * 更新の日時は、ページと読み込んだファイルのうち一番新しいもの。共通の部分だけを直したときも、古い表示を残さないため。
+     * 命令が無ければ、中身はそのまま。
+     *
+     * @return array{0: string, 1: int}
+     */
+    public static function expandIncludes(string $file, string $publicDir, string $baseDir, string $adminPath): array
+    {
+        // 輪を見分けられるよう、読み込む先と同じく実際のパスにそろえる
+        $file = (string) realpath($file);
+        $modified = (int) filemtime($file);
+        $contents = self::expandFile($file, [$file], $publicDir, $baseDir, $adminPath, $modified);
+
+        return [$contents, $modified];
+    }
+
+    /** ブラウザの持っているものが、ページの更新の日時より新しいか同じなら、送らずに304でよい */
+    public static function isNotModified(int $modified, ?string $ifModifiedSince): bool
     {
         $since = $ifModifiedSince === null ? false : strtotime($ifModifiedSince);
 
-        return $since !== false && (int) filemtime($file) <= $since;
+        return $since !== false && $modified <= $since;
+    }
+
+    /**
+     * 1つのファイルの中身の#includeを展開する。読み込んだファイルの中も、同じく展開する。
+     * $chainは、今展開しているファイルの並び（ページが先頭）。輪と入れ子の深さを見るため。
+     *
+     * @param  list<string>  $chain
+     */
+    private static function expandFile(string $file, array $chain, string $publicDir, string $baseDir, string $adminPath, int &$modified): string
+    {
+        $contents = (string) file_get_contents($file);
+        if (! str_contains($contents, '<!--#')) {
+            return $contents;
+        }
+        $fileUrl = str_replace('\\', '/', substr($file, strlen((string) realpath($publicDir))));
+
+        return (string) preg_replace_callback(self::INCLUDE_PATTERN, function (array $directive) use ($fileUrl, $chain, $publicDir, $baseDir, $adminPath, &$modified): string {
+            // virtual・fileの無い命令は、書かれたまま残す
+            if (preg_match_all(self::INCLUDE_ATTRIBUTE_PATTERN, $directive[1], $attributes, PREG_SET_ORDER) === 0) {
+                return $directive[0];
+            }
+
+            // 属性ごとに、前から順に読み込む
+            $expanded = '';
+            foreach ($attributes as $attribute) {
+                $name = strtolower($attribute[1]);
+                $value = ($attribute[2] ?? '').($attribute[3] ?? '').($attribute[4] ?? '');
+                [$target, $reason] = self::includeTarget($name, $value, $fileUrl, $publicDir, $baseDir, $adminPath);
+
+                // 輪と、深すぎる入れ子は読み込まない
+                if ($target !== null && in_array($target, $chain, true)) {
+                    [$target, $reason] = [null, 'loop'];
+                } elseif ($target !== null && count($chain) > self::MAX_INCLUDE_DEPTH) {
+                    [$target, $reason] = [null, 'depth'];
+                }
+
+                // 読み込めなければ、Apacheと同じ文を入れ、直し方をPHPのエラーログに書く
+                if ($target === null) {
+                    error_log('SSI の #include を展開できません（'.$fileUrl.' の '.$name.'="'.$value.'"）。'.self::INCLUDE_LOG_REASONS[$reason]);
+                    $expanded .= self::INCLUDE_ERROR;
+
+                    continue;
+                }
+
+                $modified = max($modified, (int) filemtime($target));
+                $expanded .= self::expandFile($target, [...$chain, $target], $publicDir, $baseDir, $adminPath, $modified);
+            }
+
+            return $expanded;
+        }, $contents);
+    }
+
+    /**
+     * #includeの属性に当たる、読み込むファイルの絶対パス。[パス, null]か、読み込めなければ[null, 理由]。
+     * virtualはURLのパスとして、命令を書いたファイルのURLから解く。fileは、命令を書いたファイルのディレクトリより下だけ。
+     *
+     * @return array{0: ?string, 1: ?string}
+     */
+    private static function includeTarget(string $name, string $value, string $fileUrl, string $publicDir, string $baseDir, string $adminPath): array
+    {
+        $directory = rtrim(dirname($fileUrl), '/');
+
+        // virtualは、クエリを捨て、%の符号を戻す。/で始まらなければ、そのファイルのURLのディレクトリから
+        if ($name === 'virtual') {
+            $path = rawurldecode((string) strstr($value.'?', '?', true));
+            if (! str_starts_with($path, '/')) {
+                $path = $directory.'/'.$path;
+            }
+        } else {
+            // fileは、Apacheと同じく、/で始まるものと..を含むものを断る
+            if (str_starts_with($value, '/') || in_array('..', explode('/', $value), true)) {
+                return [null, 'file_path'];
+            }
+            $path = $directory.'/'.$value;
+        }
+
+        // .と..を解く。公開ディレクトリより上に出れば読み込まない
+        $segments = [];
+        foreach (explode('/', $path) as $segment) {
+            if ($segment === '' || $segment === '.') {
+                continue;
+            }
+            if ($segment === '..') {
+                if ($segments === []) {
+                    return [null, 'missing'];
+                }
+                array_pop($segments);
+
+                continue;
+            }
+            $segments[] = $segment;
+        }
+        $relative = implode('/', $segments);
+
+        // 返さない場所と、管理画面のURLの下は読み込まない
+        $target = self::isUnderAdmin($relative, $adminPath) ? null : self::locate($relative, $publicDir, $baseDir);
+        if ($target === null || ! is_file($target)) {
+            return [null, 'missing'];
+        }
+
+        // 静的なファイルだけ
+        if (! in_array(strtolower(pathinfo($target, PATHINFO_EXTENSION)), self::INCLUDE_EXTENSIONS, true)) {
+            return [null, 'extension'];
+        }
+
+        return [$target, null];
+    }
+
+    /** 公開ディレクトリからの相対のパスが、管理画面のURLか、その下か */
+    private static function isUnderAdmin(string $relative, string $adminPath): bool
+    {
+        $admin = trim($adminPath, '/');
+
+        return $admin !== '' && ($relative === $admin || str_starts_with($relative, $admin.'/'));
     }
 
     /** 公開ディレクトリからの相対のパスに当たる、実在するものの絶対パス。返さない場所ならnull */

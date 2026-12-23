@@ -88,6 +88,7 @@ Laravel の標準の構成に、次のものを足している（各ディレク
 | `docs/table2draft-spec.md` | テーブルからコーナーの下書き（コントローラー・モデル・入力欄の画面）を書き出す `tools/table2draft.php` の仕様メモ |
 | `docs/error-pages-spec.md` | エラーの画面を日本語の独自の画面にし、メンテナンス中の画面とそろえた仕様メモ |
 | `docs/public-files-direct-spec.md` | 公開ディレクトリに実在する HTML と古い PHP を、入口の見張りの後、Laravel を起動せずに返す形と、リダイレクトの確かめを減らした仕様メモ |
+| `docs/ssi-include-spec.md` | 公開ディレクトリの HTML（`.shtml` を含む）の SSI の `#include` を、静的なファイルに限って PHP で展開して返す形の仕様メモ |
 | `docs/form-hash-spec.md` | 同じレコードを2つの画面で編集したときに、後から保存したほうが先の保存を消さないよう `FormFlow` が断る仕組み（`__form_hash`）の仕様メモ |
 | `docs/list-per-page-spec.md` | 一覧の1ページの件数を、定数 `PER_PAGE_OPTIONS` の選択肢から選べるようにした形（選択肢が1つなら固定）の仕様メモ |
 | `docs/asset-ts-spec.md` | デザイナーが置くサイトの CSS・JS を、ビルドせずに公開ディレクトリから読み込み、更新日時を付けるヘルパー `asset_ts()` の仕様メモ |

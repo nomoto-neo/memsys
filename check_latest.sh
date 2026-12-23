@@ -381,6 +381,8 @@ has   packages/neobit/core/src/Console/FileWatch.php                   'error_no
 has   packages/neobit/core/src/Security/BasicAuth.php                   'InvalidArgumentException'
 has   packages/neobit/core/resources/mail-templates/file_watch_alert.blade.php '許可されていないアップロードファイル'
 has   packages/neobit/core/src/Http/PublicFiles.php                     'public static function serve('
+has   packages/neobit/core/src/Http/PublicFiles.php                     'INCLUDE_EXTENSIONS'
+has   public/.htaccess                                                  '\.(s?html?|php)$'
 lacks packages/neobit/core/routes/web.php                               'PublicFileController'
 lacks packages/neobit/core/src/Http/Middleware/ApplyRedirects.php       'PublicFiles::isDirectory'
 lacks packages/neobit/core/src/Seo/RedirectChecker.php                  'conflictingRoutes'

@@ -19,13 +19,36 @@
 
 ## 返し方
 
-- `.html`・`.htm` は、中身をそのまま返します。`Content-Type` に charset は付けず、ページの meta のとおりに読ませます（Shift_JIS のページのため）。変わっていなければ 304 を返します。
-- ディレクトリの URL（`/about/`）は、`index.html`・`index.htm`・`index.php` の順に探します。末尾の `/` が無ければ（`/about`）、`/about/` へ 301 で移します。ページの中の相対のリンクを正しく解くためです。中に index が無いディレクトリは、Laravel に渡します。
+- `.html`・`.htm`・`.shtml` は、中身を返します。中の SSI の `#include` は展開します（下の「SSI の #include」）。`Content-Type` に charset は付けず、ページの meta のとおりに読ませます（Shift_JIS のページのため）。変わっていなければ 304 を返します。
+- ディレクトリの URL（`/about/`）は、`index.html`・`index.htm`・`index.shtml`・`index.php` の順に探します。末尾の `/` が無ければ（`/about`）、`/about/` へ 301 で移します。ページの中の相対のリンクを正しく解くためです。中に index が無いディレクトリは、Laravel に渡します。
 - `.php` は、入口の `index.php` が**グローバルの場所で** `require` します。`global $db;` などのグローバル変数を当てにした書き方も、そのまま動きます。作業のディレクトリと `$_SERVER['PHP_SELF']`・`SCRIPT_NAME`・`SCRIPT_FILENAME` は、Apache が直接動かしたときと同じく、そのファイルになります。
 - どれにも、守りのヘッダー（`X-Frame-Options` など。[settings.md](settings.md)）を付けます。中身は Laravel の画面に付けるものと同じです。
 - 返さないもの：トップページ（`/`）、公開ディレクトリの外、`.` で始まる名前、入口の `index.php`、`storage/`（公開のアップロードの置き場所）と `vendor/`（フレームワークの JS・CSS の置き場所）の下、管理画面の URL の下、Laravel の本体を公開ディレクトリの中に置くサーバーでは本体の中。どれも Laravel に渡し、ルートが無ければ 404 です。
 - 入口の見張りの状態（`storage/app/gatekeeper/state.json`）が無いときは、実在するファイルに当たっても返さず、503 にします。止めるべき人か分からないまま、ページを見せないためです。直し方は PHP のエラーログに書きます。`php artisan neobit:gatekeeper --export` を実行するか、Laravel の画面を1回開けば、状態が書き出し直されます。
 - 実在するファイルへのアクセスでは、Laravel を通らないので、アクセスでの予定の実行（[scheduler.md](scheduler.md)）は動きません。
+
+## SSI の #include
+
+古いサイトの、共通のヘッダー・フッターを読み込むページのため、`.html`・`.htm`・`.shtml` の中の `#include` を展開してから返します。Apache の mod_include は使いません。応答はすべて `index.php` を通るので、Laravel の画面にも掛かってしまうためです。
+
+```html
+<!--#include virtual="/inc/header.html" -->
+<main>会社案内</main>
+<!--#include file="footer.inc" -->
+```
+
+| 書き方 | 読む場所 |
+|---|---|
+| `virtual="/inc/header.html"` | 公開ディレクトリからの URL のパス |
+| `virtual="side.html"`・`virtual="../inc/side.html"` | 命令を書いたファイルの URL のディレクトリから。`?` から後ろは捨て、`%` の符号は戻します |
+| `file="parts/footer.inc"` | 命令を書いたファイルのディレクトリから。`/` で始まるものと `..` を含むものは書けません（Apache と同じ） |
+
+- 展開するのは `#include` だけです。`#echo`・`#config`・`#exec`・`#if` などは書かれたまま残り、ブラウザにはコメントとして届きます。
+- 読み込めるのは、拡張子が `html`・`htm`・`shtml`・`inc`・`txt` のファイルだけです。`.php` は動かさず、中身も読み込みません。ページとして返さない場所（`storage/`・`vendor/`・`.` で始まる名前・管理画面の URL の下・公開ディレクトリの外など）からも読み込みません。
+- 読み込んだファイルの中の `#include` も展開します。中の相対の書き方は、読み込んだファイルの場所から解きます。入れ子は10段までで、自分を読み込む輪は止めます。
+- 読み込めなかった命令の場所には、Apache と同じく `[an error occurred while processing this directive]` が入ります。どのページのどの命令が、なぜ読めなかったかは、PHP のエラーログに書きます。
+- 文字コードは変えません。読み込むファイルは、ページと同じ文字コードで書きます。
+- `Last-Modified` と 304 は、ページと読み込んだファイルのうち一番新しい更新の日時で判断します。共通の部分だけを直したときも、古い表示が残りません。
 
 ## 古い `.php` を置くときの決まり
 
@@ -38,7 +61,7 @@
 
 ## 新しいプロジェクトの入口
 
-`public/index.php` は、見張りの後、Composer を読む前に `PublicFiles::serve()` を呼び、最後は Laravel の標準の `$app->handleRequest(Request::capture());` にします（見本のサイトのものを写します）。`public/.htaccess` は、`.html`・`.htm`・`.php` とディレクトリの URL も `index.php` に回す決まりにします（見本のサイトのものを写します）。
+`public/index.php` は、見張りの後、Composer を読む前に `PublicFiles::serve()` を呼び、最後は Laravel の標準の `$app->handleRequest(Request::capture());` にします（見本のサイトのものを写します）。`public/.htaccess` は、`.html`・`.htm`・`.shtml`・`.php` とディレクトリの URL も `index.php` に回す決まりにします（見本のサイトのものを写します）。
 
 ```php
 // 公開ディレクトリに実在するHTMLと古いPHPを、Laravelを起動せずに返す（Neobit\Core\Http\PublicFiles）。

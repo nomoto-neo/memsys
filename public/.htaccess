@@ -24,7 +24,7 @@
     # リダイレクト・セキュリティのヘッダーを掛けるため（Neobit\Core\Http\PublicFiles）
     RewriteRule ^index\.php$ - [L]
     RewriteCond %{REQUEST_FILENAME} -d [OR]
-    RewriteCond %{REQUEST_FILENAME} \.(html?|php)$ [NC,OR]
+    RewriteCond %{REQUEST_FILENAME} \.(s?html?|php)$ [NC,OR]
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>

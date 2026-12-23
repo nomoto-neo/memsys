@@ -3,6 +3,7 @@
 - 実装プロンプト：`docs/prompt/public-files-direct.md`（git で管理しない）
 - 前の形：`docs/public-files-spec.md`（Laravel を通してから返す形）
 - 実装完了日：2026-12-02
+- 後の変更：`.shtml` も返し、HTML の SSI の `#include` を展開するようにした（`docs/ssi-include-spec.md`）
 
 ## A. 概要
 
@@ -58,9 +59,9 @@
 
 | URL | 答え |
 |---|---|
-| `/page.html`・`/old.htm` | HTML |
+| `/page.html`・`/old.htm`・`/old.shtml` | HTML |
 | `/inquiry/index.php` | SCRIPT |
-| `/about/`（中に index がある） | index.html・index.htm・index.php の順に最初のもの |
+| `/about/`（中に index がある） | index.html・index.htm・index.shtml・index.php の順に最初のもの |
 | `/about`（中に index がある） | ADD_SLASH（`/about/` へ 301。クエリは引き継ぐ。`Location` はパスだけ） |
 | `/empty/`・`/empty`（中に index が無い） | null |
 | `/page.html/`（ファイルに末尾の `/`） | null。Laravel の `ApplyRedirects` が `/` を外して移す |
