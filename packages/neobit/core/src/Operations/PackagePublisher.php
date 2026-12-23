@@ -23,6 +23,8 @@ use RuntimeException;
  * 案件は手を入れない前提なので、中身が違えば毎回上書きし、パッケージから無くなったファイルは写しも消す。
  * 記録は付けない。手を入れたいときは、サイトのJSとして別の場所に写して使う。
  * 中身が同じファイルは書き直さない。改ざん監視に、変わっていないファイルを更新として拾わせないため。
+ * 写すときはコメントを落とす（publicAssetContents()）。コメントにはフレームワークのクラス名や作りの説明があり、
+ * ブラウザから見えるため。元のファイルのコメントは、そのまま残す。
  *
  * ■ ハッシュ
  * 改行を\nにそろえてから取る。Windowsのgitが改行をCRLFにして取り出しても、手を入れたとみなさないため。
@@ -169,15 +171,16 @@ final class PackagePublisher
             $targetDir = $this->publicPath.'/'.self::ASSET_DIR.'/'.$type;
             $sources = is_dir($sourceDir) ? $this->filesIn($sourceDir) : [];
 
-            // 無いものは写し、中身が違うものは上書きする
+            // 無いものは写し、中身が違うものは上書きする。比べるのも、コメントを落とした後の中身
             foreach ($sources as $name) {
                 $targetFile = $targetDir.'/'.$name;
                 $label = 'public/'.self::ASSET_DIR.'/'.$type.'/'.$name;
+                $contents = self::publicAssetContents($type, (string) file_get_contents($sourceDir.'/'.$name));
                 if (! is_file($targetFile)) {
-                    $this->copy($sourceDir.'/'.$name, $targetFile);
+                    $this->put($targetFile, $contents);
                     $results[$label] = self::COPIED;
-                } elseif ($this->hash($targetFile) !== $this->hash($sourceDir.'/'.$name)) {
-                    $this->copy($sourceDir.'/'.$name, $targetFile);
+                } elseif (str_replace("\r\n", "\n", (string) file_get_contents($targetFile)) !== $contents) {
+                    $this->put($targetFile, $contents);
                     $results[$label] = self::REPLACED;
                 }
             }
@@ -191,6 +194,54 @@ final class PackagePublisher
         }
 
         return $results;
+    }
+
+    /**
+     * 公開ディレクトリに写すJS・CSSの中身を返す。コメントを落とし、改行は\nにそろえる。
+     * JSは構文を読まずに済むよう、行を分けて書いたコメントだけを落とす。コードの後ろにはコメントを書かない決まりにしている。
+     * 写しが古くないかを確かめるテストからも呼ぶ。
+     */
+    public static function publicAssetContents(string $type, string $contents): string
+    {
+        $contents = str_replace("\r\n", "\n", $contents);
+
+        if ($type === 'css') {
+            // CSSのコメントは/* */だけなので、全部落とす。行の後ろに残る空白も落とす
+            $lines = array_map('rtrim', explode("\n", (string) preg_replace('#/\*.*?\*/#s', '', $contents)));
+        } else {
+            // JSは、行の頭からのコメントだけを落とす。/*で始まる行からは、*/で終わる行までを落とす
+            $lines = [];
+            $inBlock = false;
+            foreach (explode("\n", $contents) as $line) {
+                $trimmed = trim($line);
+                if ($inBlock || str_starts_with($trimmed, '/*')) {
+                    $inBlock = ! str_ends_with($trimmed, '*/');
+
+                    continue;
+                }
+                if (! str_starts_with($trimmed, '//')) {
+                    $lines[] = $line;
+                }
+            }
+        }
+
+        // 落としたところに残る空の行は、続くものを1行にまとめる。頭と終わりの空の行も落とす
+        $kept = [];
+        foreach ($lines as $line) {
+            if (trim($line) === '') {
+                if ($kept !== [] && end($kept) !== '') {
+                    $kept[] = '';
+                }
+
+                continue;
+            }
+            $kept[] = $line;
+        }
+        while ($kept !== [] && end($kept) === '') {
+            array_pop($kept);
+        }
+
+        return $kept === [] ? '' : implode("\n", $kept)."\n";
     }
 
     /**
@@ -316,6 +367,15 @@ final class PackagePublisher
             mkdir(dirname($to), 0775, true);
         }
         copy($from, $to);
+    }
+
+    /** 中身を書く。置き場所のディレクトリが無ければ作る */
+    private function put(string $to, string $contents): void
+    {
+        if (! is_dir(dirname($to))) {
+            mkdir(dirname($to), 0775, true);
+        }
+        file_put_contents($to, $contents);
     }
 
     /**

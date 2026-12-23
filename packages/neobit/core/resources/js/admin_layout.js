@@ -12,15 +12,15 @@
  */
 
 /** 選んだ表示（fixed・rail）を覚えるキー。レイアウトの中のスクリプトも同じキーを読む */
-const SIDEBAR_KEY = 'neobit.admin.sidebar';
+const SIDEBAR_KEY = 'nb.admin.sidebar';
 
 /**
  * プルダウンの印 => [<html>のdata-の名前, 選んだ値を覚えるキー]。
  * キーは、レイアウトの中のスクリプトも同じものを読む。
  */
 const HTML_SETTINGS = {
-    'data-nb-theme-select': ['theme', 'neobit.admin.theme'],
-    'data-nb-font-size-select': ['fontSize', 'neobit.admin.fontSize'],
+    'data-nb-theme-select': ['theme', 'nb.admin.theme'],
+    'data-nb-font-size-select': ['fontSize', 'nb.admin.fontSize'],
 };
 
 /** ブラウザーに覚える。保存できないとき（保存が禁じられた設定など）は、覚えずにそのまま動く */

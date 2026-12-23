@@ -15,7 +15,7 @@ use Symfony\Component\Console\Formatter\OutputFormatter;
  * 最初の写しも、フレームワークを更新したときの取り込みも、これ1つで行う。案件のcomposer.jsonのpost-update-cmdに入れ、
  * composer updateのたびに動かす。composer installでは動かないので、サーバーのデプロイでは何も書き換えない。
  * 設定の見本とメールのテンプレートは、手を入れたファイルには新しいものを.pkgnewに置くので、--diffで見比べて要るところを写し、.pkgnewを消す。
- * JSとCSSは、公開ディレクトリのvendor/pkgへ毎回上書きで写す。
+ * JSとCSSは、公開ディレクトリのvendor/pkgへ毎回上書きで写す。ブラウザから見えるので、コメントは落として写す。
  */
 #[Signature('neobit:publish
     {--status : 見比べ待ちの.pkgnewの一覧を出す。何も書き換えない}

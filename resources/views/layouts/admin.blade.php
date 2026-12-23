@@ -9,11 +9,11 @@
     {{-- ヘッダーのプルダウンで前に選んだ色の組み合わせと文字の大きさを、画面を出す前に当てる（admin_layout.js が覚える） --}}
     <script>
         try {
-            const theme = JSON.parse(localStorage.getItem('neobit.admin.theme'));
+            const theme = JSON.parse(localStorage.getItem('nb.admin.theme'));
             if (['navy', 'green', 'orange', 'rose', 'light'].includes(theme)) {
                 document.documentElement.dataset.theme = theme;
             }
-            const fontSize = JSON.parse(localStorage.getItem('neobit.admin.fontSize'));
+            const fontSize = JSON.parse(localStorage.getItem('nb.admin.fontSize'));
             if (['small', 'medium', 'large'].includes(fontSize)) {
                 document.documentElement.dataset.fontSize = fontSize;
             }
@@ -49,7 +49,7 @@
              そこで当てると一瞬だけ前の表示が見えるため --}}
         <script>
             try {
-                if (JSON.parse(localStorage.getItem('neobit.admin.sidebar')) === 'rail') {
+                if (JSON.parse(localStorage.getItem('nb.admin.sidebar')) === 'rail') {
                     document.currentScript.parentElement.dataset.nbSidebar = 'rail';
                 }
             } catch (e) {}

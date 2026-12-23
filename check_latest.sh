@@ -427,6 +427,11 @@ has   packages/neobit/core/src/Console/Publish.php                      'use Sta
 lacks config/neobit.php                                                 "'rebuild' => ["
 lacks public/.htaccess                                                  'build/manifest'
 has   public/.htaccess                                                  'AddCharset UTF-8 .css .js'
+has   packages/neobit/core/src/Operations/PackagePublisher.php          'function publicAssetContents'
+lacks public/vendor/pkg/js/global.js                                    'Neobit'
+lacks public/vendor/pkg/js/ajax_upload.js                               'Neobit'
+lacks public/vendor/pkg/js/admin_layout.js                              'neobit.admin'
+lacks resources/views/layouts/admin.blade.php                           'neobit.admin'
 has   packages/neobit/core/src/Operations/PackagePublisher.php          "ASSET_DIR = 'vendor/pkg'"
 has   resources/views/layouts/app.blade.php                             "asset_ts('vendor/pkg/js/global.js')"
 has   config/view.php                                                   'check_cache_timestamps'
@@ -437,7 +442,7 @@ has   packages/neobit/core/src/Pdf/PdfWriter.php                        "TEMP_DI
 has   packages/neobit/core/src/Pdf/PdfWriter.php                        'public static function makePdfOnSheet('
 has   packages/neobit/core/src/Mail/TemplatedMail.php                   'Attachment::fromData('
 has   packages/neobit/core/resources/css/admin.css                      '[data-theme="green"]'
-has   packages/neobit/core/resources/js/admin_layout.js                 'neobit.admin.theme'
+has   packages/neobit/core/resources/js/admin_layout.js                 'nb.admin.theme'
 has   resources/views/layouts/admin.blade.php                           'data-nb-sidebar-toggle'
 has   resources/views/layouts/admin.blade.php                           'data-nb-font-size-select'
 has   resources/views/admin/_menu.blade.php                             'name="nb-menu"'

@@ -1,19 +1,3 @@
-/*
- * 管理画面のレイアウトと色。案件のlayouts/admin.blade.phpが、global.cssの後に読み込む。
- * 色はCSS変数（--nb-〜）で持ち、<html data-theme="navy">のように組み合わせの名前で選ぶ。
- * 案件の色に合わせるときは、組み合わせを選ぶか、案件のCSSで変数を上書きする。
- * Bootstrapの部品（ボタン・入力欄・表・カード・ページ送り）も、同じ変数の色に合わせる。
- */
-
-/* ---- 色の組み合わせ ---- */
-
-/*
- * どの組み合わせでも同じ値。本文の地は白で、ヘッダーにはメニューと同じ系統の薄い色を付けて分ける。
- * 組み合わせで変わるのは、ヘッダーとサイドメニューだけ。本文の中（ボタン・リンク・入力欄・ページ送り・
- * Bootstrapのprimaryの色など）は、説明で「青いボタン」と言えるよう、組み合わせによらず同じ青（--nb-primary）にする。
- * -rgbは、Bootstrapが透明度を付けて使う色のための「赤, 緑, 青」。
- * 既定の組み合わせはnavyで、data-themeを書かないときもnavyになる。
- */
 :root {
     --nb-header-text: #1f2937;
     --nb-body-bg: #ffffff;
@@ -33,7 +17,6 @@
     --nb-header-height: 56px;
 }
 
-/* navy：グレーがかった青のメニュー */
 :root,
 [data-theme="navy"] {
     --nb-header-bg: #e4ebf4;
@@ -47,7 +30,6 @@
     --nb-sidebar-current-text: #3b5788;
 }
 
-/* green：落ち着いた緑のメニュー */
 [data-theme="green"] {
     --nb-header-bg: #e3efe7;
     --nb-header-line: #c6dccd;
@@ -60,7 +42,6 @@
     --nb-sidebar-current-text: #1f5f30;
 }
 
-/* orange：テラコッタのメニュー */
 [data-theme="orange"] {
     --nb-header-bg: #f6e9e1;
     --nb-header-text: #2a211c;
@@ -74,7 +55,6 @@
     --nb-sidebar-current-text: #8a4020;
 }
 
-/* rose：くすんだローズのメニュー */
 [data-theme="rose"] {
     --nb-header-bg: #f5e6e8;
     --nb-header-text: #2a1f22;
@@ -88,7 +68,6 @@
     --nb-sidebar-current-text: #873642;
 }
 
-/* light：白いメニューと、薄い青のヘッダー */
 [data-theme="light"] {
     --nb-header-bg: #dde6f4;
     --nb-header-line: #c9d6ea;
@@ -101,13 +80,6 @@
     --nb-sidebar-current-text: #ffffff;
 }
 
-/* ---- 全体 ---- */
-
-/*
- * 文字の大きさ。<html>のdata-font-sizeで選び、書かなければ中（ブラウザーの基準のまま）。
- * Bootstrapの文字と余白はremで決まるので、基準の文字の大きさを変えると全体が同じ割合で変わる。
- * 書体は外から読み込まず、端末にある日本語の書体を使う。
- */
 html.nb-admin-html {
     font-size: 100%;
 }
@@ -138,9 +110,6 @@ html.nb-admin-html[data-font-size="large"] {
     line-height: 1.6;
 }
 
-/* ---- レイアウト ---- */
-
-/* 広い画面では、メニューと本文を横に並べる。狭い画面では、メニューは☰で左から引き出す */
 .nb-admin {
     display: flex;
     min-height: 100vh;
@@ -153,7 +122,6 @@ html.nb-admin-html[data-font-size="large"] {
     flex-direction: column;
 }
 
-/* ヘッダー。本文を送っても、上に残す */
 .nb-header {
     position: sticky;
     top: 0;
@@ -206,7 +174,6 @@ html.nb-admin-html[data-font-size="large"] {
     gap: 14px;
 }
 
-/* 色の組み合わせと文字の大きさの切り替え（見本のサイトのヘッダー） */
 .nb-header-setting {
     display: flex;
     align-items: center;
@@ -226,16 +193,12 @@ html.nb-admin-html[data-font-size="large"] {
     background: rgba(127, 127, 127, 0.12);
 }
 
-/* 本文。横幅の95%を使う。画面のcontent-widthは、レイアウトがmax-widthに入れる */
 .nb-content {
     width: 95%;
     margin: 0 auto;
     padding: 20px 0 40px;
 }
 
-/* ---- サイドメニュー ---- */
-
-/* 狭い画面で引き出したときの背景と幅。Bootstrapのoffcanvasの変数で決める */
 .nb-sidebar {
     --bs-offcanvas-width: 280px;
     --bs-offcanvas-bg: var(--nb-sidebar-bg);
@@ -249,7 +212,7 @@ html.nb-admin-html[data-font-size="large"] {
     background: var(--nb-sidebar-bg);
     color: var(--nb-sidebar-text);
     border-right: 1px solid var(--nb-sidebar-line);
-    /* 右に影を付け、本文より一段手前にあるように見せる */
+
     box-shadow: 2px 0 12px rgba(15, 23, 42, 0.12);
     overflow-x: hidden;
     overflow-y: auto;
@@ -299,7 +262,6 @@ html.nb-admin-html[data-font-size="large"] {
     gap: 2px;
 }
 
-/* メニューの項目。見出しの無い項目（ダッシュボード）は、アイコンを付けて見出しと並べる */
 .nb-menu-link {
     display: flex;
     align-items: center;
@@ -327,7 +289,6 @@ html.nb-admin-html[data-font-size="large"] {
     font-weight: 500;
 }
 
-/* メニューのアイコン（Bootstrap Iconsの文字） */
 .nb-menu-icon {
     flex: 0 0 18px;
     width: 18px;
@@ -336,7 +297,6 @@ html.nb-admin-html[data-font-size="large"] {
     text-align: center;
 }
 
-/* グループの見出し。<details>の<summary>で、押すと開閉する */
 .nb-menu-group {
     margin-top: 6px;
 }
@@ -383,11 +343,6 @@ html.nb-admin-html[data-font-size="large"] {
     padding: 2px 0 4px;
 }
 
-/*
- * 広い画面。メニューは画面の高さに合わせて左に留める。
- * アイコン表示（data-nb-sidebar="rail"）では、アイコンだけの細い列にし、マウスを乗せるか
- * キーボードで入ると、本文の上に重ねて開く。
- */
 @media (min-width: 992px) {
     .nb-sidebar {
         flex: 0 0 var(--nb-sidebar-width);
@@ -417,21 +372,16 @@ html.nb-admin-html[data-font-size="large"] {
         box-shadow: 8px 0 24px rgba(15, 23, 42, 0.18);
     }
 
-    /* 閉じているときは、文字と、グループの中の項目を隠す */
     .nb-admin[data-nb-sidebar="rail"] .nb-sidebar-panel:not(:hover):not(:focus-within) :is(.nb-brand-name, .nb-menu-label, .nb-menu-chevron, .nb-menu-items) {
         display: none;
     }
 
-    /* 閉じているときは、今の画面のグループのアイコンを目立たせる */
     .nb-admin[data-nb-sidebar="rail"] .nb-sidebar-panel:not(:hover):not(:focus-within) .nb-menu-group.is-current > .nb-menu-heading {
         background: var(--nb-sidebar-current-bg);
         color: var(--nb-sidebar-current-text);
     }
 }
 
-/* ---- Bootstrapの部品の色と形 ---- */
-
-/* ボタン */
 .nb-admin-body .btn-primary {
     --bs-btn-bg: var(--nb-primary);
     --bs-btn-border-color: var(--nb-primary);
@@ -456,12 +406,10 @@ html.nb-admin-html[data-font-size="large"] {
     --bs-btn-focus-shadow-rgb: var(--nb-primary-rgb);
 }
 
-/* 入力欄の枠線。白い地との明るさの差を、入力欄の枠に求められる3:1にする。エラーの赤い枠は、Bootstrapのまま効く */
 .nb-admin-body :is(.form-control, .form-select, .form-check-input) {
     --bs-border-color: var(--nb-input-border);
 }
 
-/* 入力欄。選んだときの枠と影を、本文の青にする。読み取り専用と選べない欄は、global.cssの見た目のまま */
 .nb-admin-body :is(.form-control, .form-select):focus:not([readonly]) {
     border-color: var(--nb-primary);
     box-shadow: 0 0 0 0.2rem rgba(var(--nb-primary-rgb), 0.2);
@@ -472,12 +420,10 @@ html.nb-admin-html[data-font-size="large"] {
     border-color: var(--nb-primary);
 }
 
-/* チェックボックスとラジオボタンの四角と丸を、行の高さ1.6の文字の中央にそろえる。Bootstrapは行の高さ1.5に合わせている */
 .nb-admin-body .form-check-input {
     margin-top: 0.3em;
 }
 
-/* 横に並べたラジオボタン・チェックボックスの行を、入力欄と同じ高さにし、その中央に並べる */
 .nb-admin-body .form-check-inline {
     display: inline-flex;
     align-items: center;
@@ -488,7 +434,6 @@ html.nb-admin-html[data-font-size="large"] {
     margin-top: 0;
 }
 
-/* 表の中のチェックボックス。下の余白を消して、セルの上下の中央に並べる */
 .nb-admin-body td > .form-check {
     margin-bottom: 0;
 }
@@ -505,7 +450,6 @@ html.nb-admin-html[data-font-size="large"] {
     --bs-card-cap-bg: var(--nb-surface);
 }
 
-/* 表。見出しの行に地の色を付け、本文の行は乗せたときに色を変える */
 .nb-admin-body .table {
     --bs-table-bg: var(--nb-surface);
     --bs-table-border-color: var(--nb-border);

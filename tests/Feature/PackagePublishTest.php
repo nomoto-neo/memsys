@@ -228,6 +228,46 @@ class PackagePublishTest extends TestCase
         $this->assertFileExists($this->project.'/public/vendor/pkg/js/global.js');
     }
 
+    public function test_comments_are_dropped_from_published_styles(): void
+    {
+        $this->putPackage('resources/css/global.css', "/*\n * 全体の見た目。\n */\n\n\n/* 見本の文字 */\n::placeholder {\n    opacity: 0.5; /* 薄く */\n}\n");
+
+        $this->publisher()->publish();
+
+        $this->assertSame("::placeholder {\n    opacity: 0.5;\n}\n", file_get_contents($this->project.'/public/vendor/pkg/css/global.css'));
+    }
+
+    public function test_comments_on_their_own_lines_are_dropped_from_published_scripts(): void
+    {
+        $this->putPackage('resources/js/global.js', implode("\n", [
+            '/**',
+            ' * 全画面の動き。Neobit\\Core と対応している。',
+            ' */',
+            '',
+            '// 送り先',
+            "const url = 'https://example.com/a//b';",
+            '',
+            '',
+            '    /* 1行で閉じるコメント */',
+            'function run() {',
+            '    // 中の行のコメント',
+            "    return url + '/*';",
+            '}',
+            '',
+        ]));
+
+        $this->publisher()->publish();
+
+        // 文字列の中の「//」「/*」は残す
+        $this->assertSame(
+            "const url = 'https://example.com/a//b';\n\nfunction run() {\n    return url + '/*';\n}\n",
+            file_get_contents($this->project.'/public/vendor/pkg/js/global.js'),
+        );
+
+        // 写しがコメントを落としたものと同じなら、書き直さない
+        $this->assertSame([], $this->publisher()->publish());
+    }
+
     public function test_scripts_go_to_the_given_public_directory(): void
     {
         $this->putPackage('resources/js/global.js', "console.log(1);\n");
