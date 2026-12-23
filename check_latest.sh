@@ -420,6 +420,10 @@ has   resources/views/admin/_menu.blade.php                             'bi-hous
 has   packages/neobit/core/src/Operations/ViewRebuilder.php             'final class ViewRebuilder'
 has   packages/neobit/core/src/Console/Rebuild.php                      'neobit:rebuild'
 has   packages/neobit/core/src/Console/Rebuild.php                      '{--force'
+has   packages/neobit/core/src/Operations/ViewRebuilder.php             'VIEWS_DIR_MODE'
+has   packages/neobit/core/src/Console/StatusLines.php                  'trait StatusLines'
+has   packages/neobit/core/src/Console/Rebuild.php                      'use StatusLines'
+has   packages/neobit/core/src/Console/Publish.php                      'use StatusLines'
 lacks config/neobit.php                                                 "'rebuild' => ["
 lacks public/.htaccess                                                  'build/manifest'
 has   packages/neobit/core/src/Operations/PackagePublisher.php          "ASSET_DIR = 'vendor/pkg'"

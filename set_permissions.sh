@@ -226,6 +226,18 @@ can_owner() {  # can_owner 説明 パス … 持ち主の権限で書けるか�
 can_owner 'bootstrap/cache/views に書ける（画面の作り直し）' "$dir/bootstrap/cache/views"
 can_owner 'bootstrap/cache に書ける（作り直した画面の入れ替え）' "$dir/bootstrap/cache"
 
+# 作業のグループ（dev）の各自の利用者は、view:cache で画面を作り直す
+echo
+echo "---- $group で試した結果 ----"
+can_group() {  # can_group 説明 パス … グループに書く権限があるかを並べる。ACL の mask も効くので、ls と同じ表示で見る
+    if [ "$(stat -c %A "$2" | cut -c6)" = w ]; then
+        echo "OK  $1"
+    else
+        echo "NG  $1"; ng=1
+    fi
+}
+can_group 'bootstrap/cache/views に書ける（view:cache）' "$dir/bootstrap/cache/views"
+
 echo
 if [ $ng -eq 0 ]; then
     echo 'すべて決まった形です。'

@@ -116,6 +116,23 @@ class RebuildTest extends TestCase
         $this->assertStringContainsString('1ファイル', $done[0]['message']);
     }
 
+    public function test_rebuilt_views_directory_lets_the_group_write(): void
+    {
+        if (PHP_OS_FAMILY === 'Windows') {
+            $this->markTestSkipped('ディレクトリの権限は、Linuxでだけ試せる');
+        }
+
+        // 作るときの権限を狭くしても、作り直した置き場所はset_permissions.shと同じ形になる
+        $umask = umask(0022);
+        try {
+            $this->rebuilder()->run(force: true);
+        } finally {
+            umask($umask);
+        }
+
+        $this->assertSame(02770, fileperms($this->base.'/bootstrap/cache/views') & 07777);
+    }
+
     public function test_command_shows_the_results(): void
     {
         $this->app->setBasePath($this->base);
@@ -126,7 +143,8 @@ class RebuildTest extends TestCase
 
         // 何も変わっていなければ、そう出す
         $this->artisan('neobit:rebuild')
-            ->expectsOutputToContain('作り直していません')
+            ->expectsOutputToContain('作り直すときは --force を付けてください。')
+            ->doesntExpectOutputToContain('。.')
             ->assertSuccessful();
 
         // 作り直したときは、結果を出す

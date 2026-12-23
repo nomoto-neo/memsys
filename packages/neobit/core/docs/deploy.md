@@ -87,7 +87,7 @@ cron を使わなくても、シェルで `php artisan neobit:rebuild` を流せ
   ```
 
 - `.env` に `VIEW_CHECK_CACHE_TIMESTAMPS=false` を書き、`config:cache` をやり直します。
-- `sudo bash set_permissions.sh` で、devapp が `bootstrap/cache`・`bootstrap/cache/views` に書けることを確かめます。
+- `sudo bash set_permissions.sh` で、devapp が `bootstrap/cache`・`bootstrap/cache/views` に書けることと、作業のグループが `bootstrap/cache/views` に書けることを確かめます。
 
 ### 動き（`Neobit\Core\Operations\ViewRebuilder`）
 
@@ -97,7 +97,8 @@ cron を使わなくても、シェルで `php artisan neobit:rebuild` を流せ
 - **失敗したときは、前のものを残します**。失敗はエラーのログに書くので、エラーの通知のメールで届きます（[error-notify.md](error-notify.md)）。元のファイルがまた変わるまでは作り直さないので、直して送り直します。
 - 初めて動いたときは、作り直さずにしるしだけを記録します。
 - 手で流したときは、結果を `INFO` の1行で出します（例：`画面を作り直しました。（85ファイル、1.2秒）`）。何も変わっていなければ、そう出します。cron では表示を `> /dev/null` で捨てるので、メールは届きません。
-- 元のファイルが変わっていなくても作り直したいときは、`php artisan neobit:rebuild --force` を流します。
+- 元のファイルが変わっていなくても作り直したいときは、`php artisan neobit:rebuild --force` を流します。`view:clear` でコンパイル済みの画面を消した後も、元のファイルは変わっていないので、`--force` を付けます。
+- 作り直した `bootstrap/cache/views` は、`set_permissions.sh` と同じ権限（`2770`）にします。作業のグループの各自の利用者も、`view:cache` を流せます。
 - ファイルを消すときは、使っているところ（`@include`・コントローラー）も一緒に直します。残っていると、作り直した後にその画面がエラーになります。
 - cron の無いサーバー（`CRON_ENABLED=false`）では動きません。上の「サーバーへ送った後に実行するコマンド」の `view:cache` を流します。
 
@@ -125,7 +126,7 @@ sudo bash set_permissions.sh --apply    # 実際に変える
 - 次のときは、何も変えずに止まります：root でない、`artisan` が無い、利用者やグループが無い、`setfacl` が無い、SELinux が `Disabled` でない（このサーバーでは最初に Disabled にしているので、設定の漏れとして止める）。
 - 次のときは、警告だけを出します：Web の利用者が作業のグループに入っている（グループで書けるコードを Web の側から書き換えられる）、PHP-FPM のプールが Web の利用者で動いていない。
 - PHP-FPM のプールは、`/etc/php-fpm.d/` の設定の `user` で確かめます。`pm = ondemand` では暇な間ワーカーが止まっていて、プロセスからは分からないためです。ディレクトリと同じ名前のプール（`[memsys_dev]` か `memsys_dev.conf`）を、このサイトのプールとみなします。そのプールを、ディレクトリと同じ名前にしておきます。
-- 最後に、Web の利用者の権限で、`.env` を読めない・`bootstrap/cache`・`bootstrap/cache/views` に書けない・`storage/logs` に書ける・`public/index.php` を読める・`app/` に書けない・`set_permissions.writable` に書いたディレクトリに書ける、を試して並べます。
+- 最後に、Web の利用者の権限で、`.env` を読めない・`bootstrap/cache`・`bootstrap/cache/views` に書けない・`storage/logs` に書ける・`public/index.php` を読める・`app/` に書けない・`set_permissions.writable` に書いたディレクトリに書ける、を試して並べます。続けて、持ち主が `bootstrap/cache`・`bootstrap/cache/views` に書けることと、作業のグループが `bootstrap/cache/views` に書けること（ACL の mask も含めて）を並べます。
 - **改ざん監視を使っているサイトでは、`--apply` の前に `php artisan neobit:file-watch` を流し、「改ざんの疑い」と「判断待ち」が0件であることを確かめます**。`set_permissions.sh` が使う `chown`・`chmod`・`setfacl` は、中身を変えなくても全部のファイルの ctime を新しくします。そのため、`set_permissions.sh` を流すと鍵のファイル（`.version`）の ctime も新しくなり、改ざん監視から見ると `.version` を送ったのと同じになり、流した時刻の15分後より前に変わったファイルは、知らせ中のものも含めて全部、通常の更新として取り込まれてしまいます（[file-watch.md](file-watch.md)）。改ざんがあっても知らせずに取り込まれるので、実行する前に、改ざんが無いことを確かめておく必要があります。ほかのファイルは中身が同じなので、知らせません。
 - PHP-FPM のプールは、1つのサーバーに1つのサイトなら apache のままでかまいません。同じサーバーに複数のサイトを置くときは、サイトごとにプールの利用者を分けると、1つのサイトから侵入されても、ほかのサイトのファイルを読まれません。そのときは `--web-user` にそのサイトのプールの利用者を渡します。
 

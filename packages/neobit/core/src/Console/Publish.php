@@ -23,6 +23,8 @@ use Symfony\Component\Console\Formatter\OutputFormatter;
 #[Description('設定の見本・メールのテンプレート・JSとCSSを案件へ写す。手を入れた設定とテンプレートには、新しいものを.pkgnewに置く')]
 class Publish extends Command
 {
+    use StatusLines;
+
     /** 結果の種類ごとに、表示の左に出す言葉 */
     private const RESULT_LABELS = [
         PackagePublisher::COPIED => '写した',
@@ -46,7 +48,7 @@ class Publish extends Command
         if ($this->option('status')) {
             $pending = $publisher->pending();
             if ($pending === []) {
-                $this->components->info('見比べ待ちの .pkgnew はありません。');
+                $this->infoLine('見比べ待ちの .pkgnew はありません。');
 
                 return self::SUCCESS;
             }
@@ -61,7 +63,7 @@ class Publish extends Command
         if ($this->option('diff')) {
             $pending = $publisher->pending();
             if ($pending === []) {
-                $this->components->info('見比べ待ちの .pkgnew はありません。');
+                $this->infoLine('見比べ待ちの .pkgnew はありません。');
 
                 return self::SUCCESS;
             }
@@ -91,12 +93,12 @@ class Publish extends Command
         // 写す。変わったものが無ければ、そう言って終わる
         $results = $publisher->publish();
         if ($results === []) {
-            $this->components->info('パッケージのファイルは、前に写したときから変わっていません。');
+            $this->infoLine('パッケージのファイルは、前に写したときから変わっていません。');
 
             return self::SUCCESS;
         }
 
-        $this->components->info('パッケージのファイルを写しました。');
+        $this->infoLine('パッケージのファイルを写しました。');
         foreach ($results as $path => $result) {
             $this->components->twoColumnDetail(self::RESULT_LABELS[$result], $path);
         }
@@ -104,7 +106,7 @@ class Publish extends Command
 
         // 手を入れたファイルがあれば、見比べ方を案内する
         if (in_array(PackagePublisher::PKGNEW, $results, true)) {
-            $this->components->warn('手を入れたファイルの新しい版を、.pkgnew に置きました。php artisan neobit:publish --diff で見比べ、要るところを写してから、.pkgnew を消してください。');
+            $this->warnLine('手を入れたファイルの新しい版を、.pkgnew に置きました。php artisan neobit:publish --diff で見比べ、要るところを写してから、.pkgnew を消してください。');
         }
 
         return self::SUCCESS;

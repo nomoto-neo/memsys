@@ -56,6 +56,15 @@ final class ViewRebuilder
 
     private const MOVE_WAIT_MICROSECONDS = 200000;
 
+    // ---- 権限 ----
+
+    /**
+     * 作り直した画面の置き場所の権限。set_permissions.shと同じく、持ち主とグループが読み書きでき、setgidを付け、
+     * ほかの利用者は触れない形にする。既定のACLがあるディレクトリでは、作るときの0755がACLのmaskになり、
+     * グループ（コードを更新する各自の利用者）がview:cacheを流せなくなるため
+     */
+    private const VIEWS_DIR_MODE = 02770;
+
     /** ロックのファイルのハンドル。押さえている間だけ持つ */
     private $lockHandle = null;
 
@@ -145,6 +154,7 @@ final class ViewRebuilder
             File::deleteDirectory($next);
             File::deleteDirectory($old);
             File::ensureDirectoryExists($next);
+            chmod($next, self::VIEWS_DIR_MODE);
 
             // 登録済みのBladeの命令を持ったまま、置き場所だけを仮のディレクトリにしたコンパイラ
             $compiler = clone app('blade.compiler');

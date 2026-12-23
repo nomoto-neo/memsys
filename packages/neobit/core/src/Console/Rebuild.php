@@ -22,13 +22,15 @@ use Neobit\Core\Operations\ViewRebuilder;
 #[Description('画面の元のファイルが変わっていれば、作り直す')]
 class Rebuild extends Command
 {
+    use StatusLines;
+
     public function handle(): int
     {
         $rebuilder = new ViewRebuilder(base_path());
 
         // 前の回が動いている間は、何もせずに終わる。次の分に見直す
         if (! $rebuilder->lock()) {
-            $this->components->info('前の回が動いているので、何もせずに終わります。');
+            $this->infoLine('前の回が動いているので、何もせずに終わります。');
 
             return self::SUCCESS;
         }
@@ -40,16 +42,16 @@ class Rebuild extends Command
         }
 
         if ($done === []) {
-            $this->components->info('画面の元のファイルが変わっていないので、作り直していません。');
+            $this->infoLine('画面の元のファイルが変わっていないので、作り直していません。作り直すときは --force を付けてください。');
 
             return self::SUCCESS;
         }
 
         foreach ($done as $result) {
             if ($result['ok']) {
-                $this->components->info($result['message']);
+                $this->infoLine($result['message']);
             } else {
-                $this->components->error($result['message']);
+                $this->errorLine($result['message']);
             }
         }
 
