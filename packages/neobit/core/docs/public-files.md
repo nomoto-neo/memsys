@@ -17,6 +17,16 @@
 
 実在するファイルは、リダイレクトと Laravel のルートより先です。Laravel の標準の `.htaccess` で、実在するファイルを Apache が先に返すのと同じ順です。たとえば `public/news/index.html` を置くと、`/news/` はそのファイルになります。
 
+## `/index.php` の付いた URL
+
+Laravel は、標準では `/index.php/news` を `/news` として開きます。入口の見張りが、これを受け付けないようにしています。URL の頭を見て決める守り（[basic-auth.md](basic-auth.md) の Apache の決まりなど）を素通りし、同じページの URL も2つになるためです。
+
+| URL | 応答 |
+|---|---|
+| `/index.php/news`（`%2e` などの符号で書いたものも） | 404。見張りの状態が無いときも止めます |
+| `/index.php` | `/` へ 301。クエリは引き継ぎます。古いサイトからのリンクのためです |
+| `/inquiry/index.php` など、下のディレクトリの `.php` | そのファイルを動かします（下の「返し方」） |
+
 ## 返し方
 
 - `.html`・`.htm`・`.shtml` は、中身を返します。中の SSI の `#include` は展開します（下の「SSI の #include」）。`Content-Type` に charset は付けず、ページの meta のとおりに読ませます（Shift_JIS のページのため）。変わっていなければ 304 を返します。

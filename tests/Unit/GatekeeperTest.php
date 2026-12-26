@@ -152,6 +152,26 @@ class GatekeeperTest extends TestCase
         $this->assertFalse(Gatekeeper::matchesPath(['up'], 'upload'));
     }
 
+    public function test_urls_with_the_entry_name_are_found(): void
+    {
+        // 後ろにパスが付いたもの。符号で書いた名前と、スキームの付いた要求も当たる
+        foreach (['/index.php/news', '/index%2ephp/news', '/index.php%2Fnews', '/index.php/news/?x=1', 'http://example.com/index.php/news'] as $uri) {
+            $this->assertSame('/news', Gatekeeper::afterEntry($uri), $uri);
+        }
+        $this->assertSame('/app/admin/login', Gatekeeper::afterEntry('/index.php/app/admin/login'));
+        $this->assertSame('/a:80', Gatekeeper::afterEntry('/index.php/a:80'));
+
+        // 入口だけ
+        foreach (['/index.php', '/index.php/', '/index.php?x=/news'] as $uri) {
+            $this->assertSame('', Gatekeeper::afterEntry($uri), $uri);
+        }
+
+        // 入口の名前で始まらないもの。下のディレクトリの.phpと、クエリの中の名前は当たらない
+        foreach (['/', '/news', '/index.phpx/news', '/inquiry/index.php', '/inquiry/index.php/x', '/news?x=/index.php/app'] as $uri) {
+            $this->assertNull(Gatekeeper::afterEntry($uri), $uri);
+        }
+    }
+
     public function test_forwarded_address_is_read_only_from_trusted_proxies(): void
     {
         // 信頼するプロキシが無ければ、ヘッダーは見ない

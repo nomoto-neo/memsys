@@ -228,10 +228,38 @@ class PublicFilesTest extends TestCase
 
     public function test_other_urls_are_left_to_laravel(): void
     {
-        foreach (['/', '/index.php', '/missing.html', '/empty/', '/page.html/', '/vendor/page.html', '/app/admin/page.html', '/news'] as $uri) {
+        foreach (['/', '/missing.html', '/empty/', '/page.html/', '/vendor/page.html', '/app/admin/page.html', '/news'] as $uri) {
             [$status, , $body] = $this->request($uri);
             $this->assertSame([200, 'LARAVEL'], [$status, $body], $uri);
         }
+    }
+
+    public function test_urls_with_the_entry_name_are_not_accepted(): void
+    {
+        // 後ろにパスが付いたURLは、Laravelに渡さずに404。止めた応答にも守りのヘッダーが付く
+        foreach (['/index.php/news', '/index%2ephp/news', '/index.php/app/admin/login'] as $uri) {
+            [$status, $headers, $body] = $this->request($uri);
+            $this->assertSame([404, 'Not Found'], [$status, $body], $uri);
+            $this->assertSame('SAMEORIGIN', $headers['x-frame-options']);
+        }
+
+        // 入口だけのURLは、クエリを引き継いで/へ移す。フォームの送信は移さない
+        [$status, $headers] = $this->request('/index.php?x=1');
+        $this->assertSame([301, '/?x=1'], [$status, $headers['location']]);
+        [$status, $headers] = $this->request('/index.php');
+        $this->assertSame([301, '/'], [$status, $headers['location']]);
+        [$status, , $body] = $this->request('/index.php', 'POST');
+        $this->assertSame([200, 'LARAVEL'], [$status, $body]);
+
+        // メンテナンス中は、移さずに止める
+        $this->writeState(['site' => ['restricted' => true, 'ips' => []]]);
+        [$status] = $this->request('/index.php');
+        $this->assertSame(503, $status);
+
+        // 見張りの状態が無くても、後ろにパスが付いたURLは止める
+        $this->writeState(null);
+        [$status] = $this->request('/index.php/news');
+        $this->assertSame(404, $status);
     }
 
     public function test_gatekeeper_stops_files_before_they_are_returned(): void

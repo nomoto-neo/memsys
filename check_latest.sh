@@ -390,6 +390,7 @@ lacks app/Http/Controllers/PageController.php                           'PublicF
 has   public/index.php                                                  'PublicFiles::serve(__DIR__'
 has   public/index.php                                                  '$app->handleRequest(Request::capture());'
 has   packages/neobit/core/src/Security/Gatekeeper.php                  'public const SECURITY_HEADERS'
+has   packages/neobit/core/src/Security/Gatekeeper.php                  'function afterEntry('
 has   packages/neobit/core/src/Http/Middleware/SecurityHeaders.php      'Gatekeeper::SECURITY_HEADERS'
 has   public/.htaccess                                                  'RewriteRule ^index\.php$ - [L]'
 has   set_permissions.sh                                                'set_permissions.writable'

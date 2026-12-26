@@ -21,6 +21,10 @@ namespace Neobit\Core\Security;
  * - wordpress：WordPressを置くときだけ。['admin' => 管理画面とログインのURL, 'open' => いつも通すURL,
  *   'hidden' => いつも404にするURL]。置かないときはnull
  *
+ * ■ 入口の名前の付いたURLは受け付けない
+ * Laravelは、/index.php/newsを/newsとして開く。URLの頭を見て決める守り（Apacheのベーシック認証など）を素通りし、
+ * 同じページのURLも2つになるので、見張りが404にする。/index.phpだけのURLは、古いリンクのために/へ移す。
+ *
  * ■ サイトと管理画面は独立
  * サイトの制限はサイトの一覧だけ、管理画面の制限は管理画面の一覧だけで判断する。管理画面を使う人も、
  * メンテナンス中のサイトを開くには、サイトの一覧に書く。管理画面が使うサイトの側のURL（アップロードしたファイル）は、
@@ -38,6 +42,11 @@ final class Gatekeeper
 
     /** サイトの制限。一時的に止めていることを検索エンジンに伝えるため、503にする */
     public const MAINTENANCE = 503;
+
+    // ---- 入口の名前の付いたURL ----
+
+    /** Laravelの入口のURL。Laravelは、URLの頭のこれを読み飛ばす */
+    private const ENTRY = '/index.php';
 
     // ---- 見張りが返す画面 ----
 
@@ -111,7 +120,7 @@ final class Gatekeeper
 
     /**
      * 見張りの本体。gatekeeper.phpが呼ぶ。止めるなら応答を送って終わり、通すなら何もせずに戻る。
-     * 状態のファイルを読めないときは、何もせずに通す。後ろのLaravelのミドルウェアが判断するため。
+     * 状態のファイルを読めないときは、入口の名前の付いたURLのほかは通す。後ろのLaravelのミドルウェアが判断するため。
      */
     public static function guard(string $stateFile): void
     {
@@ -122,19 +131,38 @@ final class Gatekeeper
 
         $json = @file_get_contents($stateFile);
         $state = $json === false ? null : json_decode($json, true);
+        $requestUri = (string) ($_SERVER['REQUEST_URI'] ?? '/');
+
+        // /index.php/newsの形は、誰にも返さない。状態を読めないときも止める
+        $afterEntry = self::afterEntry($requestUri);
+        if ($afterEntry !== null && $afterEntry !== '') {
+            self::stop(self::NOT_FOUND, is_array($state) ? $state : [], $stateFile);
+        }
+
         if (! is_array($state)) {
             return;
         }
         self::$state = $state;
 
         $ip = self::clientIp((array) ($state['trusted_proxies'] ?? []), (string) $_SERVER['REMOTE_ADDR'], $_SERVER['HTTP_X_FORWARDED_FOR'] ?? null);
-        $path = self::path((string) ($_SERVER['REQUEST_URI'] ?? '/'));
-        $status = self::decide($state, $ip, $path, time());
-        if ($status === self::PASS) {
-            return;
+        $status = self::decide($state, $ip, self::path($requestUri), time());
+        if ($status !== self::PASS) {
+            self::stop($status, $state, $stateFile);
         }
 
-        // 止める。Laravelと同じ見た目の画面を返す。画面のファイルが無ければ、短い文だけ
+        // /index.phpだけのURLは、クエリを引き継いで/へ移す。送った中身が消えないよう、GETとHEADだけ
+        if ($afterEntry === '' && in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) {
+            $query = explode('?', $requestUri, 2)[1] ?? '';
+            http_response_code(301);
+            self::sendSecurityHeaders($state);
+            header('Location: /'.($query !== '' ? '?'.$query : ''));
+            exit;
+        }
+    }
+
+    /** 止める応答を送って終わる。Laravelと同じ見た目の画面を返す。画面のファイルが無ければ、短い文だけ */
+    private static function stop(int $status, array $state, string $stateFile): never
+    {
         http_response_code($status);
         header('Content-Type: text/html; charset=UTF-8');
         self::sendSecurityHeaders($state);
@@ -362,6 +390,23 @@ final class Gatekeeper
         $path = trim(rawurldecode((string) parse_url($requestUri, PHP_URL_PATH)), '/');
 
         return $path === '' ? '/' : $path;
+    }
+
+    /**
+     * URLの頭が入口のファイル（/index.php）のとき、その後ろのパス。/index.phpと/index.php/なら空の文字。
+     * 入口の名前が付いていなければnull。/inquiry/index.phpのような、下のディレクトリの.phpは当たらない。
+     * Laravelは%2eなどの符号で書いた名前も読み飛ばすので、符号を戻してから比べる。
+     */
+    public static function afterEntry(string $requestUri): ?string
+    {
+        // クエリと、要求の行に付くことのあるスキームとホスト（http://example.com/…）を外す
+        $path = (string) preg_replace('#^[a-z][a-z0-9+.-]*://[^/]*#i', '', explode('?', $requestUri, 2)[0]);
+        $path = rawurldecode($path);
+        if ($path !== self::ENTRY && ! str_starts_with($path, self::ENTRY.'/')) {
+            return null;
+        }
+
+        return rtrim(substr($path, strlen(self::ENTRY)), '/');
     }
 
     /** パスが、一覧のどれかに当たるか。* は、/も含めて何文字でも当たる（Laravelの$request->is()と同じ） */
