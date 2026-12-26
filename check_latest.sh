@@ -4,7 +4,7 @@
 #   bash check_latest.sh
 #
 # 確かめるのは次の2つ。
-# 1. パッケージ化（共通部品を packages/neobit/core へ移した作業）で消したファイルが、残っていないこと。
+# 1. パッケージ化（共通部品を packages/neobit/core へ移した作業）などで消したファイルが、残っていないこと。
 #    古いマイグレーションが残っていると、サーバーの状態によっては migrate で流れて、
 #    フレームワークのマイグレーションとぶつかる
 # 2. 最新の版にしか無い記述があること
@@ -204,6 +204,46 @@ gone packages/neobit/core/resources/js/upload_request.js
 gone_dir resources/js
 gone_dir node_modules
 gone_dir public/build
+
+# 名前を変えた・まとめた・使わなくなったファイル。設定は config/neobit.php にまとめ、企業の担当者へのメールのテンプレートは頭を company_user_ にしてある
+for f in \
+    .ai/guidelines/neobit-framework.md \
+    AGENTS.md \
+    app/Http/Controllers/Admin/TwoFactorChallengeController.php \
+    app/Http/Controllers/LoginVerificationController.php \
+    app/Models/CompanyInvitation.php \
+    config/cleanup.php \
+    config/form.php \
+    config/members.php \
+    config/upload.php \
+    resources/css/wysiwyg_ckeditor_content.css \
+    resources/mail-templates/company_invitation.blade.php \
+    resources/mail-templates/company_password_changed.blade.php \
+    resources/mail-templates/company_profile_changed.blade.php \
+    resources/mail-templates/company_verification_code.blade.php \
+    resources/views/admin/auth/two-factor-challenge.blade.php \
+    resources/views/admin/auth/two-factor-setup.blade.php \
+    tools/table2rules.php \
+    packages/neobit/core/config/cleanup.php \
+    packages/neobit/core/config/neobit.php \
+    packages/neobit/core/config/upload.php \
+    packages/neobit/core/docs/guide.md \
+    packages/neobit/core/docs/setup.md \
+    packages/neobit/core/docs/table-model.md \
+    packages/neobit/core/docs/transaction.md \
+    packages/neobit/core/gate.php \
+    packages/neobit/core/src/Console/CheckGate.php \
+    packages/neobit/core/src/Console/WatchFiles.php \
+    packages/neobit/core/src/Csv/CsvReader.php \
+    packages/neobit/core/src/Security/Gate.php \
+    packages/neobit/core/src/Security/GateState.php \
+    packages/neobit/core/src/Team/TeamInvitationRelation.php \
+    packages/neobit/core/stubs/config/cleanup.php \
+    packages/neobit/core/stubs/config/upload.php
+do
+    gone "$f"
+done
+gone_dir packages/neobit/core/docs/guide
 
 echo "--  消したファイルの確認を終えました（NG が無ければ、残っていません）"
 
