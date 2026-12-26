@@ -56,4 +56,17 @@ return [
     // （Neobit\Core\Http\Middleware\RestrictSiteAccess）
     'maintenance_open_paths' => ['up'],
 
+    // ベーシック認証を、訪問者画面と管理画面のほかに掛けられる場所（Neobit\Core\Security\BasicAuth）。
+    // 範囲の名前 => ['label' => 画面に出す名前, 'path' => 掛けるURLの頭]。書くと、管理画面の「ベーシック認証」に枠が増える。
+    // 例：'docs' => ['label' => '資料ページ', 'path' => 'docs'] は、/docs と、その下の全部のURLに掛ける。
+    // 範囲の名前は、英小文字で始まる10文字までの英小文字・数字・_で書く。管理画面のURLと、その上と下は、pathに書けない。
+    // 足したり変えたりしたら、サーバーでphp artisan neobit:basic-authを実行し、出力をApache設定に組み込む。
+    // 範囲をやめるときは、先に画面で外してから消す。先に消すと、認証が掛かったまま画面から外せなくなる
+    'basic_auth_areas' => [],
+
+    // 訪問者画面にベーシック認証を掛けても、認証なしで開けるURLの頭。その下の全部も開ける。*は使えない。
+    // 管理画面の下は、ここに書かなくても入る。.well-knownは、証明書の更新のときに外から開かれる場所。
+    // 変えたら、上と同じくApache設定も組み込み直す
+    'basic_auth_open_paths' => ['up', '.well-known'],
+
 ];

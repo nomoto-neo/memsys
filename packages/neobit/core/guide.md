@@ -61,7 +61,7 @@
 ## サイトの守り
 
 - [アクセス制限](docs/access-restriction.md)：サイトと管理画面を開ける IP アドレスを、管理画面から絞る
-- [ベーシック認証](docs/basic-auth.md)：訪問者画面と管理画面のベーシック認証を、管理画面から切り替える
+- [ベーシック認証](docs/basic-auth.md)：訪問者画面・管理画面と、設定で足したディレクトリのベーシック認証を、管理画面から切り替える
 - [IPブロック管理](docs/ip-block.md)：不正な URL を続けて叩く BOT を、IP アドレスで止める（`IpBlocker`）。Laravel を起動する前に判断する入口の見張り（`gatekeeper.php`）
 - [改ざん監視](docs/file-watch.md)：変わらないはずのファイルの変化と、許していないアップロードのファイルを知らせる（`FileWatcher`）
 - [操作ログ](docs/operation-log.md)：誰が・いつ・どこから・何に・何をしたかの記録と、毎朝の報告（`OperationRecorder`）

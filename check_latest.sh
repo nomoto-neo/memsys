@@ -482,6 +482,15 @@ has   app/Http/Controllers/Admin/MemberController.php                   'private
 has   resources/views/admin/members/index.blade.php                     'name="perpage"'
 lacks app/Http/Controllers/Admin/NewsController.php                     'private const PER_PAGE = '
 has   packages/neobit/core/src/helpers.php                              'function asset_ts('
+has   packages/neobit/core/src/Security/BasicAuth.php                   'function serverRules('
+has   packages/neobit/core/src/Console/BasicAuthRules.php               'class BasicAuthRules'
+has   packages/neobit/core/src/NeobitServiceProvider.php                'BasicAuthRules::class'
+has   packages/neobit/core/src/Http/Controllers/BasicAuthController.php 'BasicAuth::isInstalled('
+lacks packages/neobit/core/src/Routing/FrameworkRoutes.php              "whereIn('area'"
+has   packages/neobit/core/resources/views/admin/basic_auth/index.blade.php '出力をApache設定に組み込んでください。'
+has   packages/neobit/core/resources/views/admin/basic_auth/index.blade.php 'と、その下には掛けません。'
+has   packages/neobit/core/config/neobit/security.php                   "'basic_auth_areas'"
+has   config/neobit.php                                                 "'basic_auth_open_paths'"
 
 echo
 if [ $ng -eq 0 ]; then

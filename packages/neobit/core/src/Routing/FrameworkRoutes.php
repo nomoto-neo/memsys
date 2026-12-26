@@ -64,13 +64,16 @@ class FrameworkRoutes
         });
     }
 
-    /** ベーシック認証（訪問者画面と管理画面のそれぞれに、掛けるかとユーザー）。{area}はsite（訪問者画面）かadmin（管理画面） */
+    /**
+     * ベーシック認証（範囲ごとの、掛けるかとユーザー）。{area}はsite（訪問者画面）・admin（管理画面）か、設定で足した範囲の名前。
+     * ここでは形だけを見て、知らない範囲はコントローラーが404にする。ルートのキャッシュに、設定の値を残さないため。
+     */
     public static function basicAuth(string $url): void
     {
         self::group($url, function () {
             Route::get('/', [BasicAuthController::class, 'index'])->name('index');
-            Route::patch('/{area}', [BasicAuthController::class, 'update'])->whereIn('area', ['site', 'admin'])->name('update');
-            Route::post('/{area}/users', [BasicAuthController::class, 'store'])->whereIn('area', ['site', 'admin'])->name('store');
+            Route::patch('/{area}', [BasicAuthController::class, 'update'])->where('area', '[a-z][a-z0-9_]*')->name('update');
+            Route::post('/{area}/users', [BasicAuthController::class, 'store'])->where('area', '[a-z][a-z0-9_]*')->name('store');
             Route::delete('/users/{basicAuthUser}', [BasicAuthController::class, 'destroy'])->name('destroy');
         });
     }

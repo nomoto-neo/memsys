@@ -75,7 +75,7 @@ MAIL_FROM_NAME="${SITE_NAME}"
 - サイトのアクセス制限（[access-restriction.md](access-restriction.md)）は、`route.admin_path` の下をいつも制限の外にします。`bootstrap/app.php` に書く必要はありません。
 - **robots.txt には書きません**。robots.txt は誰でも読めるので、隠した URL を教えることになるためです。管理画面のルートのグループには `NoIndexHeader` を付け、全部の応答に `X-Robots-Tag: noindex, nofollow` を付けて、検索に出ないようにします。
 - **URL を変えたときは、前の URL から新しい URL へ転送しないでください**。転送すると、新しい URL を教えることになるためです。
-- **変えたら合わせて直すもの**：ベーシック認証の VirtualHost の決まり（[basic-auth.md](basic-auth.md)）の `m#^/app/admin#`。
+- **変えたら合わせて直すもの**：ベーシック認証の Apache の決まり。サーバーで `php artisan neobit:basic-auth` を実行し、出力を組み込み直します（[basic-auth.md](basic-auth.md)）。
 - Laravel を公開ディレクトリの外に置けないサーバー（[security.md](security.md)）では、本体を置く `app/system/` の下を 404 にしています。`route.admin_path` を `app/system` やその下にしないでください。管理画面も 404 になります。
 
 ## 管理画面の見た目（admin.css）

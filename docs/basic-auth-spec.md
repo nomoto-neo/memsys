@@ -2,6 +2,7 @@
 
 - 実装プロンプト：`docs/prompt/basic-auth.md`
 - 実装完了日：2026-10-27
+- 続き：範囲を設定で足す形と、VirtualHost の決まりをコマンドで書き出す形は `docs/basic-auth-areas-spec.md`。下の B の「範囲」「VirtualHost の決まり」と、画面の上の注意は、そちらが今の形
 
 ## A. 概要
 

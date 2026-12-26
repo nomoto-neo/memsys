@@ -1,15 +1,14 @@
 {{--
-    ベーシック認証（Neobit\Core\Http\Controllers\BasicAuthController）。訪問者画面と管理画面のそれぞれに、
+    ベーシック認証（Neobit\Core\Http\Controllers\BasicAuthController）。訪問者画面・管理画面と、設定で足した範囲のそれぞれに、
     掛けるかとユーザーの追加と削除。認証するのはApacheで、サーバーのVirtualHostに決まりを書いたときだけ働く。
+    決まりが見つからない範囲の枠には、知らせを出す。
     入力のエラーは、範囲の名前のエラーの入れ物（$errors->getBag('site')など）にあるので、範囲ごとの枠にだけ出す。
     ルートの名前（$routes）は、アプリが付けた名前をコントローラーが渡す。
 --}}
 @extends(config('neobit.layouts.admin'))
 
 @section('content')
-<h1 class="h4 mb-3">ベーシック認証</h1>
-
-<p class="small text-muted mb-4">※ サーバーの設定（VirtualHost）に決まりを書いてあるときだけ働きます。書き方は利用ガイドにあります。</p>
+<h1 class="h4 mb-4">ベーシック認証</h1>
 
 @foreach ($areas as $area => $item)
     @php
@@ -20,6 +19,11 @@
     <div class="card mb-4">
         <div class="card-body">
             <h2 class="h6 mb-3">{{ $item['label'] }}</h2>
+
+            {{-- 貼り忘れの知らせ。決まりが無いと、掛けても認証されない --}}
+            @unless ($item['installed'])
+                <div class="alert alert-warning small py-2">サーバーの設定（VirtualHost）に、この範囲の決まりが見つかりません。このままでは、掛けても認証されません。サーバーで php artisan neobit:basic-auth を実行し、出力をApache設定に組み込んでください。</div>
+            @endunless
 
             {{-- 掛けるか --}}
             <form method="POST" action="{{ route($routes['update'], $area) }}" class="d-flex flex-wrap align-items-center gap-3 mb-1">
@@ -35,9 +39,11 @@
                 <div class="invalid-feedback w-100" data-item="on">{{ $bag->first('on') }}</div>
             </form>
             @if ($area === 'site')
-                <p class="small text-muted mb-3">死活監視とメルマガの配信停止のリンク、証明書の更新などに使う /.well-known には掛けません。</p>
-            @else
+                <p class="small text-muted mb-3">@if ($openPaths)/{{ implode('・/', $openPaths) }} と、その下には掛けません。@endif @if (count($areas) > 2)下のディレクトリの範囲にも掛けているときは、そこはその範囲のユーザーで開きます。@endif</p>
+            @elseif ($area === 'admin')
                 <p class="small text-muted mb-3">管理画面の下の全部のURLに掛けます。</p>
+            @else
+                <p class="small text-muted mb-3">/{{ $item['path'] }} と、その下の全部のURLに掛けます。</p>
             @endif
 
             {{-- ユーザーの追加 --}}

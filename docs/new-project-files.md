@@ -65,7 +65,7 @@
 | `OperationLog::modelNames()` | 画面に出す名前の読み方（スタッフ・個人会員・企業・企業の担当者） |
 | `config/neobit.php` の `cleanup` の節（`tasks`） | プロジェクトの片付け（お問い合わせ） |
 
-管理画面の「ベーシック認証」を使うサーバーでは、VirtualHost に、訪問者画面と管理画面のそれぞれを目印のファイルで掛ける決まりを書きます（書き方は利用ガイドの basic-auth.md）。パスは、そのサーバーのプロジェクトの場所にします。
+管理画面の「ベーシック認証」を使うサーバーでは、サーバーで `php artisan neobit:basic-auth` を実行し、出力を VirtualHost に組み込みます（利用ガイドの basic-auth.md）。訪問者画面と管理画面のほかに掛ける場所は、`config/neobit.php` の `security.basic_auth_areas` に、認証なしで開ける URL は `security.basic_auth_open_paths` に書きます。変えたら組み込み直します。
 
 `public/.htaccess` は、Laravel の決まりの「末尾の / を外す」決まり（Redirect Trailing Slashes）を消してあります。その働きはリダイレクトのミドルウェア（`ApplyRedirects`）が受け持つので、Laravel の新しい版の `.htaccess` に差し替えるときも、この決まりは戻しません。
 
@@ -81,7 +81,7 @@
 | `CsvImport` | ビュー `neobit::admin.csv_import.form`・`confirm` |
 | `UploadFilePath` | `uploads.show`・`uploads.tmp` |
 
-管理画面の URL は、`config/neobit.php` の `route.admin_path` で決めます（既定は `app/admin`）。変えたら、ベーシック認証の VirtualHost の決まりも合わせて直します（利用ガイドの settings.md の「管理画面の URL」）。
+管理画面の URL は、`config/neobit.php` の `route.admin_path` で決めます（既定は `app/admin`）。変えたら、`php artisan neobit:basic-auth` の出力を VirtualHost に組み込み直します（利用ガイドの settings.md の「管理画面の URL」）。
 
 Laravel を公開ディレクトリの外に置けないレンタルサーバーでは、本体を公開ディレクトリの `app/system/` に置き、`index.php` を書き換えます。手順と、置いた後に外から確かめることは、利用ガイドの security.md の「Laravel を公開ディレクトリの外に置けないサーバー」にあります。
 

@@ -189,7 +189,7 @@
 | `PublicFiles` | `serve()`<br>入口の `public/index.php` が、見張りの後、Composer を読む前に `src/Http/PublicFiles.php` を読んで呼ぶ。パスも頼っている |
 | `gatekeeper.php`（パッケージの直下） | 定数 `NEOBIT_GATEKEEPER_STATE`<br>入口の `public/index.php` の頭で読む。状態のファイルの場所を定数で渡す。WordPress には、`auto_prepend_file` か `wp-config.php` の `require` でこのパスを書く |
 | 設定 `neobit.wordpress` | キー `gatekeeper`・`admin_paths`・`open_paths`・`hidden_paths`・`wp_config`・`upload_path`・`watch_exclude`、`.env` の `WORDPRESS_GATEKEEPER`（`prepend`・`wp-config`）<br>WordPress を置く案件の `config/neobit.php` が書く |
-| `BasicAuth` | `isOn()`・`save()`・`addUser()`・`deleteUser()`、定数 `AREAS`（`site`・`admin`）・`USERNAME_PATTERN`<br>範囲ごとの目印のファイルと `.htpasswd` を作る |
+| `BasicAuth` | `areas()`・`isOn()`・`isInstalled()`・`serverRules()`・`save()`・`addUser()`・`deleteUser()`、定数 `USERNAME_PATTERN`、環境変数 `NEOBIT_BASIC_AUTH`（Apache の決まりが `SetEnv` で付ける）<br>範囲ごとの目印のファイルと `.htpasswd` を作り、Apache の決まりを書き出す |
 | `AccessRestriction` | `allowsSite()`・`allowsAdmin()`・`allowedIps()`・`siteIps()`・`adminIps()`・`envSiteIps()`・`envAdminIps()`・`settings()`・`save()`・`turnOff()`・`parseList()`・`lockoutMessage()` |
 | `IpBlocker` | `isBlocked()`・`countMiss()`・`block()`・`changeExpiry()`・`release()`・`deleteExpired()`・`normalizeRange()`・`rangeBounds()`・`coversProtected()` |
 | `CsvImportSettings`・`CsvImportResult`・`CsvImportRow`・`CsvColumnSet` | 取り込みの設定と結果 |
@@ -231,6 +231,7 @@
 | `neobit` | `security.admin_requests_per_minute`・`security.admin_requests_exceeded_message` |
 | `neobit` | `security.ip_block_auto`・`security.ip_block_watch_minutes`・`security.ip_block_watch_count`・`security.ip_block_hours` |
 | `neobit` | `security.maintenance_open_paths` |
+| `neobit` | `security.basic_auth_areas`（キー `label`・`path`）・`security.basic_auth_open_paths` |
 | `neobit` | `operation_log.report_to`・`operation_log.report_thresholds` |
 | `neobit` | `schedule.cron_enabled`<br>`.env` は `CRON_ENABLED` |
 | `neobit` | `seo`（`title_format`・`description`・`description_length`・`image_url`・`organization_name`・`organization_logo_url`・`noindex_routes`・`sitemap_routes`・`sitemap_models`・`robots_disallow`・`page_routes`・`redirects`） |
@@ -284,7 +285,7 @@
 | 操作ログの「頭.index」「頭.search」「頭.csv」「頭.day」 | 案件が書く |
 | 改ざん監視の「頭.index」「頭.approve」 | 案件が書く |
 | アクセス制限の「頭.index」「頭.update」 | 案件が書く |
-| ベーシック認証の「頭.index」「頭.update」「頭.store」「頭.destroy」 | 案件が書く。update・store の URL に `{area}`（`site`・`admin`）、destroy の URL に `{basicAuthUser}` |
+| ベーシック認証の「頭.index」「頭.update」「頭.store」「頭.destroy」 | 案件が書く。update・store の URL に `{area}`（`site`・`admin` か、設定で足した範囲の名前）、destroy の URL に `{basicAuthUser}` |
 | SEO設定の「頭.index」「頭.update」 | 案件が書く |
 | リダイレクトの「頭.index」「頭.store」「頭.update」「頭.destroy」「頭.csv」「頭.csv-import」「頭.csv-import.confirm」「頭.csv-import.execute」 | 案件が書く。update・destroy の URL に `{redirect}` |
 
@@ -322,7 +323,7 @@
 | 種類 | 名前 |
 |---|---|
 | `neobit:publish` が使うファイル | `neobit-publish.json`（プロジェクトの直下）・`〜.pkgnew`（写したファイルの隣）<br>写す先は `config/neobit.php`・`resources/mail-templates/`・`public/vendor/pkg/` |
-| Artisan のコマンド | `neobit:access-denied-off`・`neobit:cleanup-temporary-data`・`neobit:gatekeeper`・`neobit:report-operation-logs`・`neobit:reset-two-factor`・`neobit:set-next-id`・`neobit:file-watch`・`neobit:rebuild`・`neobit:publish` |
+| Artisan のコマンド | `neobit:access-denied-off`・`neobit:basic-auth`・`neobit:cleanup-temporary-data`・`neobit:gatekeeper`・`neobit:report-operation-logs`・`neobit:reset-two-factor`・`neobit:set-next-id`・`neobit:file-watch`・`neobit:rebuild`・`neobit:publish` |
 | テーブル | `code_tables`・`ip_blocks`・`settings`・`operation_logs`・`csv_download_logs`・`csv_import_logs`・`trusted_devices`・`two_factor_backup_codes`・`two_factor_secrets`・`passkeys`・`team_invitations`・`seo_metas`・`redirects`・`basic_auth_users` |
 | フレームワークが作るコード表 | `operation_log_action`・`operation_log_model`<br>設定の `operation_log.actions`・`operation_log.models` の列挙型から作る |
 

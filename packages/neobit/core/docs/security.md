@@ -86,7 +86,7 @@ public_html/              ← 公開ディレクトリ。Laravel の public の�
     ```
 - **`app/` には `.htaccess` を置きません**。置くと、`/app/admin` が Laravel に届かなくなります。
 - **置いた後に、外から確かめます**：`/app/system/.env`・`/app/system/storage/logs/laravel.log`・`/app/system/vendor/composer/installed.json` などが、どれも 404 になること（`docs/security-external-check.md` の5）。
-- **自衛の機能への影響**：共用のサーバーは、Web とファイルの更新が同じ利用者で動くことが多いので、改ざん監視の「基準を Web の側から書き換えられない」守りが効きません。外から監視するサービスと組み合わせます。VirtualHost に書けないサーバーでは、ベーシック認証の決まり（[basic-auth.md](basic-auth.md)）を公開ディレクトリの `.htaccess` に書きます。
+- **自衛の機能への影響**：共用のサーバーは、Web とファイルの更新が同じ利用者で動くことが多いので、改ざん監視の「基準を Web の側から書き換えられない」守りが効きません。外から監視するサービスと組み合わせます。VirtualHost に書けないサーバーでは、ベーシック認証の決まり（`php artisan neobit:basic-auth` の出力。[basic-auth.md](basic-auth.md)）を公開ディレクトリの `.htaccess` に書きます。
 - 見本のサイトのリポジトリの形（`public/`）は変えません。この置き方は、サーバーに置くときだけのものです。
 
 ## サイトの改ざんを見つける仕組みの重ね方

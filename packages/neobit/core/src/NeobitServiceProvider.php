@@ -4,6 +4,7 @@ namespace Neobit\Core;
 
 use Illuminate\Support\ServiceProvider;
 use Neobit\Core\Console\AccessDeniedOff;
+use Neobit\Core\Console\BasicAuthRules;
 use Neobit\Core\Console\CheckGatekeeper;
 use Neobit\Core\Console\CleanupTemporaryData;
 use Neobit\Core\Console\Publish;
@@ -79,6 +80,7 @@ class NeobitServiceProvider extends ServiceProvider
             $this->commands([
                 Publish::class,
                 AccessDeniedOff::class,
+                BasicAuthRules::class,
                 CheckGatekeeper::class,
                 CleanupTemporaryData::class,
                 ReportOperationLogs::class,

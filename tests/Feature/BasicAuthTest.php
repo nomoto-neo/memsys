@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\StaffAcl;
 use App\Models\Staff;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use InvalidArgumentException;
@@ -12,12 +13,13 @@ use Neobit\Core\Enums\OperationLogAction;
 use Neobit\Core\Models\BasicAuthUser;
 use Neobit\Core\Models\OperationLog;
 use Neobit\Core\Security\BasicAuth;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
  * ベーシック認証（Neobit\Core\Security\BasicAuth・Neobit\Core\Http\Controllers\BasicAuthController）。
- * 管理画面から、範囲（訪問者画面・管理画面）ごとに、目印のファイルを作る・消すことと、ユーザーから.htpasswdを書き直すこと。
- * 認証そのものはApacheが行う。
+ * 管理画面から、範囲（訪問者画面・管理画面と、設定で足した範囲）ごとに、目印のファイルを作る・消すことと、ユーザーから.htpasswdを
+ * 書き直すこと。Apacheの設定に組み込む決まりを書き出すこと。認証そのものはApacheが行う。
  */
 class BasicAuthTest extends TestCase
 {
@@ -150,9 +152,185 @@ class BasicAuthTest extends TestCase
             ->assertSessionHasNoErrors();
         $this->assertSame(3, BasicAuthUser::count());
 
-        // 知らない範囲は、ルートに当たらず断る
-        $this->actingAs($manager, 'admin')->patch('/app/admin/basic-auth/other', ['on' => '1'])->assertClientError();
+        // 設定に無い範囲は404
+        $this->actingAs($manager, 'admin')->patch('/app/admin/basic-auth/other', ['on' => '1'])->assertNotFound();
+        $this->actingAs($manager, 'admin')
+            ->post('/app/admin/basic-auth/other/users', ['username' => 'staff', 'password' => 'secret-pass'])
+            ->assertNotFound();
         $this->assertFileDoesNotExist($this->file('other.on'));
+    }
+
+    public function test_area_added_in_config_works_like_the_others(): void
+    {
+        config(['neobit.security.basic_auth_areas' => ['docs' => ['label' => '資料ページ', 'path' => '/docs/']]]);
+        $manager = $this->manager();
+
+        // 設定に書いた範囲の枠が出る。訪問者画面の説明には、範囲が重なるときの案内が付く
+        $this->actingAs($manager, 'admin')->get(route('admin.basic-auth.index'))
+            ->assertOk()
+            ->assertSeeInOrder(['id="basic-auth-site"', 'id="basic-auth-admin"', '資料ページ', 'id="basic-auth-docs"'], false)
+            ->assertSee('/docs と、その下の全部のURLに掛けます。')
+            ->assertSee('そこはその範囲のユーザーで開きます。');
+
+        // ユーザーを追加して掛けると、その範囲のファイルだけができる
+        $this->actingAs($manager, 'admin')
+            ->post(route('admin.basic-auth.store', 'docs'), ['area' => 'docs', 'username' => 'reader', 'password' => 'reader-pass'])
+            ->assertSessionHas('status', '資料ページのユーザー「reader」を追加しました。');
+        $this->actingAs($manager, 'admin')->patch(route('admin.basic-auth.update', 'docs'), ['on' => '1'])
+            ->assertSessionHas('status', '資料ページのベーシック認証の設定を保存しました。');
+        $this->assertSame(['reader'], array_keys($this->htpasswd('docs')));
+        $this->assertFileExists($this->file('docs.on'));
+        $this->assertFileDoesNotExist($this->file('site.on'));
+        $this->assertFileDoesNotExist($this->file('site.htpasswd'));
+
+        // 掛けている間は最後のユーザーを削除できず、外すと削除できる
+        $reader = BasicAuthUser::where('area', 'docs')->firstOrFail();
+        $this->actingAs($manager, 'admin')->delete(route('admin.basic-auth.destroy', $reader))->assertSessionHas('error');
+        $this->actingAs($manager, 'admin')->patch(route('admin.basic-auth.update', 'docs'), ['on' => '0']);
+        $this->assertFileDoesNotExist($this->file('docs.on'));
+
+        // 設定から消した範囲は、枠が出ず、残っているユーザーも削除できない
+        config(['neobit.security.basic_auth_areas' => []]);
+        $this->actingAs($manager, 'admin')->get(route('admin.basic-auth.index'))
+            ->assertOk()->assertDontSee('id="basic-auth-docs"', false)->assertDontSee('reader')->assertDontSee('そこはその範囲のユーザーで開きます。');
+        $this->actingAs($manager, 'admin')->delete(route('admin.basic-auth.destroy', $reader))->assertNotFound();
+        $this->assertModelExists($reader);
+
+        config(['neobit.security.basic_auth_areas' => ['docs' => ['label' => '資料ページ', 'path' => 'docs']]]);
+        $this->actingAs($manager, 'admin')->delete(route('admin.basic-auth.destroy', $reader))->assertSessionHas('status');
+        $this->assertModelMissing($reader);
+    }
+
+    #[DataProvider('wrongAreas')]
+    public function test_wrong_areas_in_config_are_errors(array $areas, string $message): void
+    {
+        config(['neobit.security.basic_auth_areas' => $areas]);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage($message);
+        BasicAuth::areas();
+    }
+
+    public static function wrongAreas(): array
+    {
+        $area = fn (string $path) => ['docs' => ['label' => '資料', 'path' => $path]];
+
+        return [
+            '範囲の名前が大文字' => [['Docs' => ['label' => '資料', 'path' => 'docs']], '範囲の名前は'],
+            '範囲の名前が11文字' => [['abcdefghijk' => ['label' => '資料', 'path' => 'docs']], '範囲の名前は'],
+            '範囲の名前が無い' => [[['label' => '資料', 'path' => 'docs']], '範囲の名前は'],
+            '範囲の名前がsite' => [['site' => ['label' => '資料', 'path' => 'docs']], '範囲の名前は'],
+            '範囲の名前がadmin' => [['admin' => ['label' => '資料', 'path' => 'docs']], '範囲の名前は'],
+            'labelが無い' => [['docs' => ['path' => 'docs']], 'labelに'],
+            'labelが空' => [['docs' => ['label' => ' ', 'path' => 'docs']], 'labelに'],
+            '配列でない' => [['docs' => 'docs'], 'labelに'],
+            'pathが無い' => [['docs' => ['label' => '資料']], '半角の英数字と'],
+            'pathが/だけ' => [$area('/'), '半角の英数字と'],
+            'pathに*' => [$area('docs/*'), '半角の英数字と'],
+            'pathに"' => [$area('docs"'), '半角の英数字と'],
+            'pathに改行' => [$area("docs\n"), '半角の英数字と'],
+            'pathに//' => [$area('docs//a'), '半角の英数字と'],
+            'pathに..' => [$area('docs/../a'), '.で始まる名前は'],
+            'pathが.で始まる' => [$area('.well-known'), '.で始まる名前は'],
+            'pathが管理画面' => [$area('app/admin'), '管理画面のURL'],
+            'pathが管理画面の下' => [$area('app/admin/news'), '管理画面のURL'],
+            'pathが管理画面の上' => [$area('app'), '管理画面のURL'],
+            'pathが同じ' => [[...$area('docs'), 'docs2' => ['label' => '資料2', 'path' => '/docs']], 'ほかの範囲と同じ'],
+        ];
+    }
+
+    public function test_wrong_open_paths_in_config_are_errors(): void
+    {
+        // メンテナンス中も通すURLのように*を書いても、下の全部にはならないので断る
+        foreach (['mail/*', '', 'a b', 'a,b'] as $path) {
+            config(['neobit.security.basic_auth_open_paths' => ['up', $path]]);
+            try {
+                BasicAuth::serverRules();
+                $this->fail('断られなかったURL：'.$path);
+            } catch (InvalidArgumentException $e) {
+                $this->assertStringContainsString('basic_auth_open_paths', $e->getMessage());
+            }
+        }
+    }
+
+    public function test_command_writes_rules_for_every_area(): void
+    {
+        config([
+            'neobit.route.admin_path' => 'kanri',
+            'neobit.security.basic_auth_open_paths' => ['up', '.well-known'],
+            'neobit.security.basic_auth_areas' => [
+                'inner' => ['label' => "資料の<info>奥</info>\n\\", 'path' => 'docs/v1.2'],
+                'docs' => ['label' => '資料ページ', 'path' => 'docs'],
+                'near' => ['label' => '管理に似たURL', 'path' => 'kanri2'],
+            ],
+        ]);
+
+        $this->assertSame(0, Artisan::call('neobit:basic-auth'));
+        $rules = Artisan::output();
+        $storage = str_replace('\\', '/', $this->storage);
+
+        // 目印と決まりは、訪問者画面が先頭で、ほかはURLの短い順。後ろの決まりが優先されるため
+        $this->assertStringContainsString('SetEnv NEOBIT_BASIC_AUTH "site=up,.well-known,kanri docs=docs admin=kanri near=kanri2 inner=docs/v1.2"', $rules);
+        preg_match_all('/AuthName "(.+)"/', $rules, $names);
+        $this->assertSame(['Restricted', 'Restricted-docs', 'RestrictedAdmin', 'Restricted-near', 'Restricted-inner'], $names[1]);
+
+        // 訪問者画面は、認証なしで開けるURLと管理画面を外す。.は符号として扱わせない
+        $this->assertStringContainsString("<If \"-f '{$storage}/app/basic_auth/site.on' && -z %{ENV:REDIRECT_STATUS} && %{REQUEST_URI} !~ m#^/(up|\\.well-known|kanri)(/|$)#\">", $rules);
+        $this->assertStringContainsString("<If \"-f '{$storage}/app/basic_auth/inner.on' && %{REQUEST_URI} =~ m#^/docs/v1\\.2(/|$)#\">", $rules);
+        $this->assertStringContainsString("AuthUserFile \"{$storage}/app/basic_auth/inner.htpasswd\"", $rules);
+
+        // 名前は1行のコメントにし、行末の\で次の行をコメントに巻き込まない。<…>はそのまま出る
+        $this->assertStringContainsString("    # 資料の<info>奥</info>\n    <If", str_replace("\r\n", "\n", $rules));
+
+        // 実行した人の持ち物のディレクトリを作らない
+        $this->assertDirectoryDoesNotExist($this->storage.'/app/basic_auth');
+    }
+
+    public function test_screen_tells_which_areas_have_no_server_rules(): void
+    {
+        config(['neobit.security.basic_auth_areas' => ['docs' => ['label' => '資料ページ', 'path' => 'docs']]]);
+        $manager = $this->manager();
+        $notice = 'サーバーで php artisan neobit:basic-auth を実行し、出力をApache設定に組み込んでください。';
+
+        // 決まりの目印の値 => 知らせの出る枠の数
+        preg_match('/SetEnv NEOBIT_BASIC_AUTH "(.+)"/', BasicAuth::serverRules(), $match);
+        $cases = [
+            '' => 3,
+            $match[1] => 0,
+            // 足した範囲を組み込み忘れた
+            str_replace(' docs=docs', '', $match[1]) => 1,
+            // URLを変えて組み込み直していない
+            str_replace('docs=docs', 'docs=old', $match[1]) => 1,
+        ];
+        foreach ($cases as $installed => $count) {
+            $response = $this->actingAs($manager, 'admin')
+                ->withServerVariables(['NEOBIT_BASIC_AUTH' => $installed])
+                ->get(route('admin.basic-auth.index'))
+                ->assertOk();
+            $this->assertSame($count, substr_count($response->getContent(), $notice), "目印：{$installed}");
+        }
+
+        // 認証なしで開けるURLを変えたときは、訪問者画面だけ
+        config(['neobit.security.basic_auth_open_paths' => ['up']]);
+        $this->assertFalse(BasicAuth::isInstalled('site', ['NEOBIT_BASIC_AUTH' => $match[1]]));
+        $this->assertTrue(BasicAuth::isInstalled('admin', ['NEOBIT_BASIC_AUTH' => $match[1]]));
+    }
+
+    public function test_screen_lists_open_paths_from_config(): void
+    {
+        $manager = $this->manager();
+
+        // 設定に書いたURLを並べる。管理画面のURLは、自分の枠があるので並べない
+        config(['neobit.security.basic_auth_open_paths' => ['up', '/mail/unsubscribe/', '.well-known', 'app/admin']]);
+        $this->actingAs($manager, 'admin')->get(route('admin.basic-auth.index'))
+            ->assertOk()
+            ->assertSee('>/up・/mail/unsubscribe・/.well-known と、その下には掛けません。', false);
+
+        // 1つも書いていなければ、文を出さない
+        config(['neobit.security.basic_auth_open_paths' => []]);
+        $this->actingAs($manager, 'admin')->get(route('admin.basic-auth.index'))
+            ->assertOk()
+            ->assertDontSee('その下には掛けません。');
     }
 
     public function test_staff_who_is_not_a_manager_is_sent_away(): void

@@ -12,13 +12,14 @@ use Neobit\Core\Models\BasicAuthUser;
 use Neobit\Core\Security\BasicAuth;
 
 /**
- * ベーシック認証の画面。訪問者画面と管理画面のそれぞれに、掛けるかと、ユーザーの追加と削除を、運用する人が管理画面から変える。
- * 掛け方と決まりは、Neobit\Core\Security\BasicAuthにある。働くのは、サーバーのVirtualHostに決まりを書いたときだけ。
+ * ベーシック認証の画面。訪問者画面・管理画面と、設定で足した範囲のそれぞれに、掛けるかと、ユーザーの追加と削除を、運用する人が管理画面から変える。
+ * 掛け方と決まりは、Neobit\Core\Security\BasicAuthにある。働くのは、サーバーのVirtualHostに決まりを書いたときだけなので、
+ * 決まりが見つからない範囲には、画面で知らせを出す。掛けることは止めない。
  *
  * ルートは、アプリがNeobit\Core\Routing\FrameworkRoutes::basicAuth()の1行で、管理者だけが入れるグループの中に書く。
  * 機能を使うかどうかは、案件ごとに決めるため。このコントローラーは、呼ばれたルートの名前から、組になるほかの名前を作る。
  *
- * 入力のエラーは、範囲の名前のエラーの入れ物（site・admin）に入れる。画面の範囲ごとの枠に、その範囲のエラーだけを出すため。
+ * 入力のエラーは、範囲の名前のエラーの入れ物（siteなど）に入れる。画面の範囲ごとの枠に、その範囲のエラーだけを出すため。
  * 項目が少なく、間違えてもすぐ直せるので、確認画面は挟まない。
  */
 class BasicAuthController
@@ -68,16 +69,20 @@ class BasicAuthController
         $users = BasicAuthUser::query()->orderBy('username')->get()->groupBy('area');
 
         $areas = [];
-        foreach (BasicAuth::AREAS as $area => $label) {
+        foreach (BasicAuth::areas() as $area => $item) {
             $areas[$area] = [
-                'label' => $label,
+                'label' => $item['label'],
+                'path' => $item['path'],
                 'on' => BasicAuth::isOn($area),
+                'installed' => BasicAuth::isInstalled($area, $request->server->all()),
                 'users' => $users[$area] ?? collect(),
             ];
         }
 
         return view('neobit::admin.basic_auth.index', [
             'areas' => $areas,
+            // 訪問者画面の説明に出す、認証なしで開けるURL。管理画面は自分の枠があるので除く
+            'openPaths' => array_diff(BasicAuth::openPaths(), [$areas['admin']['path']]),
             'routes' => $this->routeNames($request),
         ]);
     }
@@ -94,7 +99,7 @@ class BasicAuthController
         }
 
         return redirect()->route($this->routeNames($request)['index'])
-            ->with('status', BasicAuth::AREAS[$area].'のベーシック認証の設定を保存しました。');
+            ->with('status', BasicAuth::areas()[$area]['label'].'のベーシック認証の設定を保存しました。');
     }
 
     // ---- ユーザー ----
@@ -108,27 +113,30 @@ class BasicAuthController
         BasicAuth::addUser($area, $validated['username'], $validated['password']);
 
         return redirect()->route($this->routeNames($request)['index'])
-            ->with('status', BasicAuth::AREAS[$area]."のユーザー「{$validated['username']}」を追加しました。");
+            ->with('status', BasicAuth::areas()[$area]['label']."のユーザー「{$validated['username']}」を追加しました。");
     }
 
     /** ユーザーの削除。掛けている範囲の最後のユーザーは消せない */
     public function destroy(Request $request, BasicAuthUser $basicAuthUser): RedirectResponse
     {
+        // 設定から消した範囲のユーザーは、画面に出ないので消させない
+        $this->ensureArea($basicAuthUser->area);
+
         $error = BasicAuth::deleteUser($basicAuthUser);
         if ($error !== null) {
             return redirect()->route($this->routeNames($request)['index'])->with('error', $error);
         }
 
         return redirect()->route($this->routeNames($request)['index'])
-            ->with('status', BasicAuth::AREAS[$basicAuthUser->area]."のユーザー「{$basicAuthUser->username}」を削除しました。");
+            ->with('status', BasicAuth::areas()[$basicAuthUser->area]['label']."のユーザー「{$basicAuthUser->username}」を削除しました。");
     }
 
     // ---- 範囲とルート ----
 
-    /** URLの範囲が、知っている範囲（site・admin）か。違えば404 */
+    /** 訪問者画面・管理画面か、設定にある範囲か。違えば404 */
     private function ensureArea(string $area): void
     {
-        abort_unless(array_key_exists($area, BasicAuth::AREAS), 404);
+        abort_unless(array_key_exists($area, BasicAuth::areas()), 404);
     }
 
     /** 呼ばれたルートと組になるルートの名前。末尾 => 名前。「頭.index」から「頭.update」のように、末尾だけを替える */

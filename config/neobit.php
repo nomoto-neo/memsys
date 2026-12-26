@@ -38,7 +38,7 @@ return [
 
     /** 管理画面のURL。既定と説明：vendor/neobit/core/config/neobit/route.php */
     'route' => [
-        // 管理画面の頭のURL（先頭と末尾の/は付けない）。変えたら、ベーシック認証のVirtualHostの決まりも直す
+        // 管理画面の頭のURL（先頭と末尾の/は付けない）。変えたら、php artisan neobit:basic-authの出力をApache設定に組み込み直す
         // 'admin_path' => 'app/admin',
     ],
 
@@ -139,6 +139,19 @@ return [
         'maintenance_open_paths' => [
             'up',
             'mail/unsubscribe',
+        ],
+
+        // ベーシック認証を、訪問者画面と管理画面のほかに掛けられる場所。範囲の名前 => ['label' => 画面に出す名前, 'path' => 掛けるURLの頭]。
+        // 例：'docs' => ['label' => '資料ページ', 'path' => 'docs']
+        // 足したり変えたりしたら、php artisan neobit:basic-authの出力をApache設定に組み込む
+        // 'basic_auth_areas' => [],
+
+        // 訪問者画面にベーシック認証を掛けても、認証なしで開けるURLの頭。死活監視・お知らせメールの配信停止・証明書の更新。
+        // 変えたら、上と同じくApache設定も組み込み直す
+        'basic_auth_open_paths' => [
+            'up',
+            'mail/unsubscribe',
+            '.well-known',
         ],
     ],
 
