@@ -27,6 +27,8 @@ Host github-neobit-core
 ]
 ```
 
+`url` は、必ず別名で書きます。`git@github.com:…` を直接書くと、Composer が非公開のリポジトリの zip を GitHub から取ろうとして、新しく入れるときに 404 で止まります。
+
 ```sh
 composer require "neobit/core:^1.0"
 php artisan neobit:publish      # 設定の見本・メールのテンプレート・JS と CSS を写す
