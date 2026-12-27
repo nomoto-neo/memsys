@@ -13,7 +13,7 @@ use Neobit\Core\Models\TwoFactorSecret;
 
 /**
  * ログインするモデルの、2段階認証にかかわる中身。LoginAccountを実装するモデルにuseする。
- * 設計は docs/two-factor-spec.md。
+ * 使い方は利用ガイドのtwo-factor.md。
  *
  * ■ モデルに書くもの
  * - 定数 TWO_FACTOR_METHOD   ログインの2段階目の方式。Neobit\Core\Enums\TwoFactorMethodの値

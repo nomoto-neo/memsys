@@ -2,7 +2,7 @@
 
 # 公開ディレクトリの HTML と古い PHP（PublicFiles）
 
-**ファイル**：`packages/neobit/core/src/Http/PublicFiles.php`（冒頭のコメント）、入口の `public/index.php`・`public/.htaccess`
+**ファイル**：`vendor/neobit/core/src/Http/PublicFiles.php`（冒頭のコメント）、入口の `public/index.php`・`public/.htaccess`
 
 デザイナーが作った `.html` や、残しておく古い作りの `.php`（`contact/index.php` など）を公開ディレクトリに置くと、入口の見張り（[ip-block.md](ip-block.md)の「入口の見張り」）の判断の後、Laravel を起動せずに返します。IP ブロックとメンテナンス中の画面を、これらのページにも掛けるためです。Laravel を起動しないので、静的なページに人が集まっても、サイト全体が重くなりません。CSS・JS・画像は、今までどおり Apache が直接返します。
 

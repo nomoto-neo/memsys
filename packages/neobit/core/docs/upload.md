@@ -2,7 +2,7 @@
 
 # ファイルアップロード・WYSIWYG（AjaxFileUpload）
 
-**ファイル**：`packages/neobit/core/src/Upload/AjaxFileUpload.php`・`UploadFilePath.php`　**実例**：`Admin\NewsController`（一覧用画像・添付ファイル・本文）、`ContactController`（添付ファイル1つ）
+**ファイル**：`vendor/neobit/core/src/Upload/AjaxFileUpload.php`・`UploadFilePath.php`　**実例**：`Admin\NewsController`（一覧用画像・添付ファイル・本文）、`ContactController`（添付ファイル1つ）
 
 ファイルは選んだ時点で Ajax で一時ディレクトリ（`upload_tmp/`）に送り、確認画面を経て保存するときに正式な保存先へ移します。コントローラー・画面の書き方は、アップロードの有無で変わらないようにしてあります。
 
@@ -130,7 +130,7 @@ private function prepareInput(array $validated): array
 
 ## SunEditor
 
-**ファイル**：`packages/neobit/core/resources/js/wysiwyg_suneditor.js`・`packages/neobit/core/resources/css/wysiwyg_suneditor_content.css`　**実例**：固定ページ（`Admin\PageController`・`PageController`、画面は `admin/pages/`・`pages/show.blade.php`）
+**ファイル**：`vendor/neobit/core/resources/js/wysiwyg_suneditor.js`・`vendor/neobit/core/resources/css/wysiwyg_suneditor_content.css`　**実例**：固定ページ（`Admin\PageController`・`PageController`、画面は `admin/pages/`・`pages/show.blade.php`）
 
 ```blade
 {{-- 入力の画面。SunEditorの本体・見た目のCSS・日本語をCDNから読み込み、その後にwysiwyg_suneditor.jsを置く --}}
@@ -161,7 +161,7 @@ private function prepareInput(array $validated): array
 
 ## エディタのスクリプトを変えるとき・選ぶとき
 
-エディタのスクリプト（`wysiwyg_suneditor.js`・`wysiwyg_summernote.js`）は、フレームワークの `packages/neobit/core/resources/js/` にあります。そのまま使える既定の形です。
+エディタのスクリプト（`wysiwyg_suneditor.js`・`wysiwyg_summernote.js`）は、フレームワークの `vendor/neobit/core/resources/js/` にあります。そのまま使える既定の形です。
 
 **ツールバーや使う機能を変えるとき**は、アプリへコピーして直します。
 

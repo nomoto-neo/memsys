@@ -2,7 +2,7 @@
 
 # 一覧・検索（SearchableList）
 
-**ファイル**：`packages/neobit/core/src/Crud/SearchableList.php`　**実例**：`Admin\StaffController`・`Admin\MemberController`・`Admin\NewsController`・`NewsController`（訪問者向け）
+**ファイル**：`vendor/neobit/core/src/Crud/SearchableList.php`　**実例**：`Admin\StaffController`・`Admin\MemberController`・`Admin\NewsController`・`NewsController`（訪問者向け）
 
 ## コントローラーに書くもの
 

@@ -2,7 +2,7 @@
 
 # 削除
 
-**ファイル**：`packages/neobit/core/src/Crud/FormFlow.php`（`deleteData()`）　**実例**：`Admin\NewsController::destroy()`（物理削除）・`Admin\StaffController`（論理削除と取り消し）
+**ファイル**：`vendor/neobit/core/src/Crud/FormFlow.php`（`deleteData()`）　**実例**：`Admin\NewsController::destroy()`（物理削除）・`Admin\StaffController`（論理削除と取り消し）
 
 ## コントローラーに書くもの
 

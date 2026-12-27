@@ -2,7 +2,7 @@
 
 # 区分表・選択肢
 
-**ファイル**：`packages/neobit/core/src/Code/CodeTable.php`・`packages/neobit/core/src/helpers.php`・`app/Enums/`・`code/*.csv`・`config/neobit.php` の `code_table.db`・`code_table.method`・`packages/neobit/core/src/Http/Controllers/CodeTableController.php`（項目見出し一覧）
+**ファイル**：`vendor/neobit/core/src/Code/CodeTable.php`・`vendor/neobit/core/src/helpers.php`・`app/Enums/`・`code/*.csv`・`config/neobit.php` の `code_table.db`・`code_table.method`・`vendor/neobit/core/src/Http/Controllers/CodeTableController.php`（項目見出し一覧）
 
 ## ヘルパー
 

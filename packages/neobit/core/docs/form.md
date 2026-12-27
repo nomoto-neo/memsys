@@ -2,7 +2,7 @@
 
 # 登録・更新（FormFlow）
 
-**ファイル**：`packages/neobit/core/src/Crud/FormFlow.php`　**実例**：`Admin\NewsController`（確認画面あり）・`Admin\CategoryController`（確認画面なし）
+**ファイル**：`vendor/neobit/core/src/Crud/FormFlow.php`　**実例**：`Admin\NewsController`（確認画面あり）・`Admin\CategoryController`（確認画面なし）
 
 ## コントローラーに書くもの
 
@@ -161,7 +161,7 @@ Route::patch('/news/{news}/update', [AdminNewsController::class, 'update'])->nam
 
 ## 入力をそろえる（InputNormalizer）
 
-**ファイル**：`packages/neobit/core/src/Crud/InputNormalizer.php`（冒頭のコメント）・`packages/neobit/core/src/Http/Middleware/NormalizeInput.php`、`packages/neobit/core/src/Rules/KatakanaRule.php`・`HiraganaRule.php`
+**ファイル**：`vendor/neobit/core/src/Crud/InputNormalizer.php`（冒頭のコメント）・`vendor/neobit/core/src/Http/Middleware/NormalizeInput.php`、`vendor/neobit/core/src/Rules/KatakanaRule.php`・`HiraganaRule.php`
 
 入力された文字の、全角と半角の揺らぎをそろえます。住所や電話番号のような個人情報が、入力した人によって全角だったり半角だったりするのを防ぐためです。画面からの入力の全部と、CSV 取り込みの各セルに、検証の前に掛かります。全角の数字で入力された電話番号も、半角に直ってから検証されます。
 
@@ -192,7 +192,7 @@ private const RAW_INPUT_FIELDS = News::RAW_INPUT_FIELDS;
 
 ## 子テーブル（ChildTables）
 
-**ファイル**：`packages/neobit/core/src/Crud/ChildTables.php`・`ChildTableDefinitions.php`（書き方）・`packages/neobit/core/resources/views/_repeatable_group.blade.php`・`packages/neobit/core/resources/js/repeatable_group.js`　**実例**：ニュースの写真（`Admin\NewsController`、画面は `admin/news/_photo_row.blade.php`）・ニュースの添付ファイル（ファイルだけの組。画面は `admin/news/_attach_row.blade.php`）・会員の経歴（最初に10枠を並べる組。`Admin\MemberController`・`MypageController`、画面は `_member_career_row.blade.php`）　**設計**：`docs/repeatable-group-spec.md`
+**ファイル**：`vendor/neobit/core/src/Crud/ChildTables.php`・`ChildTableDefinitions.php`（書き方）・`vendor/neobit/core/resources/views/_repeatable_group.blade.php`・`vendor/neobit/core/resources/js/repeatable_group.js`　**実例**：ニュースの写真（`Admin\NewsController`、画面は `admin/news/_photo_row.blade.php`）・ニュースの添付ファイル（ファイルだけの組。画面は `admin/news/_attach_row.blade.php`）・会員の経歴（最初に10枠を並べる組。`Admin\MemberController`・`MypageController`、画面は `_member_career_row.blade.php`）
 
 1:多の子テーブルを、親と同じ画面で入力して、親と一緒に保存します。子テーブルの1行を「いくつかの項目（ファイルを含んでよい）の組」として、画面で行を増やしたり消したりしながら入力します。例：ニュースの写真（画像とキャプション）。コントローラーの側の名前は `CHILD_TABLES`・`ChildTables`、画面の部品の名前は `_repeatable_group`・`repeatable_group.js`（行を繰り返す部品）です。いくつでも足せるファイルの欄も、ファイルの項目だけの組として書きます（例：ニュースの添付ファイル）。
 

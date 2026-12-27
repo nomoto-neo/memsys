@@ -9,7 +9,7 @@ use Neobit\Core\Enums\TwoFactorMethod;
 /**
  * その人の2段階目の方式で、本人かどうかを確かめる。ログインの2段階目と、ログイン中に本人を
  * もう一度確かめる操作（パスキーの登録の前、バックアップコードの発行、認証アプリの解除）で使う。
- * 設計は docs/two-factor-spec.md。
+ * 使い方は利用ガイドのtwo-factor.md。
  *
  * 確かめ方は、モデルの定数 TWO_FACTOR_METHOD で決まる。
  * - Email  メールで送った確認コード。先にsend()で送っておく

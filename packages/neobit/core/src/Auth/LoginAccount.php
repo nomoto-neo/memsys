@@ -11,7 +11,7 @@ use Neobit\Core\Enums\TwoFactorMethod;
  *
  * ログインまわりの共通部品（2段階認証・信頼済み端末・確認コードなど）は、相手を
  * この型で受け取る。会員かスタッフかの場合分けを持たず、ガード・ルート・メールのテンプレートの
- * 名前は、モデルに聞いて決める。設計は docs/two-factor-spec.md。
+ * 名前は、モデルに聞いて決める。使い方は利用ガイドのtwo-factor.md。
  *
  * 種類の名前から決まる中身（loginType()からtrustedDeviceCookie()まで）は、IsLoginAccountトレイトに、
  * 2段階認証にかかわる中身（twoFactorMethod()から下）は、HasTwoFactorトレイトにある。

@@ -10,7 +10,7 @@
 
 ## 新しく登録する行の id の始まり（neobit:set-next-id）
 
-**ファイル**：`packages/neobit/core/src/Console/SetNextId.php`（冒頭のコメント）
+**ファイル**：`vendor/neobit/core/src/Console/SetNextId.php`（冒頭のコメント）
 
 会員などの id は、DB が自動で振る連番です。サイトを開ける前に、新しく登録する行の id を、区切りのよい番号から始めたいときは、このコマンドで決めます。既存のシステムのデータを元の id のまま取り込んだ後、新しい登録を別の範囲の番号にすれば、番号で見分けられます。
 

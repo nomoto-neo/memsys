@@ -2,7 +2,7 @@
 
 # WordPress との共存
 
-**ファイル**：`packages/neobit/core/src/Security/Gatekeeper.php`・`GatekeeperState.php`（冒頭のコメントの「WordPressの見張り」）・`src/Console/CheckGatekeeper.php`・`src/Security/FileWatcher.php`、設定は `config/neobit.php` の `wordpress`
+**ファイル**：`vendor/neobit/core/src/Security/Gatekeeper.php`・`GatekeeperState.php`（冒頭のコメントの「WordPressの見張り」）・`src/Console/CheckGatekeeper.php`・`src/Security/FileWatcher.php`、設定は `config/neobit.php` の `wordpress`
 
 既存の WordPress のサイトに Laravel を入れるときの置き方です。狙われやすい WordPress を後ろに下げ、自衛の機能が効く Laravel を前に出します。WordPress には決まったコーナー（`/column/` など）だけを受け持たせ、ほかの URL は Laravel が受けます。
 

@@ -2,7 +2,7 @@
 
 # IPブロック管理（IpBlocker）
 
-**ファイル**：`packages/neobit/core/src/Security/IpBlocker.php`（冒頭のコメント）・`src/Http/Middleware/RejectBlockedIp.php`・`src/Http/Controllers/IpBlockController.php`・`routes/admin.php`
+**ファイル**：`vendor/neobit/core/src/Security/IpBlocker.php`（冒頭のコメント）・`src/Http/Middleware/RejectBlockedIp.php`・`src/Http/Controllers/IpBlockController.php`・`routes/admin.php`
 
 不正な URL を続けて叩く BOT を、IP アドレスで止めます。Cloudflare などの WAF や fail2ban を入れられない環境で、PHP の側で身を守るためのものです。止めた IP アドレスからのアクセスには、どのページも 404 を返します。
 
@@ -25,7 +25,7 @@
 
 ## 入口の見張り（Gatekeeper）
 
-**ファイル**：`packages/neobit/core/gatekeeper.php`（冒頭のコメント）・`src/Security/Gatekeeper.php`・`src/Security/GatekeeperState.php`・`src/Console/CheckGatekeeper.php`、入口の `public/index.php`
+**ファイル**：`vendor/neobit/core/gatekeeper.php`（冒頭のコメント）・`src/Security/Gatekeeper.php`・`src/Security/GatekeeperState.php`・`src/Console/CheckGatekeeper.php`、入口の `public/index.php`
 
 IP ブロックとアクセス制限（[access-restriction.md](access-restriction.md)）の判断を、Laravel を起動する前にも行います。止めている IP アドレスの要求を Laravel の起動の前に返して、攻撃が続いているときの負荷を軽くするためです。Laravel を通らない PHP（WordPress など）にも、同じ守りを掛けられます。
 

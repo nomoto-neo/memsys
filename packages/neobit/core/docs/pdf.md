@@ -2,7 +2,7 @@
 
 # PDF 出力（PdfDownload）
 
-**ファイル**：`packages/neobit/core/src/Pdf/PdfDownload.php`・`PdfWriter.php`（冒頭のコメント）・`resources/fonts/ipaex/`（IPAex フォントとライセンス）・`resources/views/pdf/`　**実例**：履歴書（`Admin\MemberController::resume()`・`MypageController::resume()`・`resources/views/pdf/resume.blade.php`）
+**ファイル**：`vendor/neobit/core/src/Pdf/PdfDownload.php`・`PdfWriter.php`（冒頭のコメント）・`resources/fonts/ipaex/`（IPAex フォントとライセンス）・`resources/views/pdf/`　**実例**：履歴書（`Admin\MemberController::resume()`・`MypageController::resume()`・`resources/views/pdf/resume.blade.php`）
 
 PDF の見た目は、普通の画面と同じく Blade のテンプレート（HTML と CSS）で書き、mPDF（composer の `mpdf/mpdf`）で PDF にします。
 

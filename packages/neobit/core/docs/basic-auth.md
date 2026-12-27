@@ -2,7 +2,7 @@
 
 # ベーシック認証
 
-**ファイル**：`packages/neobit/core/src/Security/BasicAuth.php`（冒頭のコメント）・`src/Http/Controllers/BasicAuthController.php`・`src/Models/BasicAuthUser.php`・`src/Console/BasicAuthRules.php`、画面は `packages/neobit/core/resources/views/admin/basic_auth/index.blade.php`　**実例**：管理画面の「セキュリティ」の「ベーシック認証」
+**ファイル**：`vendor/neobit/core/src/Security/BasicAuth.php`（冒頭のコメント）・`src/Http/Controllers/BasicAuthController.php`・`src/Models/BasicAuthUser.php`・`src/Console/BasicAuthRules.php`、画面は `vendor/neobit/core/resources/views/admin/basic_auth/index.blade.php`　**実例**：管理画面の「セキュリティ」の「ベーシック認証」
 
 運用する人が管理画面から、訪問者画面と管理画面のそれぞれに、ベーシック認証を掛けるかと、そのユーザーを別々に変えられます。`/docs` のような場所も、設定に書けば範囲として足せます。認証するのは Apache なので、Laravel を通らない `public` の下の HTML や画像にも掛かります。
 

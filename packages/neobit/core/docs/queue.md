@@ -84,7 +84,7 @@ class SendBulkMail implements ShouldQueue
 
 ## メルマガだけの申し込み（NewsletterSubscription）
 
-**ファイル**：`app/Services/NewsletterSubscription.php`（冒頭のコメント）・`app/Models/NewsletterSubscriber.php`　**実例**：`NewsletterController`（訪問者）・`Admin\NewsletterSubscriberController`（管理画面）、画面は `newsletter/`・`admin/newsletter_subscribers/`　**設計**：`docs/newsletter-subscription-spec.md`
+**ファイル**：`app/Services/NewsletterSubscription.php`（冒頭のコメント）・`app/Models/NewsletterSubscriber.php`　**実例**：`NewsletterController`（訪問者）・`Admin\NewsletterSubscriberController`（管理画面）、画面は `newsletter/`・`admin/newsletter_subscribers/`
 
 会員登録をしなくても、お知らせメール（メルマガ）だけを受け取れるようにします。
 

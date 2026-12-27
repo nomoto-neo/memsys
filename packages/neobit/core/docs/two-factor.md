@@ -2,7 +2,7 @@
 
 # 2段階認証とパスキー
 
-**実例**：ログインは `AuthSessionController`、本人による管理は `MypageController`・`Admin\StaffController`、運営による解除は `Admin\MemberController`。企業会員と管理画面にも、同じ形のコントローラーがあります。設計の詳細は「2段階認証の設計」（`docs/two-factor-spec.md`）と「パスキーの設計」（`docs/passkeys-spec.md`）
+**実例**：ログインは `AuthSessionController`、本人による管理は `MypageController`・`Admin\StaffController`、運営による解除は `Admin\MemberController`。企業会員と管理画面にも、同じ形のコントローラーがあります。
 
 ## 2段階目の方式
 

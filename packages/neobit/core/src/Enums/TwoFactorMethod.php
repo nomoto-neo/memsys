@@ -4,7 +4,7 @@ namespace Neobit\Core\Enums;
 
 /**
  * ログインの2段階目の方式。ログインするモデルの定数 TWO_FACTOR_METHOD に書く。
- * 設計は docs/two-factor-spec.md。
+ * 使い方は利用ガイドのtwo-factor.md。
  */
 enum TwoFactorMethod: string
 {

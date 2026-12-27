@@ -2,7 +2,7 @@
 
 # 個人会員と企業会員（LoginAccount）
 
-**ファイル**：`packages/neobit/core/src/Auth/LoginAccount.php`・`IsLoginAccount.php`・`TwoFactorLogin.php`・`TeamInvitationManager.php`・`TeamInvitationOwner.php`・`HasTeamInvitations.php`・`LoginIdMemory.php`、`config/site_login.php`、設計の詳細は「個人会員と企業会員を共存させる設計」（`docs/member-types-spec.md`）　**実例**：個人会員は `AuthSessionController` ほか、企業会員は `app/Http/Controllers/Company/` の下と `Admin\CompanyController`・`Admin\CompanyUserController`
+**ファイル**：`vendor/neobit/core/src/Auth/LoginAccount.php`・`IsLoginAccount.php`・`TwoFactorLogin.php`・`TeamInvitationManager.php`・`TeamInvitationOwner.php`・`HasTeamInvitations.php`・`LoginIdMemory.php`、`config/site_login.php`　**実例**：個人会員は `AuthSessionController` ほか、企業会員は `app/Http/Controllers/Company/` の下と `Admin\CompanyController`・`Admin\CompanyUserController`
 
 訪問者側でログインする人は、個人会員と、企業の担当者の2種類です。ログインの仕組み（[login.md](login.md)）は同じ共通部品を使い、画面・URL・コントローラーは種類ごとに分けて書きます。企業会員を使わないサイトは、企業会員のファイルを消します。
 
@@ -181,7 +181,7 @@ Route::prefix('company')->name('company.')->group(function () {
 | `database/` | 企業（`t_companies`）と担当者（`t_company_users`）のテーブルのマイグレーション、`CompanySeeder` と、`DatabaseSeeder` の呼び出し。招待のテーブル（`team_invitations`）は、共通のテーブルなので残す |
 | `tests/Feature/Company/` | 全部 |
 
-`packages/neobit/core/` の共通部品は、消しません。`LoginIdMemory`（ログイン画面の入力の記憶）や、招待の部品（`TeamInvitationManager` ほか）は、今は企業会員だけが使っていますが、企業に限らない部品です。
+`vendor/neobit/core/` の共通部品は、消しません。`LoginIdMemory`（ログイン画面の入力の記憶）や、招待の部品（`TeamInvitationManager` ほか）は、今は企業会員だけが使っていますが、企業に限らない部品です。
 
 共通部品の中にも、企業会員の名前を書いた行があります。残しておいても動きますが、消すなら次の所です。
 

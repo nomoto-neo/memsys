@@ -2,7 +2,7 @@
 
 # SEO（ページのタイトル・説明文・OGP）
 
-**ファイル**：`packages/neobit/core/src/Seo/Seo.php`（冒頭のコメント）・`SeoSubject.php`、画面は `packages/neobit/core/resources/views/_seo_head.blade.php`　**実例**：ニュースの詳細（`NewsController::show()`）・固定ページ（`PageController::show()`）
+**ファイル**：`vendor/neobit/core/src/Seo/Seo.php`（冒頭のコメント）・`SeoSubject.php`、画面は `vendor/neobit/core/resources/views/_seo_head.blade.php`　**実例**：ニュースの詳細（`NewsController::show()`）・固定ページ（`PageController::show()`）
 
 訪問者の側のページの `<head>` に、タイトル・説明文・OGP・X のカードを、サイト全体で揃った形で出します。何も入れなくても、記事の詳細では記事から、ほかの画面ではサイトの既定から値が決まります。運用する人は、記事ごとの SEO の欄と、管理画面の「SEO設定」で値を変えられます。
 
@@ -43,7 +43,7 @@ Seo::for($news);
 
 ## 記事ごとの SEO の欄
 
-**ファイル**：`packages/neobit/core/src/Seo/SeoFields.php`（コントローラー）・`HasSeoMeta.php`（モデル）・`src/Models/SeoMeta.php`、画面は `packages/neobit/core/resources/views/_seo_fields.blade.php`　**実例**：ニュースと固定ページの登録・編集（`Admin\NewsController`・`Admin\PageController`）
+**ファイル**：`vendor/neobit/core/src/Seo/SeoFields.php`（コントローラー）・`HasSeoMeta.php`（モデル）・`src/Models/SeoMeta.php`、画面は `vendor/neobit/core/resources/views/_seo_fields.blade.php`　**実例**：ニュースと固定ページの登録・編集（`Admin\NewsController`・`Admin\PageController`）
 
 運用する人が、記事ごとに SEO のタイトル・説明文・シェアの画像の URL・検索に出さない（noindex）を、登録・編集の画面で決められます。値は共通のテーブル `seo_metas` に1記事1行で持つので、コーナーのテーブルに列を足す必要はありません。
 
@@ -74,7 +74,7 @@ use SeoFields;
 
 ## SEO 設定の画面（記事を持たないページとサイト全体の既定）
 
-**ファイル**：`packages/neobit/core/src/Seo/SeoSettings.php`（冒頭のコメント）・`src/Http/Controllers/SeoSettingsController.php`、画面は `packages/neobit/core/resources/views/admin/seo_settings/index.blade.php`　**実例**：管理画面の「運用」の「SEO設定」
+**ファイル**：`vendor/neobit/core/src/Seo/SeoSettings.php`（冒頭のコメント）・`src/Http/Controllers/SeoSettingsController.php`、画面は `vendor/neobit/core/resources/views/admin/seo_settings/index.blade.php`　**実例**：管理画面の「運用」の「SEO設定」
 
 運用する人が管理画面から、サイト全体の既定（タイトルの形・説明文・シェアの画像・Google Search Console の確認タグ）と、記事を持たないページ（トップページ・一覧・お問い合わせなど）ごとのタイトル・説明文・画像・検索に出さないを変えられます。値は `settings` テーブルに持ちます。
 
@@ -101,7 +101,7 @@ FrameworkRoutes::seoSettings('/seo-settings');
 
 ## 検索に出さないページ・canonical・サイトマップ・robots.txt
 
-**ファイル**：`packages/neobit/core/src/Seo/Seo.php`・`SitemapSource.php`・`src/Http/Controllers/SitemapController.php`・`RobotsController.php`
+**ファイル**：`vendor/neobit/core/src/Seo/Seo.php`・`SitemapSource.php`・`src/Http/Controllers/SitemapController.php`・`RobotsController.php`
 
 - **検索に出さない（noindex）**：次のどれかの画面には、`<meta name="robots" content="noindex">` が自動で付きます。
     - ルートに `auth` のミドルウェアが付いた画面（マイページなど、ログインしないと開けない画面）
@@ -124,7 +124,7 @@ FrameworkRoutes::seoSettings('/seo-settings');
 
 ## パンくずリストと構造化データ（JSON-LD）
 
-**ファイル**：`packages/neobit/core/src/Seo/Seo.php`・`SeoArticle.php`、画面は `packages/neobit/core/resources/views/_breadcrumbs.blade.php`・`_seo_head.blade.php`　**実例**：ニュースの詳細（`NewsController::show()`）・固定ページ（`PageController::show()`）
+**ファイル**：`vendor/neobit/core/src/Seo/Seo.php`・`SeoArticle.php`、画面は `vendor/neobit/core/resources/views/_breadcrumbs.blade.php`・`_seo_head.blade.php`　**実例**：ニュースの詳細（`NewsController::show()`）・固定ページ（`PageController::show()`）
 
 ```blade
 {{-- layouts/app.blade.php の本文の上 --}}
@@ -162,7 +162,7 @@ foreach ($category->ancestorsAndSelf() as $node) {
 
 ## slug（URL の名前）の検証のルール
 
-**ファイル**：`packages/neobit/core/src/Rules/SlugRule.php`・`NotReservedPathRule.php`　**実例**：固定ページ（`Admin\PageController`）
+**ファイル**：`vendor/neobit/core/src/Rules/SlugRule.php`・`NotReservedPathRule.php`　**実例**：固定ページ（`Admin\PageController`）
 
 slug はコーナーのテーブルの列に持ち、検証のルールだけを共通の部品にしています。重なりの検証は Laravel の `Rule::unique`、URL から探すのは `where()` で足ります。
 

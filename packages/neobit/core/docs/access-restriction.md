@@ -2,7 +2,7 @@
 
 # アクセス制限（接続元の IP アドレスの制限）
 
-**ファイル**：`packages/neobit/core/src/Security/AccessRestriction.php`（冒頭のコメント）・`src/Http/Middleware/RestrictSiteAccess.php`・`RestrictAdminAccess.php`・`src/Http/Controllers/AccessRestrictionController.php`、画面は `packages/neobit/core/resources/views/maintenance.blade.php`（共通の形は `layouts/error.blade.php`）
+**ファイル**：`vendor/neobit/core/src/Security/AccessRestriction.php`（冒頭のコメント）・`src/Http/Middleware/RestrictSiteAccess.php`・`RestrictAdminAccess.php`・`src/Http/Controllers/AccessRestrictionController.php`、画面は `vendor/neobit/core/resources/views/maintenance.blade.php`（共通の形は `layouts/error.blade.php`）
 
 サイト（訪問者画面）と管理画面を開ける IP アドレスを、管理画面の「アクセス制限」で絞れます。運用する人が、サーバーに入らずに変えられます。
 

@@ -2,7 +2,7 @@
 
 # 改ざん監視（FileWatcher）
 
-**ファイル**：`packages/neobit/core/src/Security/FileWatcher.php`（冒頭のコメント）・`src/Console/FileWatch.php`、メールは `packages/neobit/core/resources/mail-templates/file_watch_alert.blade.php`
+**ファイル**：`vendor/neobit/core/src/Security/FileWatcher.php`（冒頭のコメント）・`src/Console/FileWatch.php`、メールは `vendor/neobit/core/resources/mail-templates/file_watch_alert.blade.php`
 
 通常の運用では変わらないファイルが変わった・増えた・消えたことと、許可されていないアップロードファイル（`.php`・JavaScript・HTML など）を見つけて、通知のメールで知らせます。入口で止めきれずに書き換えられたとき、侵入者が仕組みに気付く前に知らせるためです。改ざんされたら管理画面を見て運用する状況ではないので、知らせは管理画面ではなくメールで届けます。管理画面の「改ざん監視」は、今の状況を見ることと、知らせた変化を承認するためのものです。
 
@@ -77,7 +77,7 @@ sudo -u devapp /usr/bin/php artisan neobit:file-watch --init
 
 ## 管理画面の「改ざん監視」
 
-**ファイル**：`packages/neobit/core/src/Http/Controllers/FileWatchController.php`、画面は `packages/neobit/core/resources/views/admin/file_watch/index.blade.php`、メールは `file_watch_approved.blade.php`　**実例**：管理画面の「セキュリティ」の「改ざん監視」
+**ファイル**：`vendor/neobit/core/src/Http/Controllers/FileWatchController.php`、画面は `vendor/neobit/core/resources/views/admin/file_watch/index.blade.php`、メールは `file_watch_approved.blade.php`　**実例**：管理画面の「セキュリティ」の「改ざん監視」
 
 改ざん監視の今の状況を見て、`.version` を書き換える正規のメンテナンスのほかで更新した内容（WordPress の画面からの更新など）を、管理画面から承認できます。
 

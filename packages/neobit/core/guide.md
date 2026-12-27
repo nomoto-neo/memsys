@@ -8,8 +8,6 @@
 
 版ごとの変更は [CHANGELOG.md](CHANGELOG.md) にあります。
 
-このガイドに書いたパスは、見本のサイト（memsys）のものです。案件では、`packages/neobit/core/` は `vendor/neobit/core/` にあります。
-
 ## はじめに
 
 - [案件に組み込む](docs/install.md)：まっさらな Laravel に入れて、管理画面が開くまでの手順と確かめ

@@ -4,7 +4,7 @@ namespace Neobit\Core\Security;
 
 /**
  * 入口の見張りの判断。IPブロックとアクセス制限で、止めるか・通すかを決める。守りのヘッダーもここで持つ。
- * Laravelを起動する前に動く見張り（packages/neobit/core/gatekeeper.php）と、Laravelのミドルウェア
+ * Laravelを起動する前に動く見張り（パッケージの直下のgatekeeper.php）と、Laravelのミドルウェア
  * （RejectBlockedIp・RestrictSiteAccess・RestrictAdminAccess）の両方が、同じ判断をここで行う。
  *
  * ■ Laravelに頼らない

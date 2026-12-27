@@ -2,13 +2,13 @@
 
 # メール送信（MailTemplate・TemplatedMail）
 
-**ファイル**：`packages/neobit/core/src/Mail/MailTemplate.php`・`MailTemplateParser.php`・`packages/neobit/core/src/Mail/TemplatedMail.php`・`resources/mail-templates/`　**実例**：`ContactController::sendStaffNotification()`・`LoginVerificationCode`
+**ファイル**：`vendor/neobit/core/src/Mail/MailTemplate.php`・`MailTemplateParser.php`・`vendor/neobit/core/src/Mail/TemplatedMail.php`・`resources/mail-templates/`　**実例**：`ContactController::sendStaffNotification()`・`LoginVerificationCode`
 
 送信元・宛先・件名・本文は、テンプレートファイルがすべて決めます。呼び出し側は変数と添付ファイルを渡すだけです。文面や宛先を、コードを触らずに変えられるようにするためです。
 
 ## テンプレートの置き場所
 
-テンプレートは、アプリの `resources/mail-templates/` に置きます。フレームワークが送るメール（確認コード・パスワードの変更・登録情報の変更・招待・エラーの通知・操作ログの報告）は、既定のテンプレートが `packages/neobit/core/resources/mail-templates/` にあるので、置かなくても送れます。文面を変えたいときは、アプリの `resources/mail-templates/` に同じ名前のファイルを置くと、そちらが使われます。
+テンプレートは、アプリの `resources/mail-templates/` に置きます。フレームワークが送るメール（確認コード・パスワードの変更・登録情報の変更・招待・エラーの通知・操作ログの報告）は、既定のテンプレートが `vendor/neobit/core/resources/mail-templates/` にあるので、置かなくても送れます。文面を変えたいときは、アプリの `resources/mail-templates/` に同じ名前のファイルを置くと、そちらが使われます。
 
 `php artisan neobit:publish` で、既定のテンプレートをアプリの `resources/mail-templates/` へ写します（[settings.md](settings.md) の「見本を写す・更新を取り込む」）。写したまま手を入れていないテンプレートは、フレームワークを更新したときに新しいものへ置き換わります。手を入れたテンプレートは残り、新しいものが `〜.blade.php.pkgnew` に置かれるので、`php artisan neobit:publish --diff` でフレームワークの側で変わったところを見比べて写します。
 

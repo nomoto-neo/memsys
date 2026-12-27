@@ -13,7 +13,7 @@ use Neobit\Core\Operations\OperationRecorder;
 
 /**
  * ログイン中の本人による、2段階認証の管理。バックアップコードの発行と、認証アプリの登録の解除。
- * コントローラーにuseして使う。設計は docs/two-factor-spec.md。
+ * コントローラーにuseして使う。使い方は利用ガイドのtwo-factor.md。
  *
  * ■ できること
  * - バックアップコードの発行と再発行。バックアップコードを使うモデルの人ができる（モデルの定数

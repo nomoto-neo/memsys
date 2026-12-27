@@ -2,14 +2,14 @@
 
 # スケジューラー（定期的な処理）
 
-**ファイル**：`routes/console.php`（スケジュールの一覧）・`packages/neobit/core/src/Console/`（コマンド）　**実例**：一時データの後片付け（`packages/neobit/core/src/Operations/TemporaryDataCleaner.php`・`packages/neobit/core/src/Console/CleanupTemporaryData.php`）
+**ファイル**：`routes/console.php`（スケジュールの一覧）・`vendor/neobit/core/src/Console/`（コマンド）　**実例**：一時データの後片付け（`vendor/neobit/core/src/Operations/TemporaryDataCleaner.php`・`vendor/neobit/core/src/Console/CleanupTemporaryData.php`）
 
 「決まった時刻に何かを実行する」処理は、Artisan のコマンドとして作り、`routes/console.php` でいつ動かすかを決めます。表示するたびに今の時刻と比べれば済むもの（ニュースの掲載期間など）は、スケジューラーを使いません。
 
 ## コマンドとスケジュール
 
 ```php
-// packages/neobit/core/src/Console/CleanupTemporaryData.php（php artisan make:command で作る）
+// vendor/neobit/core/src/Console/CleanupTemporaryData.php（php artisan make:command で作る）
 #[Signature('neobit:cleanup-temporary-data')]
 #[Description('一時ファイル・期限の切れたキャッシュなどの一時データを消す')]
 class CleanupTemporaryData extends Command
@@ -28,13 +28,13 @@ class CleanupTemporaryData extends Command
 Schedule::command(CleanupTemporaryData::class)->hourly()->withoutOverlapping();
 ```
 
-- コマンドからしか呼ばない処理は、`app/Console/Commands/` のコマンドのクラスの中に書きます。画面からも呼ぶ処理は、`app/Services/` のクラスに置いて、コマンドは呼ぶだけにします。同じ処理を2か所に書かないためです。フレームワークの部品は `packages/neobit/core/src/Operations/` にあり、上の例の `TemporaryDataCleaner` は、アップロードのついでの片付けからも呼んでいます。
+- コマンドからしか呼ばない処理は、`app/Console/Commands/` のコマンドのクラスの中に書きます。画面からも呼ぶ処理は、`app/Services/` のクラスに置いて、コマンドは呼ぶだけにします。同じ処理を2か所に書かないためです。フレームワークの部品は `vendor/neobit/core/src/Operations/` にあり、上の例の `TemporaryDataCleaner` は、アップロードのついでの片付けからも呼んでいます。
 - `withoutOverlapping()` で、前の回が終わっていなければ重ねて動かしません。
 - 登録した一覧と次に動く時刻は `php artisan schedule:list`、すぐに動かすときは `php artisan neobit:cleanup-temporary-data` のようにコマンドを直接実行します。
 
 ## 一時データの後片付け（TemporaryDataCleaner）
 
-**ファイル**：`packages/neobit/core/src/Operations/TemporaryDataCleaner.php`（冒頭のコメント）・`config/neobit.php` の `cleanup` の節（残す日数と、プロジェクトの片付け）
+**ファイル**：`vendor/neobit/core/src/Operations/TemporaryDataCleaner.php`（冒頭のコメント）・`config/neobit.php` の `cleanup` の節（残す日数と、プロジェクトの片付け）
 
 フレームワークが片付けるものは、次のとおりです。
 

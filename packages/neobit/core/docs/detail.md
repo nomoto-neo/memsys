@@ -2,7 +2,7 @@
 
 # 詳細表示
 
-**ファイル**：`packages/neobit/core/src/Crud/FormFlow.php`（`inputPageValues()`）　**実例**：`Admin\MemberController::show()`・`Admin\NewsController::show()`
+**ファイル**：`vendor/neobit/core/src/Crud/FormFlow.php`（`inputPageValues()`）　**実例**：`Admin\MemberController::show()`・`Admin\NewsController::show()`
 
 ## コントローラーに書くもの
 

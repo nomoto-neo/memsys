@@ -2,7 +2,7 @@
 
 # エラーの通知（ErrorNotifyHandler）
 
-**ファイル**：`packages/neobit/core/src/Operations/ErrorNotifyHandler.php`・`config/logging.php`（`error_notify` のチャンネル）・`packages/neobit/core/resources/mail-templates/error_notify.blade.php`
+**ファイル**：`vendor/neobit/core/src/Operations/ErrorNotifyHandler.php`・`config/logging.php`（`error_notify` のチャンネル）・`vendor/neobit/core/resources/mail-templates/error_notify.blade.php`
 
 本番で起きたエラーを、ログを見に行かなくても気付けるよう、ログに書くのと一緒に開発者へメールで知らせます。ログのチャンネルとして働くので、例外も `Log::error()` も同じ仕組みで届き、コントローラーや部品のコードに通知のための処理は書きません。独自に知らせたい事象があるときも、`ERROR_NOTIFY_LEVEL` 以上のレベルでログに書けば、メールで届きます。
 

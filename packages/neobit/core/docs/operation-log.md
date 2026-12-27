@@ -2,7 +2,7 @@
 
 # 操作ログ（OperationRecorder）
 
-**ファイル**：`packages/neobit/core/src/Operations/OperationRecorder.php`（冒頭のコメント）・`packages/neobit/core/src/Models/OperationLog.php`・`packages/neobit/core/src/Enums/OperationLogAction.php`・`packages/neobit/core/src/Http/Controllers/OperationLogController.php`（一覧）・`app/Enums/AppOperationLogModel.php`　**実例**：`Admin\MemberController::show()`（詳細の閲覧）
+**ファイル**：`vendor/neobit/core/src/Operations/OperationRecorder.php`（冒頭のコメント）・`vendor/neobit/core/src/Models/OperationLog.php`・`vendor/neobit/core/src/Enums/OperationLogAction.php`・`vendor/neobit/core/src/Http/Controllers/OperationLogController.php`（一覧）・`app/Enums/AppOperationLogModel.php`　**実例**：`Admin\MemberController::show()`（詳細の閲覧）
 
 誰が・いつ・どこから・何に・何をしたかを、`operation_logs` に1行ずつ残します。情報が漏れたときや、「変えていないのに変わっている」という問い合わせがあったときに、後からたどれるようにするためです。
 
@@ -66,7 +66,7 @@ OperationRecorder::record(OperationLogAction::Update, $company, ['status'], ['st
 
 ## 管理画面の回数の制限（AdminRequestLimit）
 
-**ファイル**：`packages/neobit/core/src/Security/AdminRequestLimit.php`（冒頭のコメント）・`routes/admin.php`（ログイン中のスタッフのグループの `throttle:admin-screen`）
+**ファイル**：`vendor/neobit/core/src/Security/AdminRequestLimit.php`（冒頭のコメント）・`routes/admin.php`（ログイン中のスタッフのグループの `throttle:admin-screen`）
 
 ログイン後の管理画面の全体に、スタッフごとの回数の制限を掛けています。一覧や詳細を、プログラムで続けて開いてデータを取り出す動きを止めるためです。
 
@@ -96,7 +96,7 @@ OperationRecorder::record(OperationLogAction::Update, $company, ['status'], ['st
 
 ## 件数の集計（OperationLogStats）
 
-**ファイル**：`packages/neobit/core/src/Operations/OperationLogStats.php`　**実例**：`OperationLogController::index()`・`neobit::admin.operation_logs.index`
+**ファイル**：`vendor/neobit/core/src/Operations/OperationLogStats.php`　**実例**：`OperationLogController::index()`・`neobit::admin.operation_logs.index`
 
 操作ログの一覧の上に、件数の棒グラフと、操作の多い人の表を出します。出すのは1ページ目だけです。2ページ目から先は、一覧を読み進めているので出しません。件数の多い時間帯や、ふだんと違う使われ方に気付けるようにするためです。
 
@@ -112,7 +112,7 @@ OperationRecorder::record(OperationLogAction::Update, $company, ['status'], ['st
 
 ## 1日1回の報告のメール（OperationLogReport）
 
-**ファイル**：`packages/neobit/core/src/Operations/OperationLogReport.php`（冒頭のコメント）・`packages/neobit/core/src/Console/ReportOperationLogs.php`・`packages/neobit/core/resources/mail-templates/operation_log_report.blade.php`
+**ファイル**：`vendor/neobit/core/src/Operations/OperationLogReport.php`（冒頭のコメント）・`vendor/neobit/core/src/Console/ReportOperationLogs.php`・`vendor/neobit/core/resources/mail-templates/operation_log_report.blade.php`
 
 毎朝8時に、前の日の操作ログの報告を管理者へ送ります（`routes/console.php`）。**気になる点か、改ざん監視が通常の更新とみなしたファイルがあった日だけ**送ります。毎日届くと読まれなくなり、肝心の日に埋もれるためです。
 
