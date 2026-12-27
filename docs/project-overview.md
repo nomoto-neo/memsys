@@ -94,6 +94,7 @@ Laravel の標準の構成に、次のものを足している（各ディレク
 | `docs/asset-ts-spec.md` | デザイナーが置くサイトの CSS・JS を、ビルドせずに公開ディレクトリから読み込み、更新日時を付けるヘルパー `asset_ts()` の仕様メモ |
 | `docs/basic-auth-areas-spec.md` | ベーシック認証を設定で足したディレクトリにも掛け、Apache の決まりを `neobit:basic-auth` で書き出す形の仕様メモ |
 | `docs/drop-npm-spec.md` | npm と Vite をやめ、フレームワークの JS・CSS を `neobit:publish` で `public/vendor/pkg/` へ写し、ビルドせずに `asset_ts()` で読み込む形にした仕様メモ |
+| `docs/core-trial-spec.md` | まっさらな Laravel に `neobit/core` だけを入れて動くかを確かめた結果と、`v1.0.0` の前に直すものの一覧、案件の雛形に要るファイルの仕様メモ |
 | `docs/[スラッグ]-spec.md` | 機能ごとの仕様メモ。上の表に無いものも、この名前で置いてある。機能の実装の流れ（`CLAUDE.md`）で、実装の後に書く |
 | `docs/packaging-plan.md` | フレームワークをパッケージに分ける計画書。方針と、段階ごとの状態 |
 | `docs/prompt/` | 機能の実装プロンプト（依頼の内容）。git で管理しない |
