@@ -18,7 +18,7 @@ Laravel やパッケージに脆弱性が出たときに、影響があるかを
 | 認証 | ユーザーの探し方（EloquentUserProvider） | 既存のシステムから移した会員の古い方式のパスワードも読む、`eloquent-legacy` の元 | `core/Auth/LegacyPasswordUserProvider.php` |
 | 認証 | パスワードのハッシュ（Hash） | ログイン・パスワードの変更と再設定・バックアップコード | 認証まわりのコントローラー・`core/Auth/BackupCodeGenerator.php` |
 | 認証 | 認可（Gate・Policy） | 非公開のファイルを見てよいか（`viewFiles`）、スタッフの権限 | `app/Policies/`・`core/Http/Controllers/UploadedFileController.php` |
-| 認証 | 認証のイベント | ログインの記録 | `app/Providers/AppServiceProvider.php` |
+| 認証 | 認証のイベント | ログインの記録 | `core/NeobitServiceProvider.php` |
 | DB | Eloquent・クエリビルダー・トランザクション | ほぼ全部の画面。保存はトランザクションの中で行い、ファイルは確定の後に消す（`DB::afterCommit()`） | 全体 |
 | DB | マイグレーション・スキーマ・シーダー | テーブルの作成と初期データ | `database/`・`core/../database/migrations/` |
 | DB | 暗号化して保存する列（`encrypted` のキャスト） | 2段階認証の秘密鍵 | `core/Models/TwoFactorSecret.php` |
@@ -30,7 +30,7 @@ Laravel やパッケージに脆弱性が出たときに、影響があるかを
 | 入力 | バリデーション | 全部のフォーム。ログインの ID とパスワードは `string` で、配列や数値を断る | 各コントローラー・`core/Crud/`・`core/Csv/` |
 | 画面 | Blade・エラーの表示 | 全部の画面とメールのテンプレート | `resources/views/`・`core/../resources/views/` |
 | 暗号 | 暗号化（Crypt） | スパムの判定のフォームの時刻 | `core/Security/SpamGuard.php` |
-| 制限 | 回数の制限（RateLimiter） | ログインの失敗・登録や申し込みの回数・管理画面の回数の制限・IP の自動ブロック | `core/Auth/LoginThrottle.php`・`core/Security/IpBlocker.php`・`app/Providers/AppServiceProvider.php` |
+| 制限 | 回数の制限（RateLimiter） | ログインの失敗・登録や申し込みの回数・管理画面の回数の制限・IP の自動ブロック・一斉メールを送る速さ | `core/Auth/LoginThrottle.php`・`core/Security/IpBlocker.php`・`core/NeobitServiceProvider.php`・`app/Providers/AppServiceProvider.php` |
 | キャッシュ | キャッシュ（DB に保存） | IP ブロックの一覧・アクセス制限・SEO 設定・リダイレクトの一覧・エラーの通知の間引き・定期実行の記録 | `core/Security/`・`core/Seo/`・`core/Operations/` |
 | キュー | キュー（DB に保存）・ジョブのバッチ | 一斉メールの送信 | `app/Jobs/SendBulkMail.php`・`app/Http/Controllers/Admin/BulkMailController.php` |
 | メール | Mail・Mailable | お知らせ・確認コード・一斉メール。テンプレートは `resources/mail-templates/` | `core/Mail/`・`app/Mail/` |
