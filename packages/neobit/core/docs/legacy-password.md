@@ -37,7 +37,7 @@ $member->forceFill([
 
 ## 決まりごと
 
-- 照合は、Laravel がパスワードを確かめる所（`config/auth.php` の会員のプロバイダー。`driver` が `eloquent-legacy`）に入れてあります。ログインのコントローラーには、何も書きません。
+- 照合は、Laravel がパスワードを確かめる所に入ります。`config/auth.php` の会員のプロバイダーの `driver` を `eloquent-legacy` にすると働きます。この名前は、フレームワークが登録します。ログインのコントローラーには、何も書きません。
 - 通ったら、入力されたパスワードを今の方式で `password` に保存し、`legacy_password` を消します。次からは、標準の照合です。
 - 今の方式のパスワードを持っている会員は、`legacy_password` に値があっても、今のパスワードだけで照合します。
 - パスワードを変えるか再設定すると、`legacy_password` は消えます（`PasswordChange`）。

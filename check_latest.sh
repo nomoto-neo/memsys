@@ -153,6 +153,9 @@ gone app/Enums/OperationLogSubject.php
 gone app/Enums/OperationLogModel.php
 gone_dir resources/views/admin/operation_logs
 
+# フレームワークへ移した日本語の文言。残っていると、フレームワークで直した文言より優先される
+gone lang/ja.json
+
 # 名前の頭にsite_を付けた、案件の設定ファイル
 gone config/contact.php
 gone config/login.php
@@ -285,8 +288,9 @@ lacks packages/neobit/core/database/migrations/2026_10_13_000000_create_neobit_c
 # アプリ
 has   public/vendor/pkg/js/global.js                                    'window.postUploadFile'
 has   packages/neobit/core/resources/views/admin/ip_blocks/index.blade.php "asset_ts('vendor/pkg/js/ip_block.js')"
-has   bootstrap/app.php                                                 'RejectBlockedIp::class'
-has   bootstrap/app.php                                                 'RunScheduleOnRequest::class'
+has   packages/neobit/core/src/Http/FrameworkMiddleware.php             'public static function register('
+has   bootstrap/app.php                                                 'FrameworkMiddleware::register('
+has   bootstrap/app.php                                                 'FrameworkMiddleware::loginRedirects('
 has   routes/admin.php                                                  'FrameworkRoutes::ipBlocks'
 has   routes/admin.php                                                  'FrameworkRoutes::accessRestriction'
 has   resources/pdf-sheets/resume_a4.pdf                                '%PDF'
@@ -369,9 +373,10 @@ has   packages/neobit/core/src/Http/Middleware/ApplyRedirects.php       'class A
 has   packages/neobit/core/src/Http/Controllers/RedirectController.php  'class RedirectController'
 has   packages/neobit/core/resources/js/redirects.js                    'data-redirect-row'
 has   packages/neobit/core/resources/views/admin/redirects/index.blade.php "asset_ts('vendor/pkg/js/redirects.js')"
-has   bootstrap/app.php                                                 'ApplyRedirects::class'
 has   routes/admin.php                                                  'FrameworkRoutes::redirects'
-has   app/Providers/AppServiceProvider.php                              "'redirect' => Redirect::class"
+has   packages/neobit/core/src/NeobitServiceProvider.php                "'redirect' => Redirect::class"
+has   packages/neobit/core/src/NeobitServiceProvider.php                'Passkeys::ignoreRoutes()'
+lacks app/Providers/AppServiceProvider.php                              'Event::listen('
 has   config/neobit.php                                                 "'redirects' => true"
 has   packages/neobit/core/database/migrations/2026_10_13_000000_create_neobit_core_tables.php "Schema::create('basic_auth_users'"
 has   packages/neobit/core/src/Security/BasicAuth.php                   'final class BasicAuth'
@@ -392,7 +397,8 @@ has   routes/admin.php                                                  'Framewo
 has   packages/neobit/core/src/Console/FileWatch.php                   '{--accept'
 has   packages/neobit/core/resources/mail-templates/file_watch_alert.blade.php 'ファイルの改ざんを検知しました'
 has   packages/neobit/core/src/Operations/OperationLogReport.php       'fileUpdates'
-has   bootstrap/app.php                                                 "prefix(config('neobit.route.admin_path'))"
+has   packages/neobit/core/src/Routing/FrameworkRoutes.php              "prefix(config('neobit.route.admin_path'))"
+has   bootstrap/app.php                                                 'FrameworkRoutes::admin('
 lacks bootstrap/app.php                                                 "'admin/*'"
 lacks config/neobit.php                                                 "'robots_disallow' => ['/admin'"
 # 末尾の/を外す働きは、ミドルウェア（ApplyRedirects）へ移した。残っていると、末尾が/の古いURLに当たらない
@@ -531,6 +537,10 @@ has   packages/neobit/core/resources/views/admin/basic_auth/index.blade.php '出
 has   packages/neobit/core/resources/views/admin/basic_auth/index.blade.php 'と、その下には掛けません。'
 has   packages/neobit/core/config/neobit/security.php                   "'basic_auth_areas'"
 has   config/neobit.php                                                 "'basic_auth_open_paths'"
+has   packages/neobit/core/resources/lang/ja/validation.php             'この項目は既に使用されています。'
+has   packages/neobit/core/resources/lang/ja.json                       '時間を置いて再度お試しください'
+has   packages/neobit/core/src/NeobitServiceProvider.php                'loadJapaneseMessages()'
+lacks lang/ja/validation.php                                            'この項目は既に使用されています。'
 
 echo
 if [ $ng -eq 0 ]; then

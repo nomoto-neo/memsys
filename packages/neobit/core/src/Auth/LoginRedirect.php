@@ -25,7 +25,7 @@ use Illuminate\Http\Request;
  * ルートを通ると、そのリクエストの間は書き換わる。省かずに書いておけば、取り違えない。
  *
  * ■ 呼ぶところ
- * - remember()：未ログインの人をログイン画面へ回すところ（bootstrap/app.phpのredirectGuestsTo）
+ * - remember()：未ログインの人をログイン画面へ回すところ（Neobit\Core\Http\FrameworkMiddleware::loginRedirects()）
  * - for()：ログインが完了したところ。2段階目が通ったとき、2段階目を省いたとき、パスキーで
  *   通ったとき。パスワードが合って2段階目へ進むときに呼ぶと、戻り先が消えてしまうので呼ばない
  */

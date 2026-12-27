@@ -152,7 +152,8 @@
 | クラス | 公開のメソッドと定数 |
 |---|---|
 | `CodeTable` | `get()`・`normalizeKey()`<br>ふつうはヘルパーから使う |
-| `FrameworkRoutes` | `codes()`・`ipBlocks()`・`accessRestriction()`・`basicAuth()`・`fileWatch()`・`seoSettings()`・`redirects()`・`operationLogs()`・`health()`<br>フレームワークの画面のルートを1行で書く。案件の `routes/admin.php` が呼ぶ。`health()`（死活監視の `/up`）だけは `bootstrap/app.php` が呼ぶ |
+| `FrameworkRoutes` | `codes()`・`ipBlocks()`・`accessRestriction()`・`basicAuth()`・`fileWatch()`・`seoSettings()`・`redirects()`・`operationLogs()`・`health()`・`admin()`<br>フレームワークの画面のルートを1行で書く。案件の `routes/admin.php` が呼ぶ。`health()`（死活監視の `/up`）と `admin()`（管理画面のルートのファイルを読む）は `bootstrap/app.php` が呼ぶ |
+| `FrameworkMiddleware` | `register()`・`loginRedirects()`<br>フレームワークのミドルウェアを足し、ログインの前後の移動先を決める。案件の `bootstrap/app.php` が呼ぶ |
 | `UploadFieldDefinitions` | `of()`・`find()`<br>ふつうは `AjaxFileUpload` と `upload_field()` が使う |
 | `UploadFilePath` | `directory()`・`isPrivate()`・`disk()`・`url()`・`path()`・`tmpUrl()`・`previewUrl()`、定数 `TMP_DIR`・`TMP_DISK`・`TMP_SESSION_KEY`・`TMP_SESSION_MAX`・`PUBLIC_DISK`・`PRIVATE_DISK`・`SAFE_FILENAME` |
 | `OperationRecorder` | `record()`・`loggableFields()` |
@@ -194,7 +195,8 @@
 | `IpBlocker` | `isBlocked()`・`countMiss()`・`block()`・`changeExpiry()`・`release()`・`deleteExpired()`・`normalizeRange()`・`rangeBounds()`・`coversProtected()` |
 | `CsvImportSettings`・`CsvImportResult`・`CsvImportRow`・`CsvColumnSet` | 取り込みの設定と結果 |
 | 検証のルール | `KatakanaRule`・`HiraganaRule`・`PhoneNumberRule`・`SameCountAsRule`・`UploadRequiredRule`・`SlugRule`・`NotReservedPathRule` |
-| ミドルウェア | `AjaxFormResponse`・`ApplyRedirects`・`NoIndexHeader`・`NormalizeInput`・`RejectBlockedIp`・`RestrictAdminAccess`・`RestrictSiteAccess`・`RunScheduleOnRequest`・`SecurityHeaders` |
+| ミドルウェア | `AjaxFormResponse`・`ApplyRedirects`・`NoIndexHeader`・`NormalizeInput`・`RejectBlockedIp`・`RestrictAdminAccess`・`RestrictSiteAccess`・`RunScheduleOnRequest`・`SecurityHeaders`<br>`FrameworkMiddleware::register()` と `FrameworkRoutes::admin()` が付ける |
+| フレームワークが登録する名前 | 回数の制限 `admin-screen`、認証のプロバイダー `eloquent-legacy`、モデルの短い名前 `redirect` |
 | コントローラー | `CodeTableController`・`IpBlockController`・`AccessRestrictionController`・`BasicAuthController`・`FileWatchController`・`SeoSettingsController`・`RedirectController`・`OperationLogController`・`HealthCheckController`（どれもルートは案件が `FrameworkRoutes` で書く）・`UploadedFileController`・`SitemapController`・`RobotsController` |
 
 ## 7. ヘルパー

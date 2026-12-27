@@ -11,8 +11,8 @@ use Symfony\Component\HttpFoundation\Response;
  * ブラウザに守り方を伝えるヘッダーを、全部の応答に付けるミドルウェア。
  *
  * ほかのサイトへの埋め込みを使った攻撃（クリックジャッキング）などを、ブラウザの側で防がせる。
- * エラーの画面やファイルのダウンロードにも付けるので、bootstrap/app.phpで、
- * 全体のミドルウェアに足している。
+ * エラーの画面やファイルのダウンロードにも付けるので、全体のミドルウェアに足している
+ * （Neobit\Core\Http\FrameworkMiddleware）。
  * ヘッダーの中身は、Laravelを通らない応答（入口の見張りと公開ディレクトリのファイル）とそろえるため、
  * Neobit\Core\Security\Gatekeeperの定数を使う。
  *

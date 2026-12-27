@@ -11,7 +11,7 @@ use Laravel\Passkeys\Passkey as PackagePasskey;
  *
  * パスキーのパッケージのモデルを継承し、持ち主の表し方だけを変えている。パッケージは
  * user_id列で1種類のユーザーを指すが、このモデルは2つの列で、どのモデルかを指す。
- * パッケージにこのモデルを使わせる設定は、AppServiceProviderで行っている。
+ * パッケージにこのモデルを使わせる設定は、NeobitServiceProviderで行っている。
  */
 class Passkey extends PackagePasskey
 {

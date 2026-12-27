@@ -94,7 +94,7 @@ Route::prefix('company')->name('company.')->group(function () {
 ```
 
 - `company.approved`（`EnsureCompanyIsApproved`）は、企業が承認済みかを、画面を開くたびに確かめます。運営が企業を止めると、ログイン中の担当者も次の操作でログアウトになります。
-- ログインしていないときの移動先は、`bootstrap/app.php` で、ルートの名前の頭（`company.`）から決めています。
+- ログインしていないときの移動先は、`bootstrap/app.php` の `FrameworkMiddleware::loginRedirects()` に、ルートの名前の頭（`company.`）ごとに書きます。
 
 ## 企業会員の画面
 
@@ -177,7 +177,7 @@ Route::prefix('company')->name('company.')->group(function () {
 | `resources/` | `views/company/`・`views/layouts/company.blade.php`・`views/admin/companies/`・`views/admin/company_users/`、`mail-templates/company_*.blade.php`、管理画面の左のメニュー（`admin/_menu.blade.php`）の「企業会員」 |
 | `routes/company.php`・`routes/admin.php` | 企業会員の画面と、管理画面の企業会員管理のルート |
 | `config/` | `auth.php` の `company` のガードとプロバイダー、`site_login.php` の `company_user` |
-| `bootstrap/app.php` | 移動先の `company.*` の行、`company.approved` の短い名前 |
+| `bootstrap/app.php` | `loginRedirects()` の `company.` の行、`company.approved` の短い名前 |
 | `database/` | 企業（`t_companies`）と担当者（`t_company_users`）のテーブルのマイグレーション、`CompanySeeder` と、`DatabaseSeeder` の呼び出し。招待のテーブル（`team_invitations`）は、共通のテーブルなので残す |
 | `tests/Feature/Company/` | 全部 |
 
@@ -214,7 +214,7 @@ Route::prefix('company')->name('company.')->group(function () {
 1. モデルに `LoginAccount`・`IsLoginAccount` を書く。種類の名前は、3で `enforceMorphMap()` に書く、モデルの短い名前になる。ガードやルートの頭を、種類の名前と違う名前にするときは、定数 `LOGIN_GUARD`・`LOGIN_ROUTE_PREFIX` を書く。
 2. `config/auth.php` に、種類の名前のガードとプロバイダーを足す。古い方式のパスワードを使うなら、`driver` を `eloquent-legacy` にする。
 3. `AppServiceProvider` の `enforceMorphMap()` と、`AppOperationLogModel` に足す。操作ログに氏名を出すなら、モデルに `OperationLogNamedModel`（`operationLogNames()`）を付ける。
-4. `bootstrap/app.php` の、ログインしていないときの移動先に足す。
+4. `bootstrap/app.php` の `FrameworkMiddleware::loginRedirects()` に、ログイン画面とログイン済みのときの移動先を足す。
 5. その種類だけの文面にしたいメールは、テンプレートを、種類の名前を頭に付けて用意する（`種類の名前_verification_code`・`_password_changed`・`_profile_changed`・`_invitation`）。用意しなければ、頭を付けない名前のテンプレートか、フレームワークの既定が使われる（[mail.md](mail.md)）。
 6. 古い方式のパスワードを使うなら、`config/neobit.php` の `auth.legacy_passwords` に、種類の名前のキーを足す。種類ごとのサイトの設定が要るなら、`config/site_login.php` に種類の名前のキーを足す。
 

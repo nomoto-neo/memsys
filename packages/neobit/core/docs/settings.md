@@ -71,9 +71,9 @@ MAIL_FROM_NAME="${SITE_NAME}"
 
 管理画面の頭の URL は、`config/neobit.php` の `route.admin_path` で決めます。既定は `app/admin`（`/app/admin/login` など）です。`/admin` は URL を順に叩く攻撃で真っ先に狙われるので、既定でも `/admin` には置きません。
 
-- `bootstrap/app.php` は、管理画面のルートのファイルを `->prefix(config('neobit.route.admin_path'))` で読みます。ルートの名前（`admin.*`）は URL に関係なく同じなので、画面とコントローラーは直しません。
+- 管理画面のルートのファイルを読む `FrameworkRoutes::admin()` が、この設定を頭の URL に使います。ルートの名前（`admin.*`）は URL に関係なく同じなので、画面とコントローラーは直しません。
 - サイトのアクセス制限（[access-restriction.md](access-restriction.md)）は、`route.admin_path` の下をいつも制限の外にします。`bootstrap/app.php` に書く必要はありません。
-- **robots.txt には書きません**。robots.txt は誰でも読めるので、隠した URL を教えることになるためです。管理画面のルートのグループには `NoIndexHeader` を付け、全部の応答に `X-Robots-Tag: noindex, nofollow` を付けて、検索に出ないようにします。
+- **robots.txt には書きません**。robots.txt は誰でも読めるので、隠した URL を教えることになるためです。`FrameworkRoutes::admin()` が `NoIndexHeader` を付け、全部の応答に `X-Robots-Tag: noindex, nofollow` を付けて、検索に出ないようにします。
 - **URL を変えたときは、前の URL から新しい URL へ転送しないでください**。転送すると、新しい URL を教えることになるためです。
 - **変えたら合わせて直すもの**：ベーシック認証の Apache の決まり。サーバーで `php artisan neobit:basic-auth` を実行し、出力を組み込み直します（[basic-auth.md](basic-auth.md)）。
 - Laravel を公開ディレクトリの外に置けないサーバー（[security.md](security.md)）では、本体を置く `app/system/` の下を 404 にしています。`route.admin_path` を `app/system` やその下にしないでください。管理画面も 404 になります。
@@ -124,7 +124,7 @@ Apache の設定を変えられないときは、`.env` にプロキシの IP �
 TRUSTED_PROXIES=10.0.0.5,10.0.0.6
 ```
 
-- ここに書いたプロキシから届いたヘッダーだけを、訪問者の IP アドレスとして使います（`AppServiceProvider`）。`https` かどうかやホスト名も、同じプロキシのヘッダーから取ります。
+- ここに書いたプロキシから届いたヘッダーだけを、訪問者の IP アドレスとして使います（`NeobitServiceProvider`）。`https` かどうかやホスト名も、同じプロキシのヘッダーから取ります。
 - **プロキシを置いたのに書かないと**、全員の IP アドレスがプロキシのものになります。ログインの試行制限が1人の失敗で全員に効く、回数の制限が全員で共有される、操作ログやエラーの通知の IP アドレスが全部同じになる、といったことが起きます。
 - **プロキシの IP アドレスだけを、正確に書きます**。ここに書いた IP アドレスから接続した人は、IP アドレスを偽れるようになります。このヘッダーは送る側が自由に書けるためです。偽れると、試行制限を逃れたり、接続元の IP アドレスの制限をすり抜けたりできます。広い範囲や、プロキシではない機器の IP アドレスは書きません。プロキシを置いていなければ、空のままにします。
 - 訪問者の側がプロキシや VPN を通してきたときは、そのプロキシの IP アドレスが残ります。本当の IP アドレスは、こちらからは分かりません。
@@ -134,7 +134,7 @@ TRUSTED_PROXIES=10.0.0.5,10.0.0.6
 
 **ファイル**：`packages/neobit/core/src/Http/Middleware/SecurityHeaders.php`（冒頭のコメント）、ヘッダーの中身は `src/Security/Gatekeeper.php` の `SECURITY_HEADERS`・`HSTS`
 
-ブラウザに守り方を伝えるヘッダーを、全部の応答に付けます。`bootstrap/app.php` で全体のミドルウェアに足しているので、コントローラーと画面に書くものはありません。Laravel を通らない応答（入口の見張りが止めた 404・503 と、公開ディレクトリの HTML と古い PHP。[public-files.md](public-files.md)）にも、同じものを付けます。
+ブラウザに守り方を伝えるヘッダーを、全部の応答に付けます。`FrameworkMiddleware::register()`（[structure.md](structure.md) の「フレームワークのミドルウェア」）が全体のミドルウェアに足すので、コントローラーと画面に書くものはありません。Laravel を通らない応答（入口の見張りが止めた 404・503 と、公開ディレクトリの HTML と古い PHP。[public-files.md](public-files.md)）にも、同じものを付けます。
 
 | ヘッダー | 値 | 働き |
 |---|---|---|

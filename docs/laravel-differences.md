@@ -14,7 +14,7 @@ Laravel には慣れていて、memsys を初めて触るエンジニア向け�
 | ★ `public/` の HTML・PHP | Apache がそのまま返す | `.htaccess` で `index.php` に回し、見張りの後に `PublicFiles::serve()` が Laravel を起動せずに返す。`build/manifest.json` は404にする | `public-files.md` |
 | URL の末尾の `/` | `.htaccess` で外す | ミドルウェアの `ApplyRedirects` が外す | `redirect.md` |
 | 死活監視の `/up` | `withRouting()` の `health: '/up'`（Blade の画面） | `then:` の中の `FrameworkRoutes::health('/up')`（テキストの `up`）。Laravel の画面は `view:cache` で作られず、apache が画面の置き場所に書けないサーバーではエラーになるため | `structure.md` |
-| ★ 全体のミドルウェア | ほぼ空 | `RejectBlockedIp`・`RunScheduleOnRequest`・`SecurityHeaders`・`RestrictSiteAccess`・`ApplyRedirects` を足している。404・405 になるアクセスを続けると、開発中でも自分の IP アドレスが自動で止められる | `bootstrap/app.php`・`ip-block.md` |
+| ★ 全体のミドルウェア | ほぼ空 | `RejectBlockedIp`・`RunScheduleOnRequest`・`SecurityHeaders`・`RestrictSiteAccess`・`ApplyRedirects` を、`FrameworkMiddleware::register()` の1行で足している。404・405 になるアクセスを続けると、開発中でも自分の IP アドレスが自動で止められる | `structure.md`・`ip-block.md` |
 | ★ 入力の値 | 送られたまま | `NormalizeInput` が検証の前に全角と半角をそろえる。そろえない項目は、モデルの `RAW_INPUT_FIELDS` に書く | `form.md` |
 | CSRF | 全部の POST で確かめる | `mail/unsubscribe` だけは確かめない。メールソフトの「登録解除」からトークンの無い POST が届くため。URL の署名で確かめる | `bootstrap/app.php`・`queue.md` |
 
@@ -22,7 +22,7 @@ Laravel には慣れていて、memsys を初めて触るエンジニア向け�
 
 | 項目 | Laravel 標準 | memsys | 詳しくは |
 |---|---|---|---|
-| ファイル | `web.php` | `web.php`（訪問者と個人会員）・`company.php`（企業会員）・`admin.php`（管理画面）・`pages.php`（固定ページ）。頭の URL・名前・ミドルウェアは `bootstrap/app.php` の `then:` が付ける | `structure.md` |
+| ファイル | `web.php` | `web.php`（訪問者と個人会員）・`company.php`（企業会員）・`admin.php`（管理画面）・`pages.php`（固定ページ）。頭の URL・名前・ミドルウェアは `bootstrap/app.php` の `then:` が付ける。管理画面の分は `FrameworkRoutes::admin()` にまとまっている | `structure.md` |
 | ★ 当たらない URL | 404 | `pages.php` が最後に全部を受け、固定ページを探す。新しいルートは `pages.php` より前に読むファイルに書く | `structure.md` |
 | ★ 管理画面の URL | 決まりは無い | `/app/admin`。設定の `neobit.route.admin_path` で変わるので、URL を直に書かず `route()` を使う。許した IP アドレスのほかには、ログイン画面も含めて404を返す | `settings.md`・`access-restriction.md` |
 | フレームワークの画面 | ― | IP ブロック・リダイレクトなどの管理画面は、`admin.php` で `FrameworkRoutes::ipBlocks()` などを1行ずつ呼んで登録する | `structure.md` |
@@ -47,7 +47,7 @@ Laravel には慣れていて、memsys を初めて触るエンジニア向け�
 | ★ コントローラーの作り | リソースコントローラーに自由に書く | トレイトの `FormFlow`・`SearchableList` などに乗せ、決まった並び順のブロックで書く。保存する値は `saveValues()` と `$saveFieldNames` で決める | `overview.md`・`form.md` |
 | 確認画面 | 無い | 入力・確認・保存の流れが付いている。`$input` には送る項目だけを入れ、確認画面の hidden は `_confirm_hidden` が `$input` から作る | `form.md` |
 | ★ 編集のフォーム | ― | hidden の `__form_hash` が要る。書き忘れると、更新が全部断られる | `form.md`・`docs/form-hash-spec.md` |
-| 検証のエラーの文言 | 「〇〇は必須です」（項目の名前入り） | 「この項目は〜」。エラーを欄のすぐ下に出すので、`attributes` の対応表は持たない | `rules.md` |
+| 検証のエラーの文言 | 「〇〇は必須です」（項目の名前入り） | 「この項目は〜」。エラーを欄のすぐ下に出すので、`attributes` の対応表は持たない。日本語の文言はフレームワークが持ち、`lang/ja/validation.php` には変えるものだけを書く | `rules.md` |
 | 選択肢 | 各自で書く | `code_table()`・`code_label()` を使う。列挙型・`code/*.csv`・DB のどれから作っても同じ。選んだ値かの判定は `is_match()` | `code-table.md` |
 
 ## DB とモデル
@@ -66,8 +66,9 @@ Laravel には慣れていて、memsys を初めて触るエンジニア向け�
 |---|---|---|---|
 | 仕組み | Breeze・Fortify など | 使わない。コントローラーとフレームワークのトレイトで組んでいる | `login.md` |
 | ガード | `web` | `web`（個人会員）・`admin`（スタッフ）・`company`（企業会員）。ログインしていないときの飛び先は、ルートの名前で分ける | `member-types.md`・`bootstrap/app.php` |
+| ログインの記録・信頼するプロキシ | `AppServiceProvider` や `bootstrap/app.php` に書く | どの案件でも同じなので、フレームワークの `NeobitServiceProvider` が行う。`AppServiceProvider` には、サイトで決めるものだけを書く | `structure.md` |
 | ★ パスワードの再設定 | `password_reset_tokens` のトークンを URL で送る | メールで確認コードを送り、コードと新しいパスワードを入れてもらう。テーブルはあるが使っていない | `login.md` |
-| パスキー | ― | `laravel/passkeys` を使う。パッケージのルートは1つのガードだけが前提なので止めて、自前のルートにしている | `two-factor.md` |
+| パスキー | ― | `laravel/passkeys` を使う。パッケージのルートは1つのガードだけが前提なので、フレームワークが止めて、自前のルートにしている | `two-factor.md` |
 | 2段階目 | ― | パスワードを通った後の中間の状態は、ミドルウェアではなくセッションで判定する | `two-factor.md` |
 | 古いパスワード | ― | 既存のシステムから移したパスワードは、`LegacyPasswordUserProvider` が次のログインで今の方式に置き換える | `legacy-password.md` |
 

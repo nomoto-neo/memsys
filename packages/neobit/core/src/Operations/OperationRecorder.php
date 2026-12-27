@@ -31,7 +31,7 @@ use Neobit\Core\Models\OperationLog;
  * ■ 記録するところ
  * - 登録・更新・削除      FormFlowのsaveData()・deleteData()。訪問者のお問い合わせも残す。
  *                         CSV取り込みの1件ずつは記録しない
- * - ログイン・ログアウト  AppServiceProviderが、Laravelのログイン・ログアウトのイベントで記録する
+ * - ログイン・ログアウト  NeobitServiceProviderが、Laravelのログイン・ログアウトのイベントで記録する
  * - ログインの失敗        ログインのコントローラーが、試行制限の回数を足すところで記録する。
  *                         誰の失敗か分からないときは、対象にログインの種類を残す
  * - 詳細の閲覧            個人情報を持つコーナーの詳細画面（会員・スタッフ・企業会員）

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Neobit\Core\Http\Middleware\RestrictAdminAccess;
 use Neobit\Core\Routing\FrameworkRoutes;
 use Tests\TestCase;
 
@@ -46,7 +47,7 @@ class RouteFilesTest extends TestCase
         $admin = Route::getRoutes()->getByName('admin.login');
         $this->assertSame(config('neobit.route.admin_path').'/login', $admin->uri());
         $this->assertContains('web', $admin->gatherMiddleware());
-        $this->assertContains('admin.ip', $admin->gatherMiddleware());
+        $this->assertContains(RestrictAdminAccess::class, $admin->gatherMiddleware());
 
         $this->assertContains('web', Route::getRoutes()->getByName('pages.show')->gatherMiddleware());
     }

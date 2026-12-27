@@ -25,7 +25,7 @@
 | 操作 | 記録するところ | コーナーに書くもの |
 |---|---|---|
 | 登録・更新・削除 | `FormFlow` の `saveData()`・`deleteData()` | 無い（別の名前で残すときだけ `operationLogActionType()`） |
-| ログイン・ログアウト | `AppServiceProvider`（Laravel のログイン・ログアウトのイベント） | 無い |
+| ログイン・ログアウト | フレームワークの `NeobitServiceProvider`（Laravel のログイン・ログアウトのイベント） | 無い |
 | ログインの失敗 | ログインのコントローラー（試行制限の回数を足すところ） | 無い |
 | パスワードの変更 | `PasswordChange::resetAndNotify()` | 無い |
 | パスキーの登録・削除 | `PasskeyManagement` | 無い |

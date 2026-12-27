@@ -20,7 +20,7 @@ use Symfony\Component\HttpFoundation\Response;
  * （neobit::maintenance）を503で返す。503にするのは、一時的に止めていることを
  * 検索エンジンに伝えて、登録を消されないようにするため。
  * 画面はDBもセッションも使わない1枚のHTMLなので、DBを止めている間も出せる。
- * ルートが無いURLでも同じ画面を出すので、bootstrap/app.phpで、全体のミドルウェアに足している。
+ * ルートが無いURLでも同じ画面を出すので、全体のミドルウェアに足している（Neobit\Core\Http\FrameworkMiddleware）。
  *
  * 制限の間も通すパスは、アプリが設定のneobit.security.maintenance_open_pathsに書く。管理画面（設定のneobit.route.admin_pathの下）と、
  * アップロードしたファイル（uploads/*）は、書かなくてもいつも通す。管理画面には管理画面の制限（RestrictAdminAccess）だけを掛けるためと、

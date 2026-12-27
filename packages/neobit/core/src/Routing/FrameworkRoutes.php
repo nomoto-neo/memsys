@@ -14,6 +14,8 @@ use Neobit\Core\Http\Controllers\IpBlockController;
 use Neobit\Core\Http\Controllers\OperationLogController;
 use Neobit\Core\Http\Controllers\RedirectController;
 use Neobit\Core\Http\Controllers\SeoSettingsController;
+use Neobit\Core\Http\Middleware\NoIndexHeader;
+use Neobit\Core\Http\Middleware\RestrictAdminAccess;
 
 /**
  * フレームワークの画面のルートを、1行で書くためのクラス。フレームワークの側でURLを足しても、案件のルートを直さなくて済むようにするため。
@@ -21,7 +23,7 @@ use Neobit\Core\Http\Controllers\SeoSettingsController;
  * 機能を使うかどうかは案件ごとに決めるので、パッケージの側では読み込まない。案件が、管理者だけが入れるグループの中で、
  * 使う画面のメソッドをURLを渡して呼ぶ。名前の頭は渡したURLから作る（/redirectsならredirects.）。
  * コントローラーは、呼ばれたルートの名前から、組になるほかの名前を作る。
- * 死活監視のhealth()だけは、管理画面ではないので、bootstrap/app.phpでどのグループにも入れずに呼ぶ。
+ * 死活監視のhealth()と、管理画面のルートのファイルを読むadmin()は、bootstrap/app.phpでどのグループにも入れずに呼ぶ。
  */
 class FrameworkRoutes
 {
@@ -33,6 +35,19 @@ class FrameworkRoutes
     {
         Route::get($url, HealthCheckController::class);
         PreventRequestsDuringMaintenance::except($url);
+    }
+
+    /**
+     * 管理画面のルートのファイルを読む。URLの頭（設定のneobit.route.admin_path）・名前の頭のadmin.・
+     * 接続元のIPアドレスの制限・検索に出さないヘッダーを、まとめて付ける。付け忘れると守りが外れるので、案件に並べさせない。
+     * 管理画面のルートのファイルを分けたときは、ファイルごとに呼ぶ。
+     */
+    public static function admin(string $file): void
+    {
+        Route::middleware(['web', RestrictAdminAccess::class, NoIndexHeader::class])
+            ->prefix(config('neobit.route.admin_path'))
+            ->name('admin.')
+            ->group($file);
     }
 
     /** 項目見出し一覧（DBで管理するコード表 code_tables の編集） */

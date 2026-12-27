@@ -30,14 +30,15 @@ Laravel の標準の構成に、次のものを足しています。ディレク
 |---|---|---|---|---|---|
 | 1 | `routes/web.php` | 訪問者と個人会員 | — | — | `web` |
 | 2 | `routes/company.php` | 企業会員 | `/company` | `company.` | `web` |
-| 3 | `routes/admin.php` | 管理画面 | 設定の `route.admin_path` | `admin.` | `web`・`admin.ip`（管理画面の IP アドレスの制限）・noindex のヘッダー |
+| 3 | `routes/admin.php` | 管理画面 | 設定の `route.admin_path` | `admin.` | `web`・`RestrictAdminAccess`（管理画面の IP アドレスの制限）・`NoIndexHeader`（検索に出さないヘッダー） |
 | 4 | `routes/pages.php` | 固定ページ | — | — | `web` |
 
 - 固定ページ（`/{slug}`）は、`/` を含む URL も受けます。ほかの画面より先に当たらないよう、最後に読みます。
 - 同じファイルの中でも、`/news/csv` のような固定の URL は、`/news/{news}` のような値を受ける URL より前に書きます。後ろに書くと、`csv` が id として扱われます。
 - 管理画面の URL の頭は、設定で変えられます（[settings.md](settings.md) の「管理画面の URL」）。ルート名は変わらないので、画面とコントローラーは `route('admin.news.index')` のようにルート名で書きます。
-- ログインしていないときの移動先は、ルート名の頭で決まります（`admin.*` は管理画面のログイン、`company.*` は企業会員のログイン、ほかは個人会員のログイン）。
-- ルートのファイルを分けて足すときは、`bootstrap/app.php` で、同じ種類の画面のファイルと同じ頭とミドルウェアを付けます。付け忘れると、管理画面なら IP アドレスの制限が掛からず、企業会員ならログインしていないときに個人会員のログインへ移ります。
+- ログインしていないときの移動先は、ルート名の頭で決まります。組み合わせは `FrameworkMiddleware::loginRedirects()` に書きます。見本のサイトの組み合わせです（`admin.*` は管理画面のログイン、`company.*` は企業会員のログイン、ほかは個人会員のログイン）。
+- 管理画面のファイルは、`bootstrap/app.php` の `then:` の中で `FrameworkRoutes::admin(base_path('routes/admin.php'));` と読みます。表の URL の頭・ルート名の頭・ミドルウェアを、まとめて付けます。
+- ルートのファイルを分けて足すときは、同じ種類の画面のファイルと同じ読み方をします。管理画面なら `FrameworkRoutes::admin()` で読みます。`Route::middleware('web')` で読むと、IP アドレスの制限が掛かりません。企業会員の頭を付け忘れると、ログインしていないときに個人会員のログインへ移ります。
 - 死活監視の `/up` は、Laravel の `withRouting()` の `health: '/up'` ではなく、`bootstrap/app.php` の `then:` の中で `FrameworkRoutes::health('/up');` と書きます。どのグループにも入れません。
 
     | 項目 | 中身 |
@@ -55,6 +56,30 @@ Laravel の標準の構成に、次のものを足しています。ディレク
 - サイトマップ（`/sitemap.xml`）と `robots.txt`（[seo.md](seo.md)）
 
 公開ディレクトリに実在する HTML と古い PHP は、ルートより先に、入口の `public/index.php` が Laravel を起動せずに返します（[public-files.md](public-files.md)）。
+
+## フレームワークのミドルウェア
+
+`bootstrap/app.php` の `withMiddleware()` で、次の1行を呼びます。
+
+```php
+->withMiddleware(function (Middleware $middleware) {
+    FrameworkMiddleware::register($middleware);
+```
+
+次のミドルウェアが、この順で掛かります。順番に意味があるので、案件では並べません。
+
+| 掛かる範囲 | ミドルウェア | 働き |
+|---|---|---|
+| 全部の URL | `RejectBlockedIp` | 止めている IP アドレスに 404 を返す（[ip-block.md](ip-block.md)） |
+| 全部の URL | `RunScheduleOnRequest` | cron の動かないサーバーで、予定を動かす（[scheduler.md](scheduler.md)） |
+| 全部の URL | `SecurityHeaders` | 守り方を伝えるヘッダーを付ける（[settings.md](settings.md)） |
+| 全部の URL | `RestrictSiteAccess` | メンテナンス中の画面を出す（[access-restriction.md](access-restriction.md)） |
+| 全部の URL | `ApplyRedirects` | 古い URL を移す。末尾の「/」を外す（[redirect.md](redirect.md)） |
+| `web` のグループ | `AjaxFormResponse` | 画面を読み直さずに送るフォームへの返事を、JSON に読み替える（[form.md](form.md)） |
+| `web` のグループ | `NormalizeInput` | 入力の全角と半角をそろえる（[form.md](form.md)） |
+
+- 案件のミドルウェアは、この後ろに `$middleware->append()` や `$middleware->web(append: …)` で足します。
+- 短い名前（`$middleware->alias([...])`）は、1回の呼び出しにまとめて書きます。Laravel の `alias()` は、呼ぶたびに前の登録を捨てるためです。
 
 ## 管理画面のルートのグループ
 

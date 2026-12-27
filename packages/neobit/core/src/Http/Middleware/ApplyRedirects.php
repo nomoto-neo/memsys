@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
  * 管理画面の「リダイレクト」で登録した古いURLを、新しいURLへ移すミドルウェア。当て方はNeobit\Core\Seo\RedirectResolver。
  * 登録に当たらず、URLの末尾が/なら、/を外したURLへ301で移す。
  *
- * ルートの無い古いURL（今は404になるもの）にも当てるので、bootstrap/app.phpで、全体のミドルウェアに足す。
+ * ルートの無い古いURL（今は404になるもの）にも当てるので、全体のミドルウェアに足す（Neobit\Core\Http\FrameworkMiddleware）。
  * 末尾の/を外す働きは、Laravelの決まりではpublic/.htaccessが持つ。そこで外すと、末尾が/の古いURLを
  * 登録しても当たらないので、.htaccessからは消してここで受け持つ。
  * 移すのはGETとHEADだけ。フォームの送信を移すと、送った中身が消えるため。

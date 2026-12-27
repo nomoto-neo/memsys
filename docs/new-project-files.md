@@ -14,7 +14,7 @@
 | `app/Providers/AppServiceProvider.php` | モデルの短い名前の一覧（`enforceMorphMap()`）。載っていないモデルを使うと例外になる |
 | `app/Policies/` | 1件ごとの権限、非公開のファイルを見てよいか |
 | `app/Rules/` | そのサイトだけの検証（電話番号など） |
-| `lang/ja/validation.php` | ほかの項目と比べるルールを使ったときだけ、`custom` に文言を足す |
+| `lang/ja/validation.php` | フレームワークの日本語の文言から変えるものだけを書く。ほかの項目と比べるルールを使ったときは、`custom` に文言を足す |
 | `routes/console.php`・`app/Console/Commands/` | 定期的な処理を足すとき |
 
 ## 2. プロジェクトの最初に1回だけ触るもの
@@ -30,7 +30,7 @@
 | `config/neobit.php` の `auth` の節 | 既存のシステムから会員を移すサイトでは、古い方式のパスワードの種類（`legacy_passwords`）。新しく始めるサイトは、書かない |
 | `config/site_login.php` | 企業会員のあるサイトでは、申請の通知の宛先（中身は `.env`）。既存のシステムから企業を移すサイトでは、初回のログインで照合する列（`identity_check_column`） |
 | `config/site_contact.php`・`config/services.php` | お問い合わせの宛先、Turnstile の鍵（中身は `.env`） |
-| `bootstrap/app.php` | ログインしていないときの移動先のルート名、ミドルウェアの短い名前 |
+| `bootstrap/app.php` | `FrameworkMiddleware::loginRedirects()` に渡すルート名、ミドルウェアの短い名前 |
 | `composer.json`・`package.json` | プロジェクトの名前。`composer.json` の `post-update-cmd` の `neobit:publish` は残す（フレームワークを更新したときに、設定の見本とメールのテンプレートの変更を取り込むため。利用ガイドの settings.md） |
 | `public/favicon.ico` | サイトのファビコン。見本のサイトのものは、紺の角丸に白の「N」のダミー |
 | `neobit-publish.json` | 書き換えない。見本のサイトから写したまま使う。`neobit:publish` が、写したファイルに手を入れたかどうかを判断する記録 |

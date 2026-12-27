@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Hash;
  * 会員のパスワードの照合。既存のシステムから移した会員の、古い方式のパスワードを受け付け、
  * 通ったときに今の方式へ置き換える。それ以外は、Laravelの標準の照合と同じ。
  * config/auth.phpの会員のプロバイダーで、driverをeloquent-legacyにして使う
- * （登録はAppServiceProvider）。
+ * （名前の登録はNeobitServiceProvider）。
  *
  * ■ 移すとき
  * 既存のシステムのハッシュ値（MD5など）を、wrap()で今の方式（bcrypt）でもう一度ハッシュ値にして、

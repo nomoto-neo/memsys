@@ -13,8 +13,8 @@ use Throwable;
  * config('neobit.schedule.cron_enabled')がfalseのときだけ、Neobit\Core\Operations\RequestSchedulerを呼ぶ。
  *
  * 予定は、応答を返した後（terminate）に動かす。PHP-FPMでは、応答を送り終えてから動くので、
- * アクセスした人を待たせない。どのURLへのアクセスでも動くよう、bootstrap/app.phpで全体の
- * ミドルウェアに足す。
+ * アクセスした人を待たせない。どのURLへのアクセスでも動くよう、全体のミドルウェアに足す
+ * （Neobit\Core\Http\FrameworkMiddleware）。
  */
 class RunScheduleOnRequest
 {

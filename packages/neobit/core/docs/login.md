@@ -28,7 +28,15 @@
 
 企業会員の `company.approved` は、運営が承認済みの企業の担当者だけを通します。申請中・停止の企業の担当者は、ログイン画面へ戻します（[member-types.md](member-types.md)）。
 
-未ログインのときの行き先・ログイン済みでゲスト専用画面に来たときの行き先は、`bootstrap/app.php` でルート名（`admin.*`・`company.*` かどうか）から振り分けています。
+未ログインのときの行き先・ログイン済みでゲスト専用画面に来たときの行き先は、ルート名の頭から振り分けます。組み合わせは、`bootstrap/app.php` で `FrameworkMiddleware::loginRedirects()` に渡します。開こうとした画面の URL は、ここで覚えておき、ログインの後でそこへ戻します（`LoginRedirect`）。
+
+```php
+// ルート名の頭 => [ログイン画面, ログイン済みのときの移動先]。どれにも当たらなければ default
+FrameworkMiddleware::loginRedirects($middleware, [
+    'admin.' => ['admin.login', 'admin.dashboard'],
+    'company.' => ['company.login', 'company.mypage'],
+], default: ['login', 'mypage']);
+```
 
 ログインするモデルは、共通の型 `LoginAccount` を実装します。認証の共通部品は、相手を `Member` や `Staff` の名指しではなく、この型で受け取ります。個人会員と企業会員は、同じ共通部品を、会員のモデルを渡して使い分けます。名前の決まり、モデル・コントローラーに書くもの、企業会員だけの仕組み、会員の種類の足し方・外し方は、[member-types.md](member-types.md)にまとめてあります。
 

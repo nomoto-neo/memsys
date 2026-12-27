@@ -16,8 +16,8 @@ use Neobit\Core\Routing\FrameworkRoutes;
 
 /**
  * 管理画面のルート。会員用の"web"ガードとは別の"admin"ガードで保護する。
- * URLの頭（設定のneobit.route.admin_path）と名前の頭のadmin.、接続元のIPアドレスの制限（admin.ip）は、
- * bootstrap/app.phpが付ける。
+ * URLの頭（設定のneobit.route.admin_path）と名前の頭のadmin.、接続元のIPアドレスの制限は、
+ * bootstrap/app.phpのFrameworkRoutes::admin()が付ける。
  */
 Route::middleware('guest:admin')->group(function () {
     // 未ログイン状態はログイン画面（ログイン試行のthrottle制御はコントローラー側で行う）

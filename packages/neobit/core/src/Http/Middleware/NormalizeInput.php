@@ -16,7 +16,7 @@ use Neobit\Core\Crud\InputNormalizer;
  * 定数RAW_INPUT_FIELDSを書く。
  *
  * そのリクエストを受け持つコントローラーの定数を見るので、ルートが決まった後に通す。
- * bootstrap/app.phpで、画面のルートのグループ（web）に足している。
+ * 画面のルートのグループ（web）に足している（Neobit\Core\Http\FrameworkMiddleware）。
  */
 class NormalizeInput extends TransformsRequest
 {

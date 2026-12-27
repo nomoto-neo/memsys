@@ -132,6 +132,7 @@ private const PASSKEY_VIEW = 'mypage.passkeys';                // 一覧画面�
 | `PasskeyLogin` | `passkeyLoginOptions()`（GET）・`passkeyLogin()`（POST） | `login.passkey.options`・`login.passkey`（管理は `admin.` を付ける。ゲスト用のグループに入れ、`throttle` を付ける） |
 | `PasskeyManagement` | `passkeyIndex()`（GET）・`passkeySendCode()`（POST。メールの方式だけ。`throttle` を付ける）・`passkeyConfirm()`（POST）・`passkeyRegistrationOptions()`（GET）・`passkeyStore()`（POST）・`passkeyDestroy()`（DELETE） | `PASSKEY_ROUTE` と、その後ろに `.code`・`.confirm`・`.options`・`.store`・`.destroy` |
 
+- パスキーのパッケージ（`laravel/passkeys`）が持つルートは、1つのガードだけを前提にしているので、フレームワークが止めています。使う URL は、上のルートだけです。
 - 一覧画面のビューは、`@push('head-extra')` で CSRF の `<meta>` と、CDN の `@simplewebauthn/browser`・`passkeys.js` を読み込み（[blade.md](blade.md) の「フレームワークの JS・CSS」）、`@include('neobit::_passkeys')` するだけにします。
 - 本人確認の失敗は、ログインの2段階目と同じカウンターで数えます（`TwoFactorChallenge::throttle()`）。
 - 認証アプリの方式の人は、認証アプリを登録してある間だけパスキーを持てます。未登録の間は、登録に進めません。
