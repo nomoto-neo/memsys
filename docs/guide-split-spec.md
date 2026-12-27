@@ -138,4 +138,4 @@
 
 - 計画書の段階6の残り：`docs/new-project-files.md` の調べ直し、上書きの方法と `vendor:publish` のタグをガイドにまとめること
 - 分けた後に、ディレクトリとルートの全体（`structure.md`）を「はじめに」へ足した
-- 版を出す手順（`tools/release-core.sh`）を、ガイドの `deploy.md` か入口に案内する
+- 版を出す手順は memsys だけのものなので、ガイドではなく `docs/release-core-spec.md` に書いた

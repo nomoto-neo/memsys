@@ -2,7 +2,7 @@
 
 ネオビットフレームワーク（`packages/neobit/core/`）を、見本のサイト（memsys）から切り離して配れる形にするための計画。作業の途中で経緯を忘れても、ここを読めば続きから始められるように書く。
 
-作業のブランチは `packaging`。段階が1つ済むたびに、この文書の「状態」の列を書き換える。
+作業のブランチは `main`。2026-12-27 に `packaging` を入れた。段階が1つ済むたびに、この文書の「状態」の列を書き換える。
 
 ## 目指す形
 
@@ -551,7 +551,7 @@ WordPress のプラグインなどを、お客さんが今までどおり画面�
 | memsys | フレームワークと見本のサイトの両方。`packages/neobit/core/` も git で管理する | 開発する人 |
 | 配る用のリポジトリ（新規） | `packages/neobit/core/` の中身だけ。版のタグを付けて配る | 誰も直さない。memsys からの書き出しだけを受け取る |
 
-- 版を出すときに、`git subtree split` で `packages/neobit/core/` の履歴だけを取り出して、配る用のリポジトリへ送る。流れは memsys から配る用への一方向
+- 版を出すときに、`packages/neobit/core/` の中身を1つの版につき1つのコミットにして、配る用のリポジトリへ送る。流れは memsys から配る用への一方向。手順は `docs/release-core-spec.md`
 - 各案件は、`composer.json` に配る用のリポジトリの場所と版を書いて取り込む。案件に `packages/` は無く、フレームワークは `vendor/neobit/core/` に入る
 - git submodule にはしない。フレームワークと見本のサイトを、1つのコミットで直せなくなるため
 - 配る用のリポジトリは直接直さない。案件で見つかった不具合も、memsys に持ち帰って直す
@@ -590,8 +590,8 @@ WordPress のプラグインなどを、お客さんが今までどおり画面�
 
 1. この段階の文書を済ませる
 2. 新しい Laravel のプロジェクトに、パッケージだけを入れて動くかを確かめる（段階5の残り）。2026-12-27 に確かめた。結果と、`v1.0.0` の前に直すものの一覧は `docs/core-trial-spec.md` にある。一覧の8件は同じ日に直し、利用ガイドの `install.md` だけで組み込めることを確かめた（`docs/core-install-spec.md`）
-3. `packaging` を `main` に入れる
-4. 版を出す手順（`tools/release-core.sh`）を作る
+3. `packaging` を `main` に入れる。2026-12-27 に済み
+4. 版を出す手順（`tools/release-core.sh`）を作る。2026-12-27 に済み（`docs/release-core-spec.md`）
 5. `v1.0.0` を出す
 
 ## 段階ごとの進め方

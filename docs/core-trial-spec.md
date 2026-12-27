@@ -139,4 +139,4 @@
 ## H. 今後の改善提案
 
 1. D のファイルを元に、案件の雛形を作る
-2. 版を出す手順（`tools/release-core.sh`）を作る
+2. 版を出す手順（`tools/release-core.sh`）を作る。2026-12-27 に済み（`docs/release-core-spec.md`）
