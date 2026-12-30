@@ -88,7 +88,7 @@ RewriteRule ^$ wordpress.php [L]
 - 回すのは、ここに書いた URL だけです。知らない URL は Laravel が受けます（固定ページ・リダイレクト・404）。
 - コーナーは、記事・一覧・2ページ目・月別・`/feed/` が全部その頭の名前の下に入るよう、WordPress のパーマリンクを決めます。投稿の記事は「設定」→「パーマリンク」のカスタム構造で、カスタム投稿タイプは登録するときの `rewrite` の `slug` で決まります。
 - 最上位（`/`）に `p`・`page_id`・`post_type`・`preview`・`s` の問い合わせが付いたものも WordPress に回します。下書きのプレビュー（`/?post_type=news&p=123&preview=true`）・短い URL・検索は、パーマリンクを決めていても最上位で呼ばれるためです。Laravel の側では、最上位でこれらの名前を使いません（検索を作るときは `/search?q=` のように別の URL にします）。
-- 共通のヘッダー・フッターは、Laravel のレイアウトと WordPress のテーマの両方に持ちます。
+- 共通のヘッダー・フッターは、Laravel の共通の部品（`_common_header`・`_common_footer`）と WordPress のテーマの両方に持ちます。
 
 ## 設定
 

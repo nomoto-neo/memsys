@@ -1,6 +1,6 @@
 {{--
     ログインの2段階目の画面の中身。個人会員・企業会員・管理画面で同じものを使う。
-    各ログインの2段階目のビュー（auth/login-verify など）が、レイアウトの中で@includeする。
+    各ログインの2段階目のビュー（auth/login-verify など）が、本文の中で@includeする。
     入口はNeobit\Core\Auth\TwoFactorLoginトレイト。使い方は利用ガイドのtwo-factor.md。
 
     渡される変数：

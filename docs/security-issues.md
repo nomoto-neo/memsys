@@ -34,10 +34,10 @@
 
 ### 2. 外部から読み込むファイルの改ざん対策（SRI）
 
-- **今の状態**：Bootstrap と jQuery を CDN（`cdn.jsdelivr.net`）から読んでいます。中身が正しいかを確かめる指定（`integrity` 属性）は付けていません（`layouts/app.blade.php`・`layouts/admin.blade.php`）。
+- **今の状態**：Bootstrap と jQuery を CDN（`cdn.jsdelivr.net`）から読んでいます。中身が正しいかを確かめる指定（`integrity` 属性）は付けていません（訪問者の側の共通の `<head>` と `layouts/admin.blade.php`）。
 - **なぜ要るか**：CDN の側のファイルが書き換えられると、全部の画面で他人のプログラムが動きます。近年、実際に起きている攻撃です。
 - **対応の案**：`<link>` と `<script>` のタグに、`integrity` と `crossorigin` の属性を足します。版を上げるときは、値も付け直します。
-- **対応した内容**：CDN から読み込む Bootstrap・jQuery・summernote の `<link>` と `<script>` に、`integrity` と `crossorigin` を付けました（`layouts/` の3つ、`admin/news/create.blade.php`・`edit.blade.php`、`company/users/index.blade.php`）。Cloudflare Turnstile は、Cloudflare が中身を随時更新するので付けていません。
+- **対応した内容**：CDN から読み込む Bootstrap・jQuery・summernote の `<link>` と `<script>` に、`integrity` と `crossorigin` を付けました（`_common_head.blade.php`・`company/_common_head.blade.php`・`layouts/admin.blade.php`、`admin/news/create.blade.php`・`edit.blade.php`、`company/users/index.blade.php`）。Cloudflare Turnstile は、Cloudflare が中身を随時更新するので付けていません。
 
 ### 3. セキュリティのヘッダー
 

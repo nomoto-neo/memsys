@@ -4,12 +4,21 @@
 
 ## 画面の書き方
 
-- **レイアウト**：`layouts/` ディレクトリに置かれたテンプレートが、ページ全体の外枠になります。処理結果のメッセージは `->with('status', '...')`（緑）・`->with('error', '...')`（赤）で渡すと、レイアウトが表示します。
-- **画面ごとのスクリプト**：その画面だけで使うもの（アップロード、WYSIWYG、並び替えなど）を head タグ内に差し込むときは、`@push('head-extra')` に書きます。body の終わりに差し込むときは、`@push('scripts')` に書きます。全画面で使うものは、フレームワークの `global.js` にあり、3つのレイアウトが読み込んでいます。
-- **全体で使う CSS**：フレームワークの `global.css` にあります。3つのレイアウトが読み込んでいるので、どの画面にも効きます。画面の CSS は Bootstrap を使い、このファイルには、Bootstrap で足りない分だけを書いています。今あるのは、見本の文字の濃さ、エラー欄の表示、読み取り専用の表示、WYSIWYG の本文の表示、削除済みの行の色です。その画面だけで使う CSS は、その画面の `@push('head-extra')` に書きます。
+- **画面の組み立て方**は、訪問者の側と管理画面で違います。
+    - 訪問者の側（訪問者・会員・企業会員）は、`<!DOCTYPE html>` から `</html>` までを1つのファイルに書き、共通の部分を `@include('_common_head')` などで取り込みます。書き方は下の「訪問者の側の画面」にあります。
+    - 管理画面は、`@extends('layouts.admin')` でレイアウトを継承し、本文を `@section('content')` に書きます。操作ログなどのフレームワークの画面も、同じレイアウトを継承します。
+- **処理結果のメッセージ**：コントローラーが `->with('status', '...')`（緑）・`->with('error', '...')`（赤）で渡すと、訪問者の側では `_common_messages` が、管理画面ではレイアウトが表示します。
+- **画面ごとの CSS・スクリプト**：その画面だけで使うもの（アップロード、WYSIWYG、並び替えなど）の書き場所です。全画面で使うものは、フレームワークの `global.js` と `global.css` にあり、`_common_head` と管理画面のレイアウトが読み込んでいます。
+
+    | 差し込む場所 | 訪問者の側 | 管理画面 |
+    |---|---|---|
+    | `<head>` の中 | `@include('_common_head')` の後に直接書く | `@push('head-extra')` |
+    | `<body>` の終わり | `@include('_common_footer')` の後、`</body>` の前に直接書く | `@push('scripts')` |
+
+- **全体で使う CSS**：フレームワークの `global.css` にあります。どの画面も読み込んでいます。画面の CSS は Bootstrap を使い、このファイルには、Bootstrap で足りない分だけを書いています。今あるのは、見本の文字の濃さ、エラー欄の表示、読み取り専用の表示、WYSIWYG の本文の表示、削除済みの行の色です。その画面だけで使う CSS は、上の表の `<head>` の中に書きます。
 - **サイトの CSS・JS（デザイナーが置くもの）**：ビルドせずに使います。デザイナーはビルドの環境を持っていないことが多く、CSS を直すたびにエンジニアがビルドするのは現実的でないためです。
     - 公開ディレクトリ（`public/`）の下に置きます。置き場所はデザイナーの流儀で決めてかまいません。下の例の `css/site.css`・`js/site.js` は参考です。`public/vendor/` の下には置きません。フレームワークの JS・CSS の置き場所で、`neobit:publish` が写すときに消えるためです。
-    - レイアウトで、`global.css` の後に読み込みます。**`/css/site.css` と直に書かず、`asset_ts()` で読み込みます**。ファイルの更新日時を `?ts=` で付けるので、差し替えた後にブラウザが古いファイルを使い続けません。
+    - `_common_head`（企業会員は `company/_common_head`、管理画面はレイアウト）で、`global.css` の後に読み込みます。**`/css/site.css` と直に書かず、`asset_ts()` で読み込みます**。ファイルの更新日時を `?ts=` で付けるので、差し替えた後にブラウザが古いファイルを使い続けません。
 
     ```blade
     {{-- フレームワークの全体の CSS・JS --}}
@@ -32,7 +41,7 @@
     - コントローラーは、ふつうの送信と同じくリダイレクトを返します。JSON への読み替えは、ミドルウェア `AjaxFormResponse` が行います。エラーは `redirect()->withErrors([...])` でも `validate()` でもかまいません。
     - 削除の確認のように入力欄の無いモーダルには、付けなくてかまいません。エラーが出ないためです。
     - JavaScript が動かなかったときは、ふつうの送信になります。そのときは、エラーのあるモーダルを `global.js` が自動で開きます。
-    - モーダルを使う画面には、Bootstrap の JavaScript が要ります。管理画面のレイアウトは読み込んでいますが、訪問者向けと企業会員のレイアウトは読み込んでいないので、その画面の `@push('head-extra')` で読み込みます（例：`mypage/two-factor.blade.php`）。
+    - モーダルを使う画面には、Bootstrap の JavaScript が要ります。管理画面のレイアウトは読み込んでいますが、`_common_head` は読み込んでいないので、訪問者の側ではその画面の `<head>` に書いて読み込みます（例：`mypage/two-factor.blade.php`）。
 - **クラス名と `data-` の使い分け**：JavaScript に「この要素はこの機能で動かす」と伝えるのは、クラス名です（`ajax_upload_block`・`wysiwyg`・`ajax_submit`）。その機能に値を渡すときに、`data-` の属性を使います（`data-upload-url`・`data-item`・`data-confirm`）。
 - **読み取り専用の表示**：管理画面の確認・詳細画面は、入力画面と同じ `_fields` を共有して表示します。`$readonly = ' readonly'`・`$disabled = ' disabled'` を入力欄に展開して、入力できない表示にします。項目が増減したときに、それぞれの画面を書き直さずに済みます。見た目は、全体で使う CSS（フレームワークの `global.css`）で整えています。訪問者向けや企業会員の画面でも、同じ仕組みをそのまま使えます。
 - **一覧**：削除済みの行は `row-deleted`、ページ送りは `pagination::bootstrap-5`（Bootstrap v5 のデザインで表示）。
@@ -43,7 +52,7 @@
     ```
 - **戻り先**：一覧へ戻るリンクは `route('admin.xxx.index', ['back'])`。
 - **共通の部分ビュー**（`_confirm_hidden`・`_ajax_upload_block` など）は、フレームワークの `vendor/neobit/core/resources/views/` に置き、モデル名やコントローラー名を書きません。コーナー専用のテンプレート（`admin/news/_fields` など）は、アプリの `resources/views/` に置き、そのコーナーのモデルの定数を参照してかまいません。フレームワークの画面は、`neobit::` を付けた名前で `@include` します（例：`@include('neobit::_confirm_hidden')`）。見た目や文言を変えたいときは、アプリの `resources/views/vendor/neobit/` に同じ名前（例：`_confirm_hidden.blade.php`）で置くと、そちらが使われます。
-- **フレームワークの画面が継承するレイアウト**は、`config/neobit.php` の `layouts`（`admin`・`app`）で、アプリのレイアウトに差し替えます。既定は、Bootstrap だけの `neobit::layouts.plain` です。レイアウトには、セクション `title`・`content`（必須）・`content-width` と、スタック `head-extra`・`scripts` を用意します。
+- **フレームワークの画面が継承するレイアウト**は、`config/neobit.php` の `layouts` の `admin` で、アプリのレイアウトに差し替えます。フレームワークが持つ画面は、どれも管理画面です。既定は、Bootstrap だけの `neobit::layouts.plain` です。レイアウトには、セクション `title`・`content`（必須）・`content-width` と、スタック `head-extra`・`scripts` を用意します。
 - **エラーの画面**：404・419 などのエラーは、フレームワークの日本語の画面を出します（`vendor/neobit/core/resources/error_views/errors/`）。Laravel の英語の画面（「404 | Not Found」など）は出しません。
     - 白い背景の真ん中に、番号と見出しの1行を出します。419（フォームの有効期限切れ）だけは、「前の画面に戻り、再読み込みしてから再度お試しください。」を小さく添えます。一番下に「© サイト名」（`SITE_NAME`）を出します。
     - 画面のある番号は、401・403・404・419・429・500・503 です。ほかの番号（405・413 など）は、`4xx`・`5xx` の画面が、起きたエラーの番号を出します。503 は、メンテナンス中の画面（`neobit::maintenance`）と同じです。
@@ -52,6 +61,66 @@
     - 全部の見た目をまとめて変えるときは、共通の形を `resources/views/vendor/neobit/layouts/error.blade.php` に置いて上書きします。セクション `code`（番号）・`heading`（見出し）・`message`（小さい文。無くてよい）を受け取ります。メンテナンス中の画面も、この形を使います。
     - IP ブロックで止めている IP アドレスに返す 404 は、入口の見張りが前もって作った画面です。404 の画面を変えたら、`php artisan neobit:gatekeeper --export` で作り直します（[ip-block.md](ip-block.md)）。
 - **旧フレームワークのテンプレート**：Smarty のテンプレート（`.tpl`）は、`tpl2blade.php` で Blade に書き換えられます（[tools.md](tools.md)）。
+
+## 訪問者の側の画面
+
+**ファイル**：`resources/views/_common_head.blade.php`・`_common_header.blade.php`・`_common_messages.blade.php`・`_common_footer.blade.php`、企業会員は `resources/views/company/_common_head.blade.php`・`_common_header.blade.php`・`_common_footer.blade.php`　**実例**：お問い合わせ（`contact/create.blade.php`）・ログイン（`auth/login.blade.php`）
+
+デザイナーが作る HTML は、1ページが丸ごと1ファイルになっています。その形のまま Blade にできるよう、画面は `<!DOCTYPE html>` から `</html>` までを1つのファイルに書き、共通の部分だけを部品として取り込みます。`<body>` のクラスや `data-` の属性も、レイアウトへ渡さずにそのまま書けます。
+
+```blade
+@section('title', 'お問い合わせ')
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    @include('_common_head')
+    {{-- 添付ファイルのアップロード --}}
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <script type="module" src="{{ asset_ts('vendor/pkg/js/ajax_upload.js') }}"></script>
+</head>
+<body class="bg-light">
+@include('_common_header')
+
+<div class="container" style="max-width: 1000px;">
+    @include('neobit::_breadcrumbs')
+    @include('_common_messages')
+
+    <div class="card">
+        …
+    </div>
+</div>
+
+@include('_common_footer')
+</body>
+</html>
+```
+
+| 部品 | 中身 |
+|---|---|
+| `_common_head` | 文字コード・viewport・SEO のタグ（`neobit::_seo_head`）・Bootstrap・フレームワークの `global.css` と `global.js` |
+| `_common_header` | サイトの名前・グローバルナビ・ログインとマイページのボタン |
+| `_common_messages` | 処理結果のメッセージと、パスキーの登録の案内。企業会員の画面も同じものを使う |
+| `_common_footer` | フッター |
+| `company/_common_head`・`_common_header`・`_common_footer` | 企業会員の画面の分。`@include('company._common_head')` のように書く |
+
+- **画面の名前は、1行目に `@section('title', '…')` で書きます**。`<title>` を直に書くと、管理画面の「SEO設定」と OGP に反映されません（[seo.md](seo.md)）。
+- **`@push`・`@stack` は使いません**。`<head>` を出した後に本文が動くので、本文や部品の中で `@push('head-extra')` と書いても、エラーも出ずに消えます。
+- **開くタグと閉じるタグを、別々の部品に分けません**。本文を囲む `<div class="container">` は、各画面に書きます。片方の部品だけを直して、組が崩れるのを防ぐためです。
+- **部品に値を渡しません**。ログインしているか、今どの画面かは、部品の中で見分けます。
+- 部品の入れ忘れと使えない書き方は、テスト（`CommonPartsTest`）が見つけます。`resources/views/` から画面を集めるので、足した画面も対象になります。
+
+### デザイナーの HTML を Blade にする手順
+
+1. `<head>` の共通の行を `@include('_common_head')` に、ナビとフッターを `@include('_common_header')`・`@include('_common_footer')` に置き換えます。最初の1ページでは、もらった HTML のナビとフッターを部品のほうへ写します。
+2. CSS・JS のパスを `asset_ts()` に、画像のパスを `asset()` に替えます。
+3. `<title>` を消し、1行目に `@section('title', '…')` を書きます。
+4. 本文の上に `@include('_common_messages')` を置き、データを出す所とフォームを書きます。
+
+`<body>` の属性は、もらった HTML のまま残します。
+
+```blade
+<body id="about" class="page-about two-col" data-page="7" onload="init()">
+```
 
 ## 画面で使えるヘルパー
 

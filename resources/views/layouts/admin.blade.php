@@ -37,9 +37,8 @@
 @stack('head-extra')
 </head>
 <body class="nb-admin-body">
-{{-- 訪問者向けのlayouts/app.blade.phpとは別の、管理画面専用レイアウト。
-     ここは常にadminガードのことだけを考えればよいので、
-     app.blade.php側にあったような「今どちらの画面か」の分岐は不要。
+{{-- 管理画面のレイアウト。フレームワークの管理画面（操作ログなど）も、これを継承する。
+     訪問者の側の画面はレイアウトを使わず、丸ごとのHTMLに_common_の部品を@includeして組み立てる。
      ログインしているときは、左にメニュー（admin/_menu.blade.php）を縦に並べる。
      広い画面では、ヘッダーの☰で固定表示とアイコン表示を切り替える（admin_layout.js）。
      狭い画面ではメニューを隠し、☰で左から重ねて出す（Bootstrapのoffcanvas-lg）。 --}}

@@ -86,6 +86,7 @@ Laravel には慣れていて、memsys を初めて触るエンジニア向け�
 
 | 項目 | Laravel 標準 | memsys | 詳しくは |
 |---|---|---|---|
+| ★ 訪問者の側の画面 | レイアウトを `@extends` で継承する | `<!DOCTYPE html>` から `</html>` までを1つのファイルに書き、`_common_head` などの部品を `@include` する。`@push` は使わない。管理画面は `@extends('layouts.admin')` | `blade.md` |
 | CSS | Tailwind | Bootstrap（CDN）。Tailwind のクラスは使わない | `rules.md` |
 | ★ 画面のコメント | `<!-- -->` や `/* */` も使う | `{{-- --}}` だけ。`<style>`・`<script>` の中でも同じ | `rules.md` |
 | 変えられない値 | hidden で送る | `name` の無い `disabled` の欄で見せ、値はサーバーの側で決める | `rules.md` |

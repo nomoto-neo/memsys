@@ -133,7 +133,7 @@ private const PASSKEY_VIEW = 'mypage.passkeys';                // 一覧画面�
 | `PasskeyManagement` | `passkeyIndex()`（GET）・`passkeySendCode()`（POST。メールの方式だけ。`throttle` を付ける）・`passkeyConfirm()`（POST）・`passkeyRegistrationOptions()`（GET）・`passkeyStore()`（POST）・`passkeyDestroy()`（DELETE） | `PASSKEY_ROUTE` と、その後ろに `.code`・`.confirm`・`.options`・`.store`・`.destroy` |
 
 - パスキーのパッケージ（`laravel/passkeys`）が持つルートは、1つのガードだけを前提にしているので、フレームワークが止めています。使う URL は、上のルートだけです。
-- 一覧画面のビューは、`@push('head-extra')` で CSRF の `<meta>` と、CDN の `@simplewebauthn/browser`・`passkeys.js` を読み込み（[blade.md](blade.md) の「フレームワークの JS・CSS」）、`@include('neobit::_passkeys')` するだけにします。
+- 一覧画面のビューは、`<head>` の中（管理画面は `@push('head-extra')`、訪問者の側は `_common_head` の後に直接）で CSRF の `<meta>` と、CDN の `@simplewebauthn/browser`・`passkeys.js` を読み込み（[blade.md](blade.md) の「フレームワークの JS・CSS」）、`@include('neobit::_passkeys')` するだけにします。
 - 本人確認の失敗は、ログインの2段階目と同じカウンターで数えます（`TwoFactorChallenge::throttle()`）。
 - 認証アプリの方式の人は、認証アプリを登録してある間だけパスキーを持てます。未登録の間は、登録に進めません。
 - パスキーは `APP_URL` のドメインに結び付きます。`APP_URL` をブラウザで開いているアドレスと完全に同じにし、HTTPS（開発時の `localhost` は例外）で使います。

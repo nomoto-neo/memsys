@@ -174,7 +174,7 @@ Route::prefix('company')->name('company.')->group(function () {
 | `app/Http/Controllers/` | `Company/` の下の全部、`Admin/CompanyController.php`・`Admin/CompanyUserController.php` |
 | `app/Models/`・`app/Enums/` | `Company`・`CompanyUser`、`CompanyStatus` |
 | `app/Http/Middleware/` | `EnsureCompanyIsApproved` |
-| `resources/` | `views/company/`・`views/layouts/company.blade.php`・`views/admin/companies/`・`views/admin/company_users/`、`mail-templates/company_*.blade.php`、管理画面の左のメニュー（`admin/_menu.blade.php`）の「企業会員」 |
+| `resources/` | `views/company/`・`views/admin/companies/`・`views/admin/company_users/`、`mail-templates/company_*.blade.php`、管理画面の左のメニュー（`admin/_menu.blade.php`）の「企業会員」 |
 | `routes/company.php`・`routes/admin.php` | 企業会員の画面と、管理画面の企業会員管理のルート |
 | `config/` | `auth.php` の `company` のガードとプロバイダー、`site_login.php` の `company_user` |
 | `bootstrap/app.php` | `loginRedirects()` の `company.` の行、`company.approved` の短い名前 |

@@ -25,9 +25,6 @@ return [
     'layouts' => [
         // 管理画面
         'admin' => 'layouts.admin',
-
-        // 訪問者・会員の画面
-        'app' => 'layouts.app',
     ],
 
     /** サイトの名前。既定と説明：vendor/neobit/core/config/neobit/site.php */

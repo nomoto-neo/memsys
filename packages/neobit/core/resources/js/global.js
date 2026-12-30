@@ -1,8 +1,8 @@
 /*
- * 全画面で使うスクリプト。layouts/app.blade.php（訪問者向け）・
- * layouts/admin.blade.php（管理画面）の<head>から読み込む。
+ * 全画面で使うスクリプト。訪問者の側は_common_head.blade.php、管理画面は
+ * layouts/admin.blade.phpの<head>から読み込む。
  * 特定の画面だけで使うもの（SortableJS・WYSIWYGエディタ・添付ファイルの
- * アップロードなど）は、その画面から@push('head-extra')で別に読み込む。
+ * アップロードなど）は、その画面の<head>で別に読み込む。
  *
  * type="module"で読み込まれるので、HTMLを読み終えた後に実行される
  * （DOMContentLoadedを待たなくても、画面の要素はすべて揃っている）。

@@ -19,7 +19,7 @@ class PageController extends Controller
     {
         $page = Page::visible()->where('slug', $slug)->firstOrFail();
 
-        // タイトル・説明文・OGPを、このページから出す（レイアウトのneobit::_seo_head）
+        // タイトル・説明文・OGPを、このページから出す（_common_headのneobit::_seo_head）
         Seo::for($page);
 
         // 入れ子のslug（company/history）なら、公開している親のページをパンくずの段にする。

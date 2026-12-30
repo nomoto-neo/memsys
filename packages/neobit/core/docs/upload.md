@@ -124,7 +124,7 @@ private function prepareInput(array $validated): array
       }
   }
   ```
-- アップロード欄のある画面（新規登録・編集）は、`@push('head-extra')` で CSRF の `<meta>` と `ajax_upload.js` を読み込みます（`<script type="module" src="{{ asset_ts('vendor/pkg/js/ajax_upload.js') }}"></script>`）。
+- アップロード欄のある画面（新規登録・編集）は、`<head>` の中で CSRF の `<meta>` と `ajax_upload.js` を読み込みます。管理画面は `@push('head-extra')` に、訪問者の側は `_common_head` の後に直接書きます（`<script type="module" src="{{ asset_ts('vendor/pkg/js/ajax_upload.js') }}"></script>`）。
 - **WYSIWYG**：`<textarea class="wysiwyg" data-upload-url="...">` を置き、`wysiwyg_suneditor.js` か `wysiwyg_summernote.js` を読み込みます（どちらでもサーバー側は同じ）。確認・詳細画面では `{!! safe_html($input['body']) !!}` で表示します。
 - **エディタは、1つの画面に1種類だけ読み込みます**。どちらのスクリプトも `textarea.wysiwyg` を探して置き換えるので、両方を読み込むとぶつかります。見本のサイトでは、ニュースの本文を summernote、固定ページの本文を SunEditor にして、両方の動作の見本にしています。
 
@@ -133,7 +133,7 @@ private function prepareInput(array $validated): array
 **ファイル**：`vendor/neobit/core/resources/js/wysiwyg_suneditor.js`・`vendor/neobit/core/resources/css/wysiwyg_suneditor_content.css`　**実例**：固定ページ（`Admin\PageController`・`PageController`、画面は `admin/pages/`・`pages/show.blade.php`）
 
 ```blade
-{{-- 入力の画面。SunEditorの本体・見た目のCSS・日本語をCDNから読み込み、その後にwysiwyg_suneditor.jsを置く --}}
+{{-- 管理画面の入力の画面。SunEditorの本体・見た目のCSS・日本語をCDNから読み込み、その後にwysiwyg_suneditor.jsを置く --}}
 @push('head-extra')
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link href="https://cdn.jsdelivr.net/npm/suneditor@3.3.3/dist/suneditor.min.css" rel="stylesheet" integrity="sha384-IMZIeY98bvCHTmpZjlRi6AmVK53d8djAjSNN00E7MAgnduex6dnFP+iKeqLMfUN4" crossorigin="anonymous">
@@ -142,7 +142,8 @@ private function prepareInput(array $validated): array
     <script type="module" src="{{ asset_ts('vendor/pkg/js/wysiwyg_suneditor.js') }}"></script>
 @endpush
 
-{{-- 表示の画面（確認・詳細・訪問者の側）。本文を class="sun-editor-editable" で囲む --}}
+{{-- 管理画面の表示の画面（確認・詳細）。本文を class="sun-editor-editable" で囲む。
+     訪問者の側の画面では、@pushで囲まず、同じ2行を_common_headの後に直接書く --}}
 @push('head-extra')
     <link href="https://cdn.jsdelivr.net/npm/suneditor@3.3.3/dist/suneditor-contents.min.css" rel="stylesheet" integrity="sha384-zE97UsWNINiMUzzyqEsCR2ZNwvJw3X8QcXa7wdQ1evU1jIW5PutvvE38U1ClrDgW" crossorigin="anonymous">
     <link href="{{ asset_ts('vendor/pkg/css/wysiwyg_suneditor_content.css') }}" rel="stylesheet">

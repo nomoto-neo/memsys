@@ -78,7 +78,7 @@ php tools/tpl2blade.php --stdout AAA.tpl   ファイルに書かず、画面に�
   - `html_options` は `code_options()`、`html_values` は `code_label()`
   - `<!--{$err.xxx}-->` は、エラー欄の `<div class="invalid-feedback" …>`
   - HTML のコメントは Blade のコメント、`method="post"` の `<form>` には `@csrf` を足す
-- サイトごとに変わる読み替えは、ツールの冒頭の「設定」の定数を書き換えます。区分表の名前の読み替え、アップロードの欄の変数、レイアウトに当たるテンプレートの名前などです。
+- サイトごとに変わる読み替えは、ツールの冒頭の「設定」の定数を書き換えます。区分表の名前の読み替え、アップロードの欄の変数、ヘッダーやフッターなど共通の部分のテンプレートの名前などです。
 
 ---
 

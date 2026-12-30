@@ -223,7 +223,7 @@
 |---|---|
 | `neobit` | `site.name`<br>画面やメールに出すサイトの名前。`.env` は `SITE_NAME` |
 | `neobit` | `auth.legacy_passwords`<br>ログインする人の種類の名前ごとに、古い方式のパスワードのクラス。既定は空 |
-| `neobit` | `layouts` |
+| `neobit` | `layouts.admin`<br>フレームワークの管理画面が継承するレイアウト |
 | `neobit` | `route.admin_path`<br>管理画面の頭の URL。既定は `app/admin` |
 | `neobit` | `file_watch`（`release_file`・`to`・`public_upload_extra`） |
 | `neobit` | `code_table.db`・`code_table.method`・`code_table.enum_namespaces` |
@@ -249,8 +249,8 @@
 | `_ajax_upload_block` | `$model`・`$input`・`$field`・`$readonly`・`$uploadUrl`・`$idx`<br>種類・横幅・まとめて選べるかは `upload_field()` で読む。組の中の欄は `$idx` を渡す |
 | `_repeatable_group` | `$group`・`$row`・`$model`・`$input`・`$readonly`・`$uploadUrl`・`$addLabel`・`$inline`（省略可）<br>行の中身の部分ビュー（`$row`）は `$model`・`$input`・`$idx`・`$readonly`・`$uploadUrl` を受け取る |
 | `_confirm_hidden` | `$input`・`$exclude` |
-| `_seo_head` | なし<br>値は `seo()` で読む。訪問者の側のレイアウトの `<head>` に置く。構造化データも出す |
-| `_breadcrumbs` | なし<br>パンくずリスト。訪問者の側のレイアウトの本文の上に置く |
+| `_seo_head` | なし<br>値は `seo()` で読む。訪問者の側の `<head>` の部品（`_common_head`）に置く。構造化データも出す |
+| `_breadcrumbs` | なし<br>パンくずリスト。訪問者の側の各画面の本文の上に置く |
 | `_seo_fields` | `$input`・`$readonly`<br>記事ごとの SEO の欄。送る名前は `seo_title`・`seo_description`・`seo_image_url`・`seo_noindex` |
 | `_spam_guard`・`_passkey_suggest` | なし |
 | `_passkeys` | `$passkeys`・`$passkeyRoute`・`$identityConfirmed`・`$codeSent`・`$confirmBy`・`$twoFactorMissing` |

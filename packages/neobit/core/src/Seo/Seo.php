@@ -5,7 +5,7 @@ namespace Neobit\Core\Seo;
 use LogicException;
 
 /**
- * 今のページのSEOの値（タイトル・説明文・OGP）を決める。訪問者の側のレイアウトの<head>の部品
+ * 今のページのSEOの値（タイトル・説明文・OGP）を決める。訪問者の側の画面の<head>の部品
  * （neobit::_seo_head）と、ヘルパーのseo()がここを通る。
  *
  * コントローラーの詳細の画面でSeo::for($news)を呼ぶと、その記事（SeoSubject）から値を決める。記事にSEOの欄

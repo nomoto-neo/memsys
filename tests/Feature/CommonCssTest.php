@@ -5,8 +5,8 @@ namespace Tests\Feature;
 use Tests\TestCase;
 
 /**
- * 全部の画面で使うCSS（フレームワークのresources/css/global.css）。訪問者向け・管理画面・企業会員の3つの
- * レイアウトが読み込む。
+ * 全部の画面で使うCSS（フレームワークのresources/css/global.css）。訪問者の側と企業会員の
+ * _common_headと、管理画面のレイアウトが読み込む。
  * 確認コードの入力欄には、見本の文字「000000」を出す。
  */
 class CommonCssTest extends TestCase
@@ -14,9 +14,9 @@ class CommonCssTest extends TestCase
     /** 共通のCSSを読み込む<link>の形 */
     private const CSS_LINK = '#<link[^>]+/vendor/pkg/css/global\.css\?ts=\d+#';
 
-    public function test_every_layout_loads_the_common_css(): void
+    public function test_every_kind_of_screen_loads_the_common_css(): void
     {
-        // 訪問者向け・企業会員・管理画面のレイアウトの画面
+        // 訪問者の側・企業会員・管理画面の画面
         foreach (['/password/reset', '/company/password/reset', route('admin.login')] as $url) {
             $html = $this->get($url)->assertOk()->getContent();
 

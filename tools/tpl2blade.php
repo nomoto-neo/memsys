@@ -58,7 +58,7 @@ const PAGER_INCLUDES = ['pager'];
 // ページ送りに書き換えるときの、一覧の変数の名前。一覧ごとに違うので、印を付けて直してもらう
 const PAGER_VARIABLE = '$rows';
 
-// レイアウトに当たるテンプレートの名前。@extends('layouts.…')に置き換えるよう、印を付ける
+// 共通の部分のテンプレートの名前。共通の部品かレイアウトに置き換えるよう、印を付ける
 const LAYOUT_INCLUDES = ['head', 'body_header', 'header', 'footer'];
 
 // 素の文の中で、Bladeの命令と読まれてしまう @名前。前に@を足して、文字のまま出す
@@ -632,7 +632,7 @@ final class Tpl2Blade
         $blade = "@include('{$view}'".($params !== [] ? ', ['.implode(', ', $params).']' : '').')';
 
         if (in_array($basename, LAYOUT_INCLUDES, true)) {
-            $blade .= $this->todo("レイアウトの部品です。@extends('layouts.…') と @section('content') に置き換えます", $inner);
+            $blade .= $this->todo("共通の部分です。訪問者の側は @include('_common_…')、管理画面は @extends('layouts.admin') と @section('content') に置き換えます", $inner);
         }
 
         return $blade;

@@ -231,7 +231,7 @@ if (! function_exists('seo')) {
      *
      *   <meta name="description" content="{{ seo('description') }}">
      *
-     * レイアウトの<head>には、普段はneobit::_seo_headを置く。並べ方を変えたいときは、このヘルパーで自分で書く。
+     * 訪問者の側の画面の<head>には、普段はneobit::_seo_headを置く。並べ方を変えたいときは、このヘルパーで自分で書く。
      * 知らない名前を渡したときは、書き間違いなので例外にする。
      */
     function seo(string $key): string

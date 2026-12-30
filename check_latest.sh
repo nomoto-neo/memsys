@@ -197,6 +197,10 @@ do
     gone "$f"
 done
 
+# 訪問者の側の画面は、丸ごとの HTML に _common_ の部品を取り込む形にした
+gone resources/views/layouts/app.blade.php
+gone resources/views/layouts/company.blade.php
+
 # npm と Vite をやめ、JS・CSS はビルドせずに public/vendor/pkg から読み込む。node_modules と public/build は、サーバーで作っていたもの
 gone package.json
 gone package-lock.json
@@ -297,8 +301,8 @@ has   resources/pdf-sheets/resume_a4.pdf                                '%PDF'
 has   routes/admin.php                                                  'FrameworkRoutes::operationLogs'
 has   config/neobit.php                                                 "'operation_log' => ["
 has   resources/views/layouts/admin.blade.php                           "asset_ts('vendor/pkg/css/global.css')"
-has   resources/views/layouts/app.blade.php                             "asset_ts('vendor/pkg/css/global.css')"
-has   resources/views/layouts/company.blade.php                         "asset_ts('vendor/pkg/css/global.css')"
+has   resources/views/_common_head.blade.php                            "asset_ts('vendor/pkg/css/global.css')"
+has   resources/views/company/_common_head.blade.php                    "asset_ts('vendor/pkg/css/global.css')"
 has   config/neobit.php                                                 "'code_table' => ["
 lacks config/neobit.php                                                 'code_table_merge'
 has   app/Models/Staff.php                                              'public static function nameOptions('
@@ -336,7 +340,7 @@ has   packages/neobit/core/src/Crud/ChildTables.php                     'private
 has   packages/neobit/core/src/Seo/Seo.php                              'final class Seo'
 has   packages/neobit/core/src/helpers.php                              "function_exists('seo')"
 has   packages/neobit/core/resources/views/_seo_head.blade.php          'twitter:card'
-has   resources/views/layouts/app.blade.php                             "@include('neobit::_seo_head')"
+has   resources/views/_common_head.blade.php                            "@include('neobit::_seo_head')"
 has   packages/neobit/core/database/migrations/2026_10_13_000000_create_neobit_core_tables.php "Schema::create('seo_metas'"
 has   packages/neobit/core/src/Seo/SeoFields.php                        'trait SeoFields'
 has   packages/neobit/core/src/Crud/FormFlow.php                        'saveSeoFields'
@@ -362,7 +366,7 @@ has   packages/neobit/core/src/Seo/SeoArticle.php                       'interfa
 has   packages/neobit/core/src/Seo/Seo.php                              'public static function breadcrumb('
 has   packages/neobit/core/resources/views/_breadcrumbs.blade.php       'breadcrumb-item'
 has   packages/neobit/core/resources/views/_seo_head.blade.php          'application/ld+json'
-has   resources/views/layouts/app.blade.php                             "@include('neobit::_breadcrumbs')"
+has   resources/views/welcome.blade.php                                 "@include('neobit::_breadcrumbs')"
 has   app/Models/News.php                                               'implements SeoArticle'
 has   app/Http/Controllers/PageController.php                           '$parentSlugs'
 has   packages/neobit/core/config/neobit/seo.php                        "'organization_logo_url'"
@@ -482,7 +486,7 @@ lacks public/vendor/pkg/js/ajax_upload.js                               'Neobit'
 lacks public/vendor/pkg/js/admin_layout.js                              'neobit.admin'
 lacks resources/views/layouts/admin.blade.php                           'neobit.admin'
 has   packages/neobit/core/src/Operations/PackagePublisher.php          "ASSET_DIR = 'vendor/pkg'"
-has   resources/views/layouts/app.blade.php                             "asset_ts('vendor/pkg/js/global.js')"
+has   resources/views/_common_head.blade.php                            "asset_ts('vendor/pkg/js/global.js')"
 has   config/view.php                                                   'check_cache_timestamps'
 has   packages/neobit/core/src/Security/BasicAuth.php                   "'app/basic_auth'"
 has   packages/neobit/core/src/Security/FileWatcher.php                 "'app/file_watch/approval.json'"
