@@ -59,6 +59,13 @@ APP_LOCALE=ja
 SITE_NAME="サイトの名前"
 MAIL_FROM_NAME="${SITE_NAME}"
 DB_CONNECTION=mariadb
+
+# エラーをメールで知らせる最低のレベルと宛先。手元では空にする
+ERROR_NOTIFY_LEVEL=
+ERROR_NOTIFY_TO=
+
+# 届かなかったメールの戻り先。空なら送信元のアドレスに戻る
+MAIL_RETURN_PATH=
 ```
 
 - `APP_LOCALE` が `ja` でないと、入力のエラーが英語で出ます。日本語の文言はフレームワークが持っているので、案件に写す必要はありません。変えたい文言があるときだけ、そのキーを `lang/ja/validation.php` に書きます。
@@ -68,6 +75,50 @@ DB_CONNECTION=mariadb
 
 ```php
 'timezone' => 'Asia/Tokyo',
+```
+
+`config/filesystems.php` の `public` の `url` を、`/` で始まるパスにします。`APP_URL` と違う URL で開いたときにも、アップロードしたファイルの URL がずれないようにするためです。
+
+```php
+'public' => [
+    // ...
+    'url' => '/storage',
+],
+```
+
+`config/logging.php` に、エラーをメールで知らせるチャンネルを足し、`stack` に組み込みます（[error-notify.md](error-notify.md)）。
+
+```php
+use Neobit\Core\Operations\ErrorNotifyHandler;
+
+'stack' => [
+    'driver' => 'stack',
+    // ERROR_NOTIFY_LEVELがあれば、ファイルに書くのと一緒にerror_notifyでメールでも知らせる
+    'channels' => array_merge(
+        explode(',', (string) env('LOG_STACK', 'single')),
+        env('ERROR_NOTIFY_LEVEL') ? ['error_notify'] : [],
+    ),
+    'ignore_exceptions' => false,
+],
+
+'error_notify' => [
+    'driver' => 'monolog',
+    'handler' => ErrorNotifyHandler::class,
+    'level' => env('ERROR_NOTIFY_LEVEL') ?: 'critical',
+    'handler_with' => [
+        'to' => (string) env('ERROR_NOTIFY_TO', ''),
+        // 同じ内容の通知を間引く間隔（分）。0なら間引かない
+        'intervalMinutes' => 10,
+    ],
+],
+```
+
+`config/mail.php` に、届かなかったメールの戻り先を足します。書かないと、`.env` に `MAIL_RETURN_PATH` を書いても効きません（[mail.md](mail.md)）。
+
+```php
+'return_path' => [
+    'address' => env('MAIL_RETURN_PATH'),
+],
 ```
 
 `config/view.php` を作ります。コンパイル済みの画面を、Web の利用者が書けない場所に置くためです（[deploy.md](deploy.md)）。
