@@ -287,6 +287,9 @@ has   packages/neobit/core/stubs/config/neobit.php                      "// 'ip_
 has   packages/neobit/core/resources/mail-templates/verification_code.blade.php '【{!! $site_name !!}】'
 has   packages/neobit/core/resources/js/global.js                       'ajax_submit'
 has   packages/neobit/core/resources/css/global.css                     '.invalid-feedback:not(:empty)'
+has   packages/neobit/core/resources/css/global.css                     '.form-select:disabled'
+has   public/vendor/pkg/css/global.css                                  '.form-select:disabled'
+has   resources/mail-templates/password_changed.blade.php               '管理画面から変更されました'
 lacks packages/neobit/core/database/migrations/2026_10_13_000000_create_neobit_core_tables.php 'OLD_CODE_TABLE'
 
 # アプリ

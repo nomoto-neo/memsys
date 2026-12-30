@@ -28,8 +28,9 @@
 
 /*
  * 確認・詳細の画面で、_fieldsを読み取り専用で表示するときの見た目を整える。
- * readonlyの入力欄は枠線を消し、disabledのチェックボックス・ラジオボタンは、
- * 選んだものを薄くせずに見せる。
+ * readonlyの入力欄とdisabledの選択欄は、枠線を消して同じ見た目にする。
+ * 選択欄は、選べるように見えないよう矢印も消す。disabledのチェックボックス・
+ * ラジオボタンは、選んだものを薄くせずに見せる。
  */
 .form-control[readonly] {
     background-color: var(--bs-secondary-bg);
@@ -38,6 +39,15 @@
 
 .form-control[readonly]:focus {
     box-shadow: none;
+}
+
+.form-select:disabled {
+    padding-right: 0.75rem;
+    background-color: var(--bs-secondary-bg);
+    background-image: none;
+    border: 0;
+    color: inherit;
+    opacity: 1;
 }
 
 .form-check-input:disabled:checked {

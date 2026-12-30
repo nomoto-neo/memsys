@@ -6,7 +6,7 @@
     "resources/mail-templates/file_watch_approved.blade.php": "sha256:00712093739845d5ea85c3b1518cb3c1916fdeb1c9ad1c3f3b2028a2f3850ac7",
     "resources/mail-templates/invitation.blade.php": "sha256:181c4771d820631dbd9a60e2f6d014b3c4de9f430daa92850a489f0827100fb4",
     "resources/mail-templates/operation_log_report.blade.php": "sha256:ad3b22a3ca748a01c584d633f8dbb325a95b626f5a9b0546315671405f4c0d75",
-    "resources/mail-templates/password_changed.blade.php": "sha256:7b92964e1bdf6d0953687bb94d5f323b2ef61ec84b9096fd14663950b5d036dd",
+    "resources/mail-templates/password_changed.blade.php": "sha256:c4685e5b2d81cf83a29a182658f082a13596e62c5c295ec9f18f6d3ce0202f59",
     "resources/mail-templates/profile_changed.blade.php": "sha256:906176a9bf2843285548a1c5494b54eaad382228240d064c43a7ecd95489897b",
     "resources/mail-templates/verification_code.blade.php": "sha256:00f78a23e5566a02631a4b8338a5566b04704dca0a4e217f650524264efb8e6b"
 }

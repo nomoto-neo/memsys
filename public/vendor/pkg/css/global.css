@@ -15,6 +15,15 @@
     box-shadow: none;
 }
 
+.form-select:disabled {
+    padding-right: 0.75rem;
+    background-color: var(--bs-secondary-bg);
+    background-image: none;
+    border: 0;
+    color: inherit;
+    opacity: 1;
+}
+
 .form-check-input:disabled:checked {
     background-color: #666;
     border-color: #666;

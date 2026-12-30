@@ -42,6 +42,7 @@ class CommonCssTest extends TestCase
         foreach ([
             '.invalid-feedback:not(:empty)',
             '.form-control[readonly]',
+            '.form-select:disabled',
             '.form-check-input:disabled:checked',
             '.wysiwyg-content img',
             '.table > tbody > tr.row-deleted > td',
