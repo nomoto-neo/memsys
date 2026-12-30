@@ -8,6 +8,7 @@ use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Neobit\Core\Enums\OperationLogAction;
 use Neobit\Core\Enums\OperationLogActionType;
 use Neobit\Core\Operations\OperationRecorder;
@@ -70,6 +71,11 @@ use Neobit\Core\Operations\OperationRecorder;
  * 編集の画面を開いたときのフォームの値のハッシュを$input['__form_hash']に入れ、確認画面へ進むときと
  * 保存のときに、DBの今の値から作ったハッシュと比べる。編集のフォームには、これを送るhiddenを1行書く。
  * フォームに無い列の変更では断らない。保存はフォームの列だけを書くので、その変更は消えないため。
+ *
+ * ■ 断ったときの戻り先
+ * 検証のエラーと同時の編集で断ったときは、前の画面へ戻す。確認画面からの保存では、前の画面が
+ * 確認画面になる。確認画面は送信でしか開けず、そのまま戻すと404になるので、確認画面を出すときに
+ * 元の入力画面を覚えておき、そこへ戻す。
  */
 trait FormFlow
 {
@@ -81,7 +87,7 @@ trait FormFlow
     /** ほかの画面で更新されていたときの知らせ */
     private const FORM_CHANGED_MESSAGE = 'このデータはほかの画面で更新されたようです。';
 
-    /** ほかの画面で更新されていたときに、前の画面へ戻す入力から外す項目。Laravelの検証のエラーと同じ */
+    /** ほかの画面で更新されていたときに、入力画面へ戻す入力から外す項目。Laravelの検証のエラーと同じ */
     private const FORM_CHANGED_DONT_FLASH = [
         '_token',
         '_method',
@@ -89,6 +95,14 @@ trait FormFlow
         'password',
         'password_confirmation',
     ];
+
+    // ---- 断ったときの戻り先 ----
+
+    /** 確認画面と、その元の入力画面の組を覚えるセッションのキー */
+    private const INPUT_PAGES_SESSION_KEY = 'form_input_pages';
+
+    /** 覚えておく組の数。同時に開いている確認画面の分があればよく、セッションが膨らまないように絞る */
+    private const INPUT_PAGES_LIMIT = 20;
 
     /**
      * rules()から必須マークの配列を作る。$alsoRequiredの意味はrequired_fields()と同じ。
@@ -128,7 +142,16 @@ trait FormFlow
             $rules[$key] = array_merge((array) ($rules[$key] ?? []), $keyRules);
         }
 
-        return $this->prepareInput($request->validate($rules));
+        try {
+            $validated = $request->validate($rules);
+        } catch (ValidationException $e) {
+            // 確認画面からの保存で落ちたときは、元の入力画面へ戻す
+            $inputPage = $this->inputPageOfConfirm();
+
+            throw $inputPage === null ? $e : $e->redirectTo($inputPage);
+        }
+
+        return $this->prepareInput($validated);
     }
 
     /** 確認画面に渡す$input。表示にもhiddenにもこれを使う。アップロードと子テーブルの項目は組み立て直した値を使う */
@@ -145,7 +168,46 @@ trait FormFlow
             $values[self::FORM_HASH_FIELD] = $request->input(self::FORM_HASH_FIELD);
         }
 
+        // この後の保存を断ったときに戻せるよう、元の入力画面を覚えておく
+        $this->rememberInputPage($request);
+
         return $values;
+    }
+
+    /**
+     * 今出そうとしている確認画面と、その元の入力画面を組にして、セッションに覚える。
+     * 確認画面は、URLのパスとクエリで見分ける。プロキシの後ろでは、ブラウザが送るURLとLaravelが作るURLとで、
+     * httpsとhttpが食い違うことがあるため。
+     */
+    private function rememberInputPage(Request $request): void
+    {
+        $confirmPage = $request->getRequestUri();
+        $inputPage = url()->previous();
+
+        // 確認画面を読み直したときは、前に覚えた入力画面を残す。ほかのサイトのURLへは戻さない
+        if ($this->pathAndQuery($inputPage) === $confirmPage || parse_url($inputPage, PHP_URL_HOST) !== $request->getHost()) {
+            return;
+        }
+
+        // 新しいものを先頭に置き、古いものから捨てる
+        $pages = [$confirmPage => $inputPage] + $request->session()->get(self::INPUT_PAGES_SESSION_KEY, []);
+        $request->session()->put(self::INPUT_PAGES_SESSION_KEY, array_slice($pages, 0, self::INPUT_PAGES_LIMIT, true));
+    }
+
+    /** 前の画面が、覚えてある確認画面なら、その元の入力画面のURL。確認画面でなければnull */
+    private function inputPageOfConfirm(): ?string
+    {
+        $pages = session()->get(self::INPUT_PAGES_SESSION_KEY, []);
+
+        return $pages[$this->pathAndQuery(url()->previous())] ?? null;
+    }
+
+    /** URLのパスとクエリの部分 */
+    private function pathAndQuery(string $url): string
+    {
+        $query = parse_url($url, PHP_URL_QUERY);
+
+        return (parse_url($url, PHP_URL_PATH) ?: '/').($query === null || $query === false ? '' : '?'.$query);
     }
 
     /**
@@ -191,10 +253,11 @@ trait FormFlow
 
     /**
      * 編集を始めたときから、ほかの画面でフォームの値が変わっていないかを確かめる。
-     * 変わっていれば、後から保存して先の保存を消さないよう、前の画面へ戻して断る。入力した値は残し、
+     * 変わっていれば、後から保存して先の保存を消さないよう、入力画面へ戻して断る。入力した値は残し、
      * ハッシュだけを今のものに替えるので、もう一度進めば上書きできる。
      * 行を押さえて読み直してから比べる。保存のトランザクションの中で呼べば、比べてから保存するまでの間に、
-     * 別の保存が割り込まない。$redirectToを省くと、Laravelの検証のエラーと同じく前の画面へ戻す。
+     * 別の保存が割り込まない。$redirectToを省くと、検証のエラーと同じく、確認画面からなら元の入力画面へ、
+     * ほかは前の画面へ戻す。
      */
     private function ensureFormNotChanged(Model $record, array $input, ?string $redirectTo = null): void
     {
@@ -207,6 +270,7 @@ trait FormFlow
             return;
         }
 
+        $redirectTo ??= $this->inputPageOfConfirm();
         $redirect = $redirectTo === null ? redirect()->back() : redirect()->to($redirectTo);
 
         throw new HttpResponseException($redirect

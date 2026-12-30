@@ -129,6 +129,90 @@ class FormHashTest extends TestCase
         $this->assertSame('冬のイベント', $news->fresh()->title);
     }
 
+    /** ブラウザは、前の画面として確認画面のURLを送る。確認画面は送信でしか開けないので、そこへ戻すと404になる */
+    public function test_update_refused_on_the_confirm_screen_returns_to_the_edit_screen(): void
+    {
+        $manager = $this->manager();
+        $news = $this->news();
+        $other = $this->news();
+        $input = $this->editNews($manager, $news, '冬のイベント');
+        $otherInput = $this->editNews($manager, $other, '春のイベント');
+
+        // 2件の確認画面を、続けて開いておく
+        foreach ([[$news, $input], [$other, $otherInput]] as [$record, $values]) {
+            $this->from(route('admin.news.edit', $record))
+                ->patch(route('admin.news.confirm.update', $record), $values)
+                ->assertOk();
+        }
+
+        // 確認画面を読み直しても、元の入力画面を忘れない
+        $this->from(route('admin.news.confirm.update', $news))
+            ->patch(route('admin.news.confirm.update', $news), $input)
+            ->assertOk();
+
+        News::query()->update(['title' => 'ほかの人の直し']);
+
+        // それぞれの編集の画面へ戻り、入力と知らせが残る
+        foreach ([[$news, $input], [$other, $otherInput]] as [$record, $values]) {
+            $this->from(route('admin.news.confirm.update', $record))
+                ->patch(route('admin.news.update', $record), $values)
+                ->assertRedirect(route('admin.news.edit', $record))
+                ->assertSessionHas('error', self::CHANGED_MESSAGE)
+                ->assertSessionHasInput('title', $values['title']);
+        }
+
+        // 検証のエラーも、同じところへ戻る
+        $this->from(route('admin.news.confirm.update', $news))
+            ->patch(route('admin.news.update', $news), ['title' => ''] + $input)
+            ->assertRedirect(route('admin.news.edit', $news))
+            ->assertSessionHasErrors('title');
+    }
+
+    /** httpsをほどくプロキシの後ろでは、ブラウザの送るURLと、Laravelの作るURLのスキームが違うことがある */
+    public function test_return_page_is_found_when_the_scheme_differs(): void
+    {
+        $manager = $this->manager();
+        $news = $this->news();
+        $input = $this->editNews($manager, $news, '冬のイベント');
+        $https = fn (string $url): string => str_replace('http://', 'https://', $url);
+
+        $this->withHeader('referer', $https(route('admin.news.edit', $news)))
+            ->patch(route('admin.news.confirm.update', $news), $input)
+            ->assertOk();
+
+        $this->withHeader('referer', $https(route('admin.news.confirm.update', $news)))
+            ->patch(route('admin.news.update', $news), ['title' => ''] + $input)
+            ->assertRedirect($https(route('admin.news.edit', $news)))
+            ->assertSessionHasErrors('title');
+    }
+
+    public function test_store_refused_on_the_confirm_screen_returns_to_the_create_screen(): void
+    {
+        $this->actingAs($this->manager(), 'admin');
+        $input = ['title' => '会社概要', 'slug' => 'about', 'body' => '<p>本文</p>', 'disp_flg' => '1'];
+
+        $this->from(route('admin.pages.create'))
+            ->post(route('admin.pages.confirm.store'), $input)
+            ->assertOk();
+
+        $this->from(route('admin.pages.confirm.store'))
+            ->post(route('admin.pages.store'), ['title' => ''] + $input)
+            ->assertRedirect(route('admin.pages.create'))
+            ->assertSessionHasErrors('title');
+    }
+
+    public function test_other_site_is_not_remembered_as_the_input_screen(): void
+    {
+        $manager = $this->manager();
+        $news = $this->news();
+        $input = $this->editNews($manager, $news, '冬のイベント');
+
+        $this->withHeader('referer', 'https://evil.example/page')
+            ->patch(route('admin.news.confirm.update', $news), $input)
+            ->assertOk()
+            ->assertSessionMissing('form_input_pages');
+    }
+
     public function test_missing_or_wrong_hash_is_refused(): void
     {
         $manager = $this->manager();

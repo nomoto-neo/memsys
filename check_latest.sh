@@ -524,6 +524,7 @@ has   packages/neobit/core/src/Routing/FrameworkRoutes.php              'public 
 has   bootstrap/app.php                                                 "FrameworkRoutes::health('/up')"
 lacks bootstrap/app.php                                                 "health: '/up',"
 has   packages/neobit/core/src/Crud/FormFlow.php                        'private function ensureFormNotChanged('
+has   packages/neobit/core/src/Crud/FormFlow.php                        'private function rememberInputPage('
 has   packages/neobit/core/src/Auth/EmailChange.php                     'ensureFormNotChanged('
 has   resources/views/admin/news/edit.blade.php                         'name="__form_hash"'
 has   resources/views/mypage/edit.blade.php                             'name="__form_hash"'
