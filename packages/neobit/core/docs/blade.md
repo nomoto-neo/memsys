@@ -104,6 +104,7 @@
 | `company/_common_head`・`_common_header`・`_common_footer` | 企業会員の画面の分。`@include('company._common_head')` のように書く |
 
 - **画面の名前は、1行目に `@section('title', '…')` で書きます**。`<title>` を直に書くと、管理画面の「SEO設定」と OGP に反映されません（[seo.md](seo.md)）。
+- **企業会員の画面には、`neobit::_breadcrumbs` を置きません**。検索に出さない画面のためです。
 - **`@push`・`@stack` は使いません**。`<head>` を出した後に本文が動くので、本文や部品の中で `@push('head-extra')` と書いても、エラーも出ずに消えます。
 - **開くタグと閉じるタグを、別々の部品に分けません**。本文を囲む `<div class="container">` は、各画面に書きます。片方の部品だけを直して、組が崩れるのを防ぐためです。
 - **部品に値を渡しません**。ログインしているか、今どの画面かは、部品の中で見分けます。
@@ -114,7 +115,7 @@
 1. `<head>` の共通の行を `@include('_common_head')` に、ナビとフッターを `@include('_common_header')`・`@include('_common_footer')` に置き換えます。最初の1ページでは、もらった HTML のナビとフッターを部品のほうへ写します。
 2. CSS・JS のパスを `asset_ts()` に、画像のパスを `asset()` に替えます。
 3. `<title>` を消し、1行目に `@section('title', '…')` を書きます。
-4. 本文の上に `@include('_common_messages')` を置き、データを出す所とフォームを書きます。
+4. 本文の上に `@include('neobit::_breadcrumbs')` と `@include('_common_messages')` を置き、データを出す所とフォームを書きます。
 
 `<body>` の属性は、もらった HTML のまま残します。
 

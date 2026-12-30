@@ -7,7 +7,7 @@
 訪問者の側のページの `<head>` に、タイトル・説明文・OGP・X のカードを、サイト全体で揃った形で出します。何も入れなくても、記事の詳細では記事から、ほかの画面ではサイトの既定から値が決まります。運用する人は、記事ごとの SEO の欄と、管理画面の「SEO設定」で値を変えられます。
 
 ```blade
-{{-- 訪問者の側の <head> の部品（_common_head.blade.php） --}}
+{{-- 訪問者と個人会員の画面の <head> の部品（_common_head.blade.php） --}}
 @include('neobit::_seo_head')
 ```
 
@@ -127,7 +127,7 @@ FrameworkRoutes::seoSettings('/seo-settings');
 **ファイル**：`vendor/neobit/core/src/Seo/Seo.php`・`SeoArticle.php`、画面は `vendor/neobit/core/resources/views/_breadcrumbs.blade.php`・`_seo_head.blade.php`　**実例**：ニュースの詳細（`NewsController::show()`）・固定ページ（`PageController::show()`）
 
 ```blade
-{{-- 訪問者の側の各画面の本文の上 --}}
+{{-- 訪問者と個人会員の各画面の本文の上 --}}
 @include('neobit::_breadcrumbs')
 ```
 
