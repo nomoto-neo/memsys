@@ -13,5 +13,5 @@
 
 @include('neobit::admin.operation_logs._table', ['records' => $logs, 'names' => $names, 'related' => $related])
 
-{{ $logs->links('pagination::bootstrap-5') }}
+{{ $logs->links('neobit::_pagination') }}
 @endsection

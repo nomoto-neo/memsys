@@ -176,7 +176,7 @@
 @endforelse
 
 <div class="mt-3">
-    {{ $redirects->links('pagination::bootstrap-5') }}
+    {{ $redirects->links('neobit::_pagination') }}
 </div>
 
 {{-- 削除の確認の窓。行ごとに1つ。行のフォームの中には置けないので、外に並べる --}}

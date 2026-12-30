@@ -88,7 +88,7 @@
     </tbody>
 </table>
 
-{{ $records->links('pagination::bootstrap-5') }}
+{{ $records->links('neobit::_pagination') }}
 
 {{-- 削除確認のモーダルは<table>の外にまとめて置く（<tbody>の直下には<tr>しか置けないため） --}}
 @foreach ($records as $page)

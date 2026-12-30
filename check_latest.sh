@@ -526,6 +526,11 @@ lacks bootstrap/app.php                                                 "health:
 has   packages/neobit/core/src/Crud/FormFlow.php                        'private function ensureFormNotChanged('
 has   packages/neobit/core/src/Crud/FormFlow.php                        'private function rememberInputPage('
 has   packages/neobit/core/src/Upload/HtmlSanitizer.php                 'allowfullscreen'
+has   packages/neobit/core/resources/views/_pagination.blade.php        "@include('neobit::_pagination_count')"
+has   packages/neobit/core/resources/views/_pagination_count.blade.php  '件中'
+has   packages/neobit/core/resources/views/admin/operation_logs/index.blade.php "links('neobit::_pagination')"
+has   resources/views/admin/news/index.blade.php                        "links('neobit::_pagination')"
+has   resources/views/news/index.blade.php                              "links('neobit::_pagination')"
 has   packages/neobit/core/src/Auth/EmailChange.php                     'ensureFormNotChanged('
 has   resources/views/admin/news/edit.blade.php                         'name="__form_hash"'
 has   resources/views/mypage/edit.blade.php                             'name="__form_hash"'

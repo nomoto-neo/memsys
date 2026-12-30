@@ -92,5 +92,5 @@
     </tbody>
 </table>
 
-{{ $records->links('pagination::bootstrap-5') }}
+{{ $records->links('neobit::_pagination') }}
 @endsection

@@ -217,5 +217,5 @@ button.stats-chart-col:hover .stats-chart-bar {
 
 @include('neobit::admin.operation_logs._table', ['records' => $records, 'names' => $names, 'related' => $related])
 
-{{ $records->links('pagination::bootstrap-5') }}
+{{ $records->links('neobit::_pagination') }}
 @endsection

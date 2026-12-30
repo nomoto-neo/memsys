@@ -132,5 +132,5 @@
 {{-- 検索条件はセッション側にあり、今のGETリクエストのクエリには
      ?page=n しか乗っていないので、ここが生成するページ送りの
      リンクにも検索ワードは含まれない。 --}}
-{{ $records->links('pagination::bootstrap-5') }}
+{{ $records->links('neobit::_pagination') }}
 @endsection

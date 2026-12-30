@@ -85,7 +85,13 @@ Route::post('/members', [AdminMemberController::class, 'storeSearchCondition'])-
 - 検索フォームは `route('admin.xxx.search')` へ POST。値は `$filters['項目名']` から出す（配列の項目は文字列の配列）。
 - 並び順のプルダウンは `$orderOptions` をそのまま並べ、`$selectedOrder` を選択状態にする。
 - 件数を選べる一覧は、検索フォームに `perpage` のプルダウンを置き、`$perPageOptions` を並べて `$selectedPerPage` を選択状態にする（`admin/members/index.blade.php`）。件数が固定の一覧には置かない。
-- ページ送りは `{{ $list->links('pagination::bootstrap-5') }}`。
+- ページ送りは `{{ $records->links('neobit::_pagination') }}`。左に `4053件中 1〜20件` の件数、右にページ番号が出ます。1ページに収まる一覧では、何も出ません。
+- 件数だけを一覧の上などに出すときは、件数の部品を置きます。1ページに収まる一覧でも出ます。
+
+    ```blade
+    @include('neobit::_pagination_count', ['paginator' => $records])
+    ```
+- 文言や見た目を案件で変えるときは、`resources/views/vendor/neobit/` に `_pagination.blade.php` か `_pagination_count.blade.php` を置きます（[blade.md](blade.md) の「共通の部分ビュー」）。
 - 削除済み（論理削除）の行は `<tr @class(['row-deleted' => $row->trashed()])>` で赤字になります（CSS はフレームワークの `global.css` にあります）。
 
 ページ分けしない一覧（並び替えのためにすべて並べるカテゴリーなど）は、`SearchableList` を使わず `index()` で普通に取得します。

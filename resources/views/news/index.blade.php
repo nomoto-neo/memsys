@@ -58,7 +58,7 @@
 
     @include('news._list', ['records' => $records, 'emptyMessage' => '該当するお知らせはありません。'])
 
-    {{ $records->links('pagination::bootstrap-5') }}
+    {{ $records->links('neobit::_pagination') }}
 </div>
 
 @include('_common_footer')

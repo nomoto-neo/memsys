@@ -111,7 +111,7 @@
     </tbody>
 </table>
 
-{{ $records->links('pagination::bootstrap-5') }}
+{{ $records->links('neobit::_pagination') }}
 
 {{-- 削除確認のモーダルはadmin/staff/index.blade.phpと同じ理由で
      <table>の外にまとめて置く。 --}}

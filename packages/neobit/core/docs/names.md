@@ -252,6 +252,8 @@
 | `_seo_head` | なし<br>値は `seo()` で読む。訪問者と個人会員の画面の `<head>` の部品（`_common_head`）に置く。構造化データも出す |
 | `_breadcrumbs` | なし<br>パンくずリスト。訪問者と個人会員の各画面の本文の上に置く |
 | `_seo_fields` | `$input`・`$readonly`<br>記事ごとの SEO の欄。送る名前は `seo_title`・`seo_description`・`seo_image_url`・`seo_noindex` |
+| `_pagination` | なし<br>一覧のページ送り。`@include` ではなく `$records->links('neobit::_pagination')` で呼ぶ |
+| `_pagination_count` | `$paginator`<br>一覧の件数（`4053件中 1〜20件`） |
 | `_spam_guard`・`_passkey_suggest` | なし |
 | `_passkeys` | `$passkeys`・`$passkeyRoute`・`$identityConfirmed`・`$codeSent`・`$confirmBy`・`$twoFactorMissing` |
 | `_two_factor` | `$twoFactorState`・`$twoFactorRoutes`・`$twoFactorLoginId`・`$twoFactorQrCode`・`$twoFactorSecret`・`$twoFactorBackupCodes`・`$rememberLabel` |

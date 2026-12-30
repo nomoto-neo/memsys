@@ -615,7 +615,7 @@ final class Tpl2Blade
 
         // ページ送りは、Laravelのページ送りにする。一覧の変数の名前は、人が直す
         if (in_array($basename, PAGER_INCLUDES, true)) {
-            return '{{ '.PAGER_VARIABLE."->links('pagination::bootstrap-5') }}"
+            return '{{ '.PAGER_VARIABLE."->links('neobit::_pagination') }}"
                 .$this->todo(PAGER_VARIABLE.' を、この一覧の変数の名前（コントローラーが渡すページ送り付きの一覧）に直します', $inner);
         }
 
