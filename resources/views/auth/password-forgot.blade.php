@@ -8,10 +8,6 @@
         <div class="card">
             <div class="card-header">パスワードをお忘れの方</div>
             <div class="card-body">
-                @if (session('status'))
-                    <div class="alert alert-success">{{ session('status') }}</div>
-                @endif
-
                 <p>
                     ご登録のメールアドレスを入力してください。
                     確認コードを記載したメールをお送りします。

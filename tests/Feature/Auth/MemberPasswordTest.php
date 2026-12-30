@@ -70,6 +70,20 @@ class MemberPasswordTest extends TestCase
         $this->assertAuthenticatedAs($member, 'web');
     }
 
+    public function test_a_message_is_shown_once_on_the_password_screens(): void
+    {
+        foreach (['/password/forgot', '/password/reset', '/mypage/password'] as $url) {
+            // 再設定の2画面はログイン前、パスワードの変更はログインした後に開く
+            if ($url === '/mypage/password') {
+                $this->actingAs($this->member(), 'web');
+            }
+
+            $html = $this->withSession(['status' => '処理のお知らせ'])->get($url)->assertOk()->getContent();
+
+            $this->assertSame(1, substr_count($html, '処理のお知らせ'), $url);
+        }
+    }
+
     public function test_change_needs_the_right_code(): void
     {
         $member = $this->member();

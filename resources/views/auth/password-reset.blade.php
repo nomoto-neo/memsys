@@ -8,10 +8,6 @@
         <div class="card">
             <div class="card-header">パスワードの再設定</div>
             <div class="card-body">
-                @if (session('status'))
-                    <div class="alert alert-success">{{ session('status') }}</div>
-                @endif
-
                 <p>
                     メールに記載された確認コードと、新しいパスワードを入力してください。
                 </p>

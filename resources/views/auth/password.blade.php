@@ -17,14 +17,6 @@
                     </div>
                 @endif
 
-                @if (session('status'))
-                    <div class="alert alert-success">{{ session('status') }}</div>
-                @endif
-
-                @if (session('error'))
-                    <div class="alert alert-danger">{{ session('error') }}</div>
-                @endif
-
                 <p>
                     ご登録のメールアドレス宛に確認コードを送信しました。
                     メールに記載された6桁の数字と、新しいパスワードを入力してください。
