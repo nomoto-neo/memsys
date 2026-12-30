@@ -154,7 +154,7 @@ private function prepareInput(array $validated): array
 
 - **SunEditor（3版）を CDN から読み込みます**。全部の機能が入った版です。MIT ライセンスで、ほかのパッケージにも jQuery にも頼りません。案件ごとにライセンスを確かめたり、キーを入れたりする必要はありません。
 - **使う機能は、自分で選んで組みます**。入れる機能は `wysiwyg_suneditor.js` の冒頭の `PLUGINS`、ツールバーの並びは `TOOLBAR` です。変えるときは、スクリプトをアプリへコピーして直します（下の「エディタのスクリプトを変えるとき・選ぶとき」）。太字や元に戻すのような基本のボタンは本体に入っているので、`PLUGINS` に書くのは、見出し・表・画像のような追加の機能だけです。
-- **機能を足したら、`HtmlSanitizer` の許可も合わせます**。本文に新しいタグや属性が出るようになるためです。動画の埋め込み（`video`）は、配置に使う `style` の `position` を `HtmlSanitizer` が許可していないので、入れていません。
+- **機能を足したら、`HtmlSanitizer` の許可も合わせます**。本文に新しいタグや属性が出るようになるためです。動画の埋め込み（`video`）は、配置に使う `style` の `position` を `HtmlSanitizer` が許可していないので、入れていません。許可した動画には、全画面で見るための `allowfullscreen` を `safe_html()` が必ず付けるので、書き足すものはありません。
 - **画像は、アップロードするか、URL を指定して入れます**。ファイルを選んだとき（ボタン・ドラッグ＆ドロップ・貼り付け）は、`onImageUploadBefore` がほかのエディタと同じ送り先へ送ります。URL を指定したときは何も送らず、その URL のまま本文に入ります。URL で入れた画像は、保存先へ移しも消しもしません（`AjaxFileUpload` が扱うのは、`src` が一時ファイルかそのレコードの保存先の画像だけです）。大きさ・配置・キャプション・代替テキストは、画像の画面で決められます。
 - **表示は日本語です**。同梱の翻訳（`src/langs/ja.js`）を CDN から読み込んでいます。
 - **表示の画面には、表示用の CSS が要ります**。SunEditor は、画像の回り込みや表の罫線を、クラス（`se-component`・`__se__float-left` など）で保存します。`class="sun-editor-editable"` で囲んで、CDN の `suneditor-contents.min.css` と `wysiwyg_suneditor_content.css` を読み込むと、エディタの中と同じ見た目になります。書体・文字の大きさ・色は、表示する画面のものに合わせてあります。summernote は見た目を `style` 属性で保存するので、この CSS は要りません。

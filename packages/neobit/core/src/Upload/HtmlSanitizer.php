@@ -3,6 +3,7 @@
 namespace Neobit\Core\Upload;
 
 use HTMLPurifier;
+use HTMLPurifier_AttrTransform;
 use HTMLPurifier_Config;
 
 /**
@@ -39,7 +40,8 @@ use HTMLPurifier_Config;
  *   th・td（colspan・rowspan）
  * - HTML5のfigure・figcaption。SunEditorが画像や表を包むのに使う
  * - 動画の埋め込み: iframeは、summernoteの「動画」ボタンが出力する
- *   YouTube・Vimeoの埋め込み用URLのものだけ
+ *   YouTube・Vimeoの埋め込み用URLのものだけ。全画面で見られるよう、
+ *   allowfullscreenを必ず付ける
  * - すべてのタグに付けられる属性: class, style, title。クラス名は制限せず、
  *   styleは下のALLOWED_CSSにあるプロパティだけ
  *
@@ -61,7 +63,7 @@ final class HtmlSanitizer
      */
     private const DEFINITION_ID = 'memsys-wysiwyg';
 
-    private const DEFINITION_REV = 2;
+    private const DEFINITION_REV = 3;
 
     private const ALLOWED_ELEMENTS = [
         'p', 'br', 'div', 'span', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
@@ -157,6 +159,21 @@ final class HtmlSanitizer
         if ($definition = $config->maybeGetRawHTMLDefinition()) {
             $definition->addElement('figure', 'Block', 'Optional: (figcaption, Flow) | (Flow, figcaption) | Flow', 'Common');
             $definition->addElement('figcaption', 'Inline', 'Flow', 'Common');
+
+            // 許可した動画には、全画面で見るための属性を必ず付ける。入力に属性があるかは見ないので、
+            // 属性の無いまま保存した本文も、表示のときに付く。許可していないiframeは、ここまでにsrcが消えている
+            $definition->getAnonymousModule()->addBlankElement('iframe')->attr_transform_post[] = new class extends HTMLPurifier_AttrTransform
+            {
+                /** 属性の一覧を受け取り、足したものを返す。HTML Purifierが決めている形 */
+                public function transform($attr, $config, $context): array
+                {
+                    if (isset($attr['src'])) {
+                        $attr['allowfullscreen'] = 'allowfullscreen';
+                    }
+
+                    return $attr;
+                }
+            };
         }
 
         return self::$purifier = new HTMLPurifier($config);
