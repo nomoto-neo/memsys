@@ -98,6 +98,7 @@ Laravel の標準の構成に、次のものを足している（各ディレク
 | `docs/core-install-spec.md` | 案件への組み込みを短くした（`FrameworkMiddleware`・`FrameworkRoutes::admin()`・`NeobitServiceProvider`・フレームワークが持つ日本語の文言）仕様メモ |
 | `docs/release-core-spec.md` | フレームワークの版を、確かめて配る用のリポジトリへ渡す `tools/release-core.sh` と、版を出す手順の仕様メモ |
 | `docs/common-parts-spec.md` | 訪問者と企業会員の画面を、丸ごとの HTML と `_common_` の部品で組み立てる形にした仕様メモ |
+| `docs/core-v1-0-1-spec.md` | フレームワークの `v1.0.1` に入れる8件の直し（断ったときの戻り先・動画の全画面・日本語のページ送りなど）の仕様メモ |
 | `docs/[スラッグ]-spec.md` | 機能ごとの仕様メモ。上の表に無いものも、この名前で置いてある。機能の実装の流れ（`CLAUDE.md`）で、実装の後に書く |
 | `docs/packaging-plan.md` | フレームワークをパッケージに分ける計画書。方針と、段階ごとの状態 |
 | `docs/prompt/` | 機能の実装プロンプト（依頼の内容）。git で管理しない |
