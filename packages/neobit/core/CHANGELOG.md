@@ -18,6 +18,7 @@
 - 確認・詳細の画面の選択欄（`disabled` の `.form-select`）を、文字の欄と同じ見た目にした。枠と矢印を消す
 - 利用ガイドの `install.md` に、足りなかった設定（アップロードしたファイルの URL、エラーの知らせ、メールの戻り先）を足した
 - 利用ガイドの `authorization.md` に、機能ごとに権限を分ける作り方の章を足した
+- 利用ガイドの `deploy.md` に、PHP を Apache と別の利用者で動かすサーバーでの `set_permissions.sh` の使い方（`--static-user`・`--pool`）を足した
 
 ### 案件で直すこと
 
@@ -25,6 +26,7 @@
 - 案件で `resources/mail-templates/password_changed.blade.php` を直していれば、`neobit:publish` が `.pkgnew` を作るので、見比べて文を取り込む
 - 案件の CSS で `disabled` の選択欄の見た目を整えていれば、消してよい
 - 「案件に組み込む」の手順で作った案件は、`config/filesystems.php`・`config/logging.php`・`config/mail.php` を `install.md` の「設定」と見比べ、無ければ足す。無いと、`.env` に書いてもエラーの知らせとメールの戻り先が効かない
+- PHP を Apache と別の利用者で動かすサーバーに置くときは、見本のサイトの `set_permissions.sh` に差し替える。フレームワークのパッケージには入っていない
 
 ## v1.0.0（2026-12-27）
 

@@ -123,12 +123,17 @@ sudo bash set_permissions.sh --apply    # 実際に変える
 - apache が書ける場所は、侵入されたときに書き換えられる場所です。`storage/` のほかに書かせる場所は、要るものだけにします。公開ディレクトリの中の場所は、書き込まれたファイルを URL で開かれるので、改ざん監視の見方（[file-watch.md](file-watch.md)）も合わせて決めます。
 - **`storage/` のほかに apache が書き込むディレクトリ**は、プロジェクトの直下の `set_permissions.writable` に書いてから、`sudo bash set_permissions.sh --apply` を実行します。`set_permissions.writable` には、プロジェクトの直下からのパスを1行に1つ書きます（WordPress のアップロードの置き場所など。[wordpress.md](wordpress.md)）。`storage/` と同じ形にそろえ、無ければ作ります。`#` で始まる行と空の行は読み飛ばします。プロジェクトの外を変えないよう、`/` で始まるパス・`..` を含むパス・シンボリックリンクがあれば、何も変えずに止まります。案件ごとの一覧なので、`set_permissions.sh` とは別のファイルにしています。フレームワークを更新して `set_permissions.sh` を差し替えても、一覧は残ります。
 - 利用者の名前は `--owner`（持ち主）・`--group`（作業のグループ）・`--web-user`（Web の利用者）で変えられます。省けば `devapp`・`dev`・`apache` です。
+- **PHP-FPM を Apache と別の利用者で動かすサーバーでは、`--static-user apache` を付けます**。付けないと、Apache が公開ディレクトリを開けず、全部のページが 403 になります。
+    - 例：`sudo bash set_permissions.sh --web-user mysite_php --static-user apache`
+    - `--web-user` は PHP を動かす利用者、`--static-user` は JS・CSS・画像などの公開ファイルを返す利用者です。省けば同じ利用者とみなします。
+    - `--static-user` の利用者が読めるのは、`public/`・`storage/app/public/`・`storage/app/basic_auth/` だけです。そこまでの途中のディレクトリは、通り抜けるだけにします。`basic_auth` を読めないと、ベーシック認証が掛からないまま開いてしまうので、これも読ませます。
+    - 最後に、`--static-user` の利用者の権限でも、この3つを読めることと、`.env`・`bootstrap/cache`・`storage/logs`・`storage/app/private` を読めないこと、`public`・`storage/app/basic_auth` に書けないことを試して並べます。
 - 次のときは、何も変えずに止まります：root でない、`artisan` が無い、利用者やグループが無い、`setfacl` が無い、SELinux が `Disabled` でない（このサーバーでは最初に Disabled にしているので、設定の漏れとして止める）。
 - 次のときは、警告だけを出します：Web の利用者が作業のグループに入っている（グループで書けるコードを Web の側から書き換えられる）、PHP-FPM のプールが Web の利用者で動いていない。
-- PHP-FPM のプールは、`/etc/php-fpm.d/` の設定の `user` で確かめます。`pm = ondemand` では暇な間ワーカーが止まっていて、プロセスからは分からないためです。ディレクトリと同じ名前のプール（`[memsys_dev]` か `memsys_dev.conf`）を、このサイトのプールとみなします。そのプールを、ディレクトリと同じ名前にしておきます。
+- PHP-FPM のプールは、`/etc/php-fpm.d/` の設定の `user` で確かめます。`pm = ondemand` では暇な間ワーカーが止まっていて、プロセスからは分からないためです。ディレクトリと同じ名前のプール（`[memsys_dev]` か `memsys_dev.conf`）を、このサイトのプールとみなします。そのプールを、ディレクトリと同じ名前にしておきます。違う名前にするときは、`--pool` でプールの名前を渡します。
 - 最後に、Web の利用者の権限で、`.env` を読めない・`bootstrap/cache`・`bootstrap/cache/views` に書けない・`storage/logs` に書ける・`public/index.php` を読める・`app/` に書けない・`set_permissions.writable` に書いたディレクトリに書ける、を試して並べます。続けて、持ち主が `bootstrap/cache`・`bootstrap/cache/views` に書けることと、作業のグループが `bootstrap/cache/views` に書けること（ACL の mask も含めて）を並べます。
 - **改ざん監視を使っているサイトでは、`--apply` の前に `php artisan neobit:file-watch` を流し、「改ざんの疑い」と「判断待ち」が0件であることを確かめます**。`set_permissions.sh` が使う `chown`・`chmod`・`setfacl` は、中身を変えなくても全部のファイルの ctime を新しくします。そのため、`set_permissions.sh` を流すと鍵のファイル（`.version`）の ctime も新しくなり、改ざん監視から見ると `.version` を送ったのと同じになり、流した時刻の15分後より前に変わったファイルは、知らせ中のものも含めて全部、通常の更新として取り込まれてしまいます（[file-watch.md](file-watch.md)）。改ざんがあっても知らせずに取り込まれるので、実行する前に、改ざんが無いことを確かめておく必要があります。ほかのファイルは中身が同じなので、知らせません。
-- PHP-FPM のプールは、1つのサーバーに1つのサイトなら apache のままでかまいません。同じサーバーに複数のサイトを置くときは、サイトごとにプールの利用者を分けると、1つのサイトから侵入されても、ほかのサイトのファイルを読まれません。そのときは `--web-user` にそのサイトのプールの利用者を渡します。
+- PHP-FPM のプールは、1つのサーバーに1つのサイトなら apache のままでかまいません。同じサーバーに複数のサイトを置くときは、サイトごとにプールの利用者を分けると、1つのサイトから侵入されても、ほかのサイトのファイルを読まれません。そのときは `--web-user` にそのサイトのプールの利用者を、`--static-user` に `apache` を渡します。
 
 ---
 

@@ -4,6 +4,9 @@
 #   sudo bash set_permissions.sh            … 実行するコマンドと、今の確かめの結果を並べるだけ
 #   sudo bash set_permissions.sh --apply    … 実際に変える
 #   --owner 持ち主（既定 devapp）  --group 作業のグループ（既定 dev）  --web-user Web の利用者（既定 apache）
+#   --static-user 公開ファイルを返す利用者（既定は Web の利用者と同じ）  --pool PHP-FPM のプールの名前（既定はディレクトリの名前）
+# Web の利用者は、PHP を動かす利用者。PHP-FPM を apache と別の利用者で動かすサーバーでは、--static-user apache を付ける。
+# 付けないと、Apache が公開ディレクトリを開けず、全部のページが 403 になる
 #
 # そろえる形。何度流しても同じ状態になる。
 # - 全体：持ち主:作業のグループ。作業のグループは読み書き、Web の利用者は ACL で読むだけ、その他の人はなし
@@ -11,11 +14,14 @@
 # - storage の下：持ち主は Web の利用者。Web の利用者も ACL で読み書きできる
 # - set_permissions.writable に書いたディレクトリ：storage と同じ。無ければ作る（WordPress のアップロードの置き場所など）
 # - .env と .env. で始まる控え（.env.example・.env.unused を除く）：Web の利用者は読めない
+# - 公開ファイルを返す利用者は、public・storage/app/public・storage/app/basic_auth だけを読める。そこまでの途中は、通り抜けるだけ
 # - ディレクトリは全部 setgid と既定の ACL を付け、中に新しく作ったファイルも同じ形になるようにする
 
 owner=devapp
 group=dev
 web=apache
+static=
+pool=
 apply=0
 
 # 引数
@@ -25,10 +31,15 @@ while [ $# -gt 0 ]; do
         --owner) owner="$2"; shift ;;
         --group) group="$2"; shift ;;
         --web-user) web="$2"; shift ;;
+        --static-user) static="$2"; shift ;;
+        --pool) pool="$2"; shift ;;
         *) echo "知らない引数です：$1"; exit 1 ;;
     esac
     shift
 done
+
+# 公開ファイルを返す利用者が Web の利用者と同じなら、分けて付ける権限は無い
+[ "$static" != "$web" ] || static=
 
 dir=$(pwd -P)
 
@@ -44,6 +55,7 @@ stop() {  # stop 理由 … 何も変えずに止める
 [ -f "$dir/artisan" ] || stop "artisan がありません。Laravel プロジェクトのルートで実行してください（今の場所：$dir）。"
 id "$owner" > /dev/null 2>&1 || stop "利用者 $owner がいません。"
 id "$web" > /dev/null 2>&1 || stop "利用者 $web がいません。"
+[ -z "$static" ] || id "$static" > /dev/null 2>&1 || stop "利用者 $static がいません。"
 getent group "$group" > /dev/null || stop "グループ $group がありません。"
 command -v setfacl > /dev/null || stop 'setfacl がありません。acl のパッケージを入れてください。'
 
@@ -69,7 +81,7 @@ app_name=$(grep -m1 '^APP_NAME=' "$dir/.env" 2> /dev/null | cut -d= -f2- | tr -d
 [ -n "$app_name" ] || app_name=$(basename "$dir")
 
 echo "${app_name}（.env の APP_NAME）の権限を確かめます：$dir"
-echo "持ち主：$owner　作業のグループ：$group　Web の利用者：$web"
+echo "持ち主：$owner　作業のグループ：$group　Web の利用者：$web${static:+　公開ファイルを返す利用者：$static}"
 echo
 echo '---- 確かめ ----'
 
@@ -85,15 +97,17 @@ else
 fi
 
 # Web の利用者が作業のグループに入っていると、グループで書けるコードを Web の側から書き換えられる。知らせるだけ
-if id -nG "$web" | tr ' ' '\n' | grep -qx "$group"; then
-    echo "警告  $web が $group グループに入っています。コードを Web の側から書き換えられるので、外してください（gpasswd -d $web $group）。"
-else
-    echo "OK  $web は $group グループに入っていません"
-fi
+for user in "$web" ${static:+"$static"}; do
+    if id -nG "$user" | tr ' ' '\n' | grep -qx "$group"; then
+        echo "警告  $user が $group グループに入っています。コードを Web の側から書き換えられるので、外してください（gpasswd -d $user $group）。"
+    else
+        echo "OK  $user は $group グループに入っていません"
+    fi
+done
 
 # PHP-FPM のプールが Web の利用者で動いていないと、storage の下のファイルの持ち主がずれる。知らせるだけ
 # pm = ondemand では暇な間ワーカーが止まっているので、プロセスではなくプールの設定の user を読む
-site=$(basename "$dir")
+site=${pool:-$(basename "$dir")}
 pool_dir=/etc/php-fpm.d
 # 設定のファイルの名前・プールの名前・user を、タブ区切りで1プール1行に並べる
 pools=$(awk -v OFS='\t' '
@@ -105,7 +119,7 @@ pools=$(awk -v OFS='\t' '
         print file, pool, user
     }
 ' "$pool_dir"/*.conf 2> /dev/null)
-# このサイトのプールは、プールの名前か設定のファイルの名前が、ディレクトリの名前と同じもの
+# このサイトのプールは、プールの名前か設定のファイルの名前が、--pool の名前（省けばディレクトリの名前）と同じもの
 site_pool=$(echo "$pools" | awk -F'\t' -v site="$site" '$1 == site ".conf" || $2 == site' | head -n1)
 
 if [ -n "$site_pool" ]; then
@@ -119,7 +133,7 @@ if [ -n "$site_pool" ]; then
 elif [ -n "$pools" ]; then
     # 同じ名前のプールが無いとき：全部のプールを並べて、どれがこのサイトのものかを確かめてもらう
     pool_list=$(echo "$pools" | awk -F'\t' '{ printf "%s%s：%s", sep, $1, $3; sep = "、" }')
-    echo "警告  ディレクトリの名前 $site と同じ名前の PHP-FPM のプールがありません（$pool_list）。このサイトのプールの user を確かめてください。"
+    echo "警告  $site という名前の PHP-FPM のプールがありません（$pool_list）。このサイトのプールの user を確かめてください。"
 else
     # プールの設定が読めないとき：動いているワーカーの利用者で判断する
     pool_users=$(ps -eo user:32,cmd | grep '[p]hp-fpm: pool' | awk '{print $1}' | sort -u)
@@ -155,6 +169,14 @@ done
 # コンパイル済みの画面の置き場所。無いと view:cache が止まる。サーバーへ送らないので、ここで作る
 run mkdir -p "$dir/bootstrap/cache/views"
 
+# 公開ファイルを返す利用者が読むディレクトリ。storage の下の2つは、後から PHP が作ると権限が付かないので、先に作る。
+# basic_auth は、Apache が中の目印を見て認証を掛けるので、読めないと認証が掛からないまま開いてしまう
+static_dirs=()
+if [ -n "$static" ]; then
+    static_dirs=("$dir/public" "$dir/storage/app/public" "$dir/storage/app/basic_auth")
+    run mkdir -p "${static_dirs[@]}"
+fi
+
 # 持ち主。シンボリックリンク（public/storage）は辿らず、リンクそのものを変える
 run chown -hR "$owner:$group" "$dir"
 run chown -hR "$web:$group" "$dir/storage"
@@ -178,6 +200,15 @@ for path in "${writable[@]}"; do
     run find "$dir/$path" -type d -exec setfacl -m "d:u:$web:rwx" {} +
 done
 
+# 公開ファイルを返す利用者。途中のディレクトリは通り抜けるだけにし、読めるのは返すファイルとベーシック認証のファイルだけにする
+if [ -n "$static" ]; then
+    run setfacl -m "u:$static:x" "$dir" "$dir/storage" "$dir/storage/app"
+    for path in "${static_dirs[@]}"; do
+        run setfacl -R -m "u:$static:rX" "$path"
+        run find "$path" -type d -exec setfacl -m "d:u:$static:rx" {} +
+    done
+fi
+
 # .env と、秘密が入り得る控えは、Web の利用者から読めなくする。設定は config:cache で読ませる
 for env_file in "$dir"/.env "$dir"/.env.*; do
     case "$(basename "$env_file")" in
@@ -191,10 +222,10 @@ echo
 echo "---- $web で試した結果 ----"
 ng=0
 
-can() {  # can 期待（yes・no） 説明 test の引数 … Web の利用者の権限で試し、期待どおりかを並べる
+can() {  # can 期待（yes・no） 説明 test の引数 … $user の権限で試し、期待どおりかを並べる
     local expect=$1 label=$2
     shift 2
-    if sudo -u "$web" test "$@"; then actual=yes; else actual=no; fi
+    if sudo -u "$user" test "$@"; then actual=yes; else actual=no; fi
     if [ "$actual" = "$expect" ]; then
         echo "OK  $label"
     else
@@ -202,6 +233,7 @@ can() {  # can 期待（yes・no） 説明 test の引数 … Web の利用者�
     fi
 }
 
+user=$web
 can no  '.env を読めない'              -r "$dir/.env"
 can no  'bootstrap/cache に書けない'   -w "$dir/bootstrap/cache"
 can no  'bootstrap/cache/views に書けない' -w "$dir/bootstrap/cache/views"
@@ -212,6 +244,21 @@ can no  'public に書けない'            -w "$dir/public"
 for path in "${writable[@]}"; do
     can yes "$path に書ける（set_permissions.writable）" -w "$dir/$path"
 done
+
+if [ -n "$static" ]; then
+    echo
+    echo "---- $static で試した結果 ----"
+    user=$static
+    can yes 'public/index.php を読める'            -r "$dir/public/index.php"
+    can yes 'storage/app/public を読める'          -r "$dir/storage/app/public"
+    can yes 'storage/app/basic_auth を読める（ベーシック認証の目印）' -r "$dir/storage/app/basic_auth"
+    can no  '.env を読めない'                      -r "$dir/.env"
+    can no  'bootstrap/cache を読めない'           -r "$dir/bootstrap/cache"
+    can no  'storage/logs を読めない'              -r "$dir/storage/logs"
+    can no  'storage/app/private を読めない'       -r "$dir/storage/app/private"
+    can no  'public に書けない'                    -w "$dir/public"
+    can no  'storage/app/basic_auth に書けない'    -w "$dir/storage/app/basic_auth"
+fi
 
 # 持ち主（devapp）は、cron の neobit:rebuild で画面を作り直す
 echo
