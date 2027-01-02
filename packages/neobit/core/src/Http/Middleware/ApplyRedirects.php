@@ -9,7 +9,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 /**
  * 管理画面の「リダイレクト」で登録した古いURLを、新しいURLへ移すミドルウェア。当て方はNeobit\Core\Seo\RedirectResolver。
- * 登録に当たらず、URLの末尾が/なら、/を外したURLへ301で移す。
+ * 登録に当たらず、URLの末尾が/なら、/を外したURLへ301で移す。公開ディレクトリに実在するディレクトリのURLでは外さない。
  *
  * ルートの無い古いURL（今は404になるもの）にも当てるので、全体のミドルウェアに足す（Neobit\Core\Http\FrameworkMiddleware）。
  * 末尾の/を外す働きは、Laravelの決まりではpublic/.htaccessが持つ。そこで外すと、末尾が/の古いURLを
@@ -42,10 +42,10 @@ class ApplyRedirects
             }
         }
 
-        // 末尾の/を外したURLへ移す。トップページの/は外さない。公開ディレクトリのindexのあるディレクトリのURLは、
-        // Laravelより前にNeobit\Core\Http\PublicFilesが返すので、ここへは届かない
+        // 末尾の/を外したURLへ移す。トップページの/と、公開ディレクトリに実在するディレクトリのURLは外さずに、次へ渡す。
+        // ここへ届くのはPublicFilesが返さないディレクトリ（中にindexが無いなど）で、同じ名前のルートがあればその画面が開き、無ければ404になる
         $path = $request->getPathInfo();
-        if ($path !== '/' && str_ends_with($path, '/')) {
+        if (RedirectResolver::trimsTrailingSlash(rawurldecode($path))) {
             $query = $request->getQueryString();
 
             return redirect()->to($request->getSchemeAndHttpHost().$request->getBaseUrl().rtrim($path, '/').($query !== null ? '?'.$query : ''), 301);

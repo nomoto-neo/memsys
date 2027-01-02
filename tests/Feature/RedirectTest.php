@@ -9,6 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Testing\TestResponse;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Neobit\Core\Enums\OperationLogAction;
 use Neobit\Core\Models\OperationLog;
@@ -18,6 +19,7 @@ use Tests\TestCase;
 /**
  * リダイレクト（Neobit\Core\Http\Middleware\ApplyRedirects・Neobit\Core\Seo\RedirectResolver・RedirectChecker・
  * Neobit\Core\Http\Controllers\RedirectController）。登録した古いURLを新しいURLへ移し、当たらず末尾が/なら外す。
+ * 公開ディレクトリに実在するディレクトリのURLでは、/を外さない。
  */
 class RedirectTest extends TestCase
 {
@@ -106,6 +108,46 @@ class RedirectTest extends TestCase
         $this->get('/news')->assertOk();
     }
 
+    public function test_slash_stays_on_existing_directories(): void
+    {
+        // Apacheが/を付け直すので、外すと転送が終わらない。中を返さないvendorも同じ
+        $this->getRaw('/js/')->assertNotFound();
+        $this->getRaw('/vendor/')->assertNotFound();
+
+        // 設定で止めていても同じ
+        config(['neobit.seo.redirects' => false]);
+        $this->getRaw('/js/')->assertNotFound();
+        config(['neobit.seo.redirects' => true]);
+
+        // /だけのURLは、公開ディレクトリ自身に当たっても、トップページへ移す
+        $this->getRaw('//')->assertRedirect('https://example.com')->assertStatus(301);
+
+        // 登録は、実在するディレクトリでも先に当たる
+        $this->redirect('/js/', '/news');
+        $this->getRaw('/js/')->assertRedirect('https://example.com/news');
+    }
+
+    public function test_route_with_the_same_name_as_a_directory_opens(): void
+    {
+        $public = sys_get_temp_dir().'/redirect-public-'.uniqid();
+        File::ensureDirectoryExists($public.'/news/img');
+        File::ensureDirectoryExists($public.'/特集');
+        $this->app->usePublicPath($public);
+
+        try {
+            // ルート/newsの画面が、/の付いたURLのまま開く
+            $this->getRaw('/news/?page=1')->assertOk()->assertViewIs('news.index');
+
+            // 日本語の名前は%の符号で届くので、戻してから調べる。同じ名前のルートが無いので404
+            $this->getRaw('/'.rawurlencode('特集').'/')->assertNotFound();
+
+            // ディレクトリの無いURLは、/を外して移す
+            $this->getRaw('/contact/')->assertRedirect('https://example.com/contact')->assertStatus(301);
+        } finally {
+            File::deleteDirectory($public);
+        }
+    }
+
     public function test_only_get_and_enabled_redirects_apply(): void
     {
         $this->redirect('/old-contact', '/contact');
@@ -149,6 +191,9 @@ class RedirectTest extends TestCase
             ->assertSee('リダイレクトしません。');
         $this->actingAs($manager, 'admin')->get(route('admin.redirects.index', ['test' => '/contact/']))
             ->assertSee('末尾の / を外して /contact へ移ります。');
+        $this->actingAs($manager, 'admin')->get(route('admin.redirects.index', ['test' => '/js/']))
+            ->assertSee('リダイレクトしません。')
+            ->assertDontSee('末尾の / を外して');
 
         // 編集。一覧の行の中から送り、見ていた一覧（検索）に戻る
         $listUrl = route('admin.redirects.index', ['q' => 'blog']);

@@ -437,7 +437,10 @@ has   packages/neobit/core/src/Http/PublicFiles.php                     'public 
 has   packages/neobit/core/src/Http/PublicFiles.php                     'INCLUDE_EXTENSIONS'
 has   public/.htaccess                                                  '\.(s?html?|php)$'
 lacks packages/neobit/core/routes/web.php                               'PublicFileController'
-lacks packages/neobit/core/src/Http/Middleware/ApplyRedirects.php       'PublicFiles::isDirectory'
+# 実在するディレクトリのURLで/を外すと、Apacheが付け直し、転送が終わらない
+has   packages/neobit/core/src/Seo/RedirectResolver.php                 '! is_dir(public_path($path))'
+has   packages/neobit/core/src/Http/Middleware/ApplyRedirects.php       'RedirectResolver::trimsTrailingSlash'
+has   packages/neobit/core/src/Http/Controllers/RedirectController.php  'RedirectResolver::trimsTrailingSlash'
 lacks packages/neobit/core/src/Seo/RedirectChecker.php                  'conflictingRoutes'
 lacks app/Http/Controllers/PageController.php                           'PublicFileController'
 has   public/index.php                                                  'PublicFiles::serve(__DIR__'

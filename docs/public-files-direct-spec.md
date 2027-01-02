@@ -3,7 +3,7 @@
 - 実装プロンプト：`docs/prompt/public-files-direct.md`（git で管理しない）
 - 前の形：`docs/public-files-spec.md`（Laravel を通してから返す形）
 - 実装完了日：2026-12-02
-- 後の変更：`.shtml` も返し、HTML の SSI の `#include` を展開するようにした（`docs/ssi-include-spec.md`）
+- 後の変更：`.shtml` も返し、HTML の SSI の `#include` を展開するようにした（`docs/ssi-include-spec.md`）。実在するディレクトリの URL で末尾の `/` を外さない例外を、`RedirectResolver::trimsTrailingSlash()` に置いた（`docs/core-v1-0-1-spec.md` の9）
 
 ## A. 概要
 
@@ -89,7 +89,7 @@
 
 - `RedirectChecker`：確かめは、形・二重の登録・自分へのリダイレクト・輪とつながりだけ。`conflictingRoutes()`・`targetErrors()`・`opensPage()`・`MAX_LISTED_ROUTES` を消した。Laravel のルートを見なくなった
 - 「URLを試す」：登録に当たらなければ、「末尾の / を外して … へ移ります。」か「リダイレクトしません。」
-- `ApplyRedirects`：実在するディレクトリの URL で末尾の `/` を外さない例外を消した。index のあるディレクトリは Laravel に届かず、index の無いディレクトリは `/` を外して Laravel の 404 になる
+- `ApplyRedirects`：公開ディレクトリに実在するディレクトリの URL では、末尾の `/` を外さない。index のあるディレクトリは Laravel に届かない。index の無いディレクトリは `/` の付いたまま Laravel のルートへ渡り、同じ名前のルートが無ければ 404 になる。Apache（mod_dir）が `/` を付けるので、外すと転送が終わらなくなるため
 
 ## C. 前提・依存
 

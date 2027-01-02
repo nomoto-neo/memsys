@@ -12,7 +12,7 @@ Laravel には慣れていて、memsys を初めて触るエンジニア向け�
 |---|---|---|---|
 | ★ `public/index.php` | Composer を読んで Laravel を起動するだけ | その前に入口の見張り（`gatekeeper.php`）が IP ブロックとアクセス制限を判断する。ここで止めた要求は Laravel のログに残らない | `ip-block.md` |
 | ★ `public/` の HTML・PHP | Apache がそのまま返す | `.htaccess` で `index.php` に回し、見張りの後に `PublicFiles::serve()` が Laravel を起動せずに返す。`build/manifest.json` は404にする | `public-files.md` |
-| URL の末尾の `/` | `.htaccess` で外す | ミドルウェアの `ApplyRedirects` が外す | `redirect.md` |
+| URL の末尾の `/` | `.htaccess` で外す | ミドルウェアの `ApplyRedirects` が外す。`public/` に実在するディレクトリの URL では、標準と同じく外さない | `redirect.md` |
 | 死活監視の `/up` | `withRouting()` の `health: '/up'`（Blade の画面） | `then:` の中の `FrameworkRoutes::health('/up')`（テキストの `up`）。Laravel の画面は `view:cache` で作られず、apache が画面の置き場所に書けないサーバーではエラーになるため | `structure.md` |
 | ★ 全体のミドルウェア | ほぼ空 | `RejectBlockedIp`・`RunScheduleOnRequest`・`SecurityHeaders`・`RestrictSiteAccess`・`ApplyRedirects` を、`FrameworkMiddleware::register()` の1行で足している。404・405 になるアクセスを続けると、開発中でも自分の IP アドレスが自動で止められる | `structure.md`・`ip-block.md` |
 | ★ 入力の値 | 送られたまま | `NormalizeInput` が検証の前に全角と半角をそろえる。そろえない項目は、モデルの `RAW_INPUT_FIELDS` に書く | `form.md` |

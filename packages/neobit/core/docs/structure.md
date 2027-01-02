@@ -74,7 +74,7 @@ Laravel の標準の構成に、次のものを足しています。ディレク
 | 全部の URL | `RunScheduleOnRequest` | cron の動かないサーバーで、予定を動かす（[scheduler.md](scheduler.md)） |
 | 全部の URL | `SecurityHeaders` | 守り方を伝えるヘッダーを付ける（[settings.md](settings.md)） |
 | 全部の URL | `RestrictSiteAccess` | メンテナンス中の画面を出す（[access-restriction.md](access-restriction.md)） |
-| 全部の URL | `ApplyRedirects` | 古い URL を移す。末尾の「/」を外す（[redirect.md](redirect.md)） |
+| 全部の URL | `ApplyRedirects` | 古い URL を移す。末尾の「/」を外す。公開ディレクトリに実在するディレクトリの URL では外さない（[redirect.md](redirect.md)） |
 | `web` のグループ | `AjaxFormResponse` | 画面を読み直さずに送るフォームへの返事を、JSON に読み替える（[form.md](form.md)） |
 | `web` のグループ | `NormalizeInput` | 入力の全角と半角をそろえる（[form.md](form.md)） |
 

@@ -232,7 +232,7 @@ class RedirectController
         }
 
         // 当たらないとき。末尾の/を外すか、何もしないか
-        if ($path !== '/' && str_ends_with($path, '/')) {
+        if (RedirectResolver::trimsTrailingSlash($path)) {
             return ['redirect' => null, 'message' => '末尾の / を外して '.rtrim($path, '/').' へ移ります。'];
         }
 

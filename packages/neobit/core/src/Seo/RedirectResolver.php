@@ -73,6 +73,25 @@ final class RedirectResolver
         Cache::forget(self::CACHE_KEY);
     }
 
+    // ---- 末尾の/ ----
+
+    /**
+     * 登録に当たらなかったパスを、末尾の/を外したURLへ移すか。$pathは%の符号を戻したパス。
+     * 公開ディレクトリに実在するディレクトリでは外さない。ApacheがディレクトリのURLに/を付け直すので、
+     * 外すと転送が終わらなくなるため。中を返さないstorageやvendorにもApacheは/を付けるので、
+     * Neobit\Core\Http\PublicFilesの返さない場所とは合わせず、実在するかどうかだけで決める
+     */
+    public static function trimsTrailingSlash(string $path): bool
+    {
+        // トップページの/と、末尾が/でないもの
+        if ($path === '/' || ! str_ends_with($path, '/')) {
+            return false;
+        }
+
+        // //のように/だけのものは、公開ディレクトリ自身に当たるので、調べずにトップページへ移す
+        return trim($path, '/') === '' || ! is_dir(public_path($path));
+    }
+
     // ---- 書き方の読み替え ----
 
     /**

@@ -30,12 +30,22 @@ Laravel は、標準では `/index.php/news` を `/news` として開きます�
 ## 返し方
 
 - `.html`・`.htm`・`.shtml` は、中身を返します。中の SSI の `#include` は展開します（下の「SSI の #include」）。`Content-Type` に charset は付けず、ページの meta のとおりに読ませます（Shift_JIS のページのため）。変わっていなければ 304 を返します。
-- ディレクトリの URL（`/about/`）は、`index.html`・`index.htm`・`index.shtml`・`index.php` の順に探します。末尾の `/` が無ければ（`/about`）、`/about/` へ 301 で移します。ページの中の相対のリンクを正しく解くためです。中に index が無いディレクトリは、Laravel に渡します。
+- ディレクトリの URL（`/about/`）は、`index.html`・`index.htm`・`index.shtml`・`index.php` の順に探します。末尾の `/` が無ければ（`/about`）、`/about/` へ 301 で移します。ページの中の相対のリンクを正しく解くためです。中に index が無いディレクトリは、Laravel に渡します。登録したリダイレクトにも同じ名前のルートにも当たらなければ、末尾の `/` を付けたまま 404 です。
 - `.php` は、入口の `index.php` が**グローバルの場所で** `require` します。`global $db;` などのグローバル変数を当てにした書き方も、そのまま動きます。作業のディレクトリと `$_SERVER['PHP_SELF']`・`SCRIPT_NAME`・`SCRIPT_FILENAME` は、Apache が直接動かしたときと同じく、そのファイルになります。
 - どれにも、守りのヘッダー（`X-Frame-Options` など。[settings.md](settings.md)）を付けます。中身は Laravel の画面に付けるものと同じです。
 - 返さないもの：トップページ（`/`）、公開ディレクトリの外、`.` で始まる名前、入口の `index.php`、`storage/`（公開のアップロードの置き場所）と `vendor/`（フレームワークの JS・CSS の置き場所）の下、管理画面の URL の下、Laravel の本体を公開ディレクトリの中に置くサーバーでは本体の中。どれも Laravel に渡し、ルートが無ければ 404 です。
 - 入口の見張りの状態（`storage/app/gatekeeper/state.json`）が無いときは、実在するファイルに当たっても返さず、503 にします。止めるべき人か分からないまま、ページを見せないためです。直し方は PHP のエラーログに書きます。`php artisan neobit:gatekeeper --export` を実行するか、Laravel の画面を1回開けば、状態が書き出し直されます。
 - 実在するファイルへのアクセスでは、Laravel を通らないので、アクセスでの予定の実行（[scheduler.md](scheduler.md)）は動きません。
+
+## ディレクトリと同じ名前のルート
+
+公開ディレクトリに `public/foo/` があり、中に index が無いとき、ルート `/foo` の画面は `/foo/` で開きます。`/foo` を開くと、Apache が `/foo/` へ 301 で移すためです。
+
+- **相対の書き方**：CSS や画像の相対の URL は、`/foo/` から解かれます。`img/a.png` は `/foo/img/a.png` です。
+- **フォームの送信先**：`/foo` へ POST で送ると、送った中身が消えます。Apache が `/foo/` へ 301 で移し、ブラウザーが GET で開き直すためです。POST を受けるルートは、ディレクトリと違う名前にします。
+- **canonical**：`seo('canonical')` は、`/` の無い `/foo` を出します。検索エンジンに伝える URL が、転送される側になります。
+
+`/` の無い URL で開きたい画面は、CSS と画像を、ルートと違う名前のディレクトリに置きます。
 
 ## SSI の #include
 

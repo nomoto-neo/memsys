@@ -158,7 +158,7 @@
 | `CsvWriter` | `download()`・`fetch()`<br>CSV の共通の書き出し方 |
 | `PdfWriter` | `makePdf()`・`makePdfOnSheet()`<br>PDF のデータを作る。保存やメールへの添付に使う |
 | `Seo` | `for()`・`noindex()`・`breadcrumb()`・`breadcrumbs()`・`jsonLd()`・`value()`、定数 `KEYS`・`IMAGE_URL_PATTERN`<br>ふつうはコントローラーが `for()`・`noindex()` を呼び、画面は `seo()` で読む |
-| `RedirectResolver` | `find()`・`hit()`・`forget()`・`normalize()`・`isWildcard()`・`prefix()`・`encodeLocation()`、定数 `WILDCARD`<br>リダイレクトの当て方 |
+| `RedirectResolver` | `find()`・`hit()`・`forget()`・`normalize()`・`isWildcard()`・`prefix()`・`encodeLocation()`・`trimsTrailingSlash()`、定数 `WILDCARD`<br>リダイレクトの当て方 |
 | `RedirectChecker` | `errors()`・`opensPage()`<br>リダイレクトの登録のときの確かめ |
 | `SeoSettings` | `titleFormat()`・`description()`・`imageUrl()`・`siteVerification()`・`organizationName()`・`organizationLogoUrl()`・`page()`・`pageRoutes()`・`settings()`・`save()`・`extractVerificationContent()`<br>管理画面の「SEO設定」の値 |
 | `SlugRule` | 定数 `PATTERN`・`NESTED_PATTERN`<br>ルートの `where()` に使う |
